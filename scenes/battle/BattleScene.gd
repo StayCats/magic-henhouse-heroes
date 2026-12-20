@@ -335,16 +335,17 @@ func _enemy_speed_mult() -> float:
 
 
 func _enemy_hp_mult() -> float:
-	return minf(1.0 + 0.06 * float(_run_index() - 1), 1.60)
+	# v1.4 §v1.3-§7：0.06 → 0.11（区间 0.10–0.12 的中值），上限按「第 11 局到顶」等比抬到 2.10
+	return minf(1.0 + 0.11 * float(_run_index() - 1), 2.10)
 
 
 func _boss_run_mult() -> float:
 	return 1.0 + 0.60 * float(_run_index() - 1)
 
 
-# v1.2 P0-12：第 5 局起同屏上限 26 → 30，让队列能真正压到防线
+# v1.4 §v1.3-§7：同屏上限恢复 26（v1.2 的第 5 局起 30 是吞批修复前的补丁）
 func _max_alive() -> int:
-	return 30 if _run_index() >= 5 else 26
+	return 26
 
 
 # --- 波次 ---
