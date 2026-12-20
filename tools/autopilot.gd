@@ -81,19 +81,7 @@ func _drive_battle() -> void:
 				func() -> void: battle.go_to_tech_tree())
 		return
 
-	# 1) 喂最饿的母鸡：优先谷粒
-	var hungry: Node2D = null
-	for hen in battle.get_hens():
-		if is_instance_valid(hen) and hen.is_hungry():
-			hungry = hen
-			break
-	if hungry != null:
-		for material_id in ["grain", "ember", "spark", "iron"]:
-			if InventoryManager.get_material(material_id) > 0:
-				if battle.drop_material_on_hen(material_id, hungry.global_position):
-					break
-
-	# 2) 合成：优先做狂暴辣椒丸 / 双黄豆，否则谷粒+谷粒（配方默认解锁）
+	# 1) 先把合成槽补满（材料预留 2 份给合成，避免被直喂吃光）
 	if InventoryManager.craft_slots.is_empty():
 		var recipe_id := "gold_corn"
 		if InventoryManager.get_material("ember") > 0 and InventoryManager.get_material("iron") > 0:
@@ -108,6 +96,18 @@ func _drive_battle() -> void:
 			InventoryManager.fill_slot(recipe.input_b)
 			if InventoryManager.craft_slots.size() == 2:
 				InventoryManager.craft()
+
+	# 2) 喂最饿的母鸡：全场材料至少留 2 份给下一轮合成
+	var hungry: Node2D = null
+	for hen in battle.get_hens():
+		if is_instance_valid(hen) and hen.is_hungry():
+			hungry = hen
+			break
+	if hungry != null and InventoryManager.total_materials() > 2:
+		for material_id in ["grain", "ember", "spark", "iron"]:
+			if InventoryManager.get_material(material_id) > 0:
+				if battle.drop_material_on_hen(material_id, hungry.global_position):
+					break
 
 	# 3) 有饲料就直接投喂（优先喂最饿的鸡）
 	if not InventoryManager.get_feeds().is_empty() and hungry != null:
@@ -141,11 +141,16 @@ func _drive_tech_tree() -> void:
 	if not affordable.is_empty() and _purchase_guard < 200:
 		_purchase_guard += 1
 		var pick: String = affordable[0]
-		if MetaProgress.get_level("auto_magnet") == 0:
-			for wanted in ["harvest_drop", "element_drops", "alchemy_pot", "auto_magnet"]:
-				if affordable.has(wanted) and MetaProgress.get_level(wanted) == 0:
-					pick = wanted
-					break
+		# 一锤组合优先：harvest L1 → element → hammer_dmg_1 → hammer_dmg_2 → splash → 合成锅
+		for wanted in ["harvest_drop", "element_drops", "hammer_dmg_1", "hammer_dmg_2",
+				"hammer_splash", "alchemy_pot", "auto_magnet"]:
+			if not affordable.has(wanted) or MetaProgress.is_maxed(wanted):
+				continue
+			# harvest_drop 只买首层：把钱留给 element_drops 与一锤组合
+			if wanted == "harvest_drop" and MetaProgress.get_level("harvest_drop") >= 1:
+				continue
+			pick = wanted
+			break
 		scene.try_purchase(pick)
 		return
 	# 没有能买的了：进入下一局；跑满 3 局后输出报告并退出
