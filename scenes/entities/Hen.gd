@@ -10,6 +10,8 @@ var satiety: float = 0.0
 var lay_cooldown: float = 0.6
 var mods: Array[Dictionary] = []
 var rage_timer: float = 0.0
+# 狂暴槽：0~1，狂暴辣椒丸每次充能 50%，充满后触发 6 秒连环下蛋
+var rage_charge: float = 0.0
 var charge_timer: float = 0.0
 var flash: float = 0.0
 var squash: float = 0.0
@@ -56,6 +58,11 @@ func _process(delta: float) -> void:
 			_lay_egg(false)
 	elif lay_cooldown <= 0.0 and satiety >= data.lay_satiety:
 		_lay_egg(false)
+
+	# 狂暴槽满且当前没有蓄力/狂暴时自动触发（避免充能被浪费）
+	if rage_charge >= 0.999 and rage_timer <= 0.0 and charge_timer <= 0.0:
+		if _trigger_rage(6.0):
+			rage_charge = 0.0
 
 	if _nameplate != null:
 		_nameplate.position = Vector2(-95, -158 + sin(_time * 2.0) * 1.5)
@@ -110,7 +117,8 @@ func feed_special(feed: Dictionary) -> void:
 		"giant_egg":
 			charge_timer = 2.0
 		"rage_charge":
-			rage_timer = maxf(rage_timer, 3.0)
+			satiety = minf(data.max_satiety, satiety + 10.0)
+			charge_rage(0.5)
 	flash = 1.0
 	squash = 1.0
 	AudioManager.play_feed()
@@ -122,11 +130,32 @@ func feed_special(feed: Dictionary) -> void:
 
 func _after_feed() -> void:
 	# 狂暴下蛋：吃满 50 饲料触发 6 秒机关枪吐蛋
-	if MetaProgress.has_stat("rage_enabled") and satiety >= data.max_satiety and rage_timer <= 0.0 and charge_timer <= 0.0:
-		rage_timer = 6.0
-		satiety = 0.0
-		AudioManager.play_merge()
-		EventBus.toast_requested.emit("%s 进入狂暴！6 秒连环下蛋" % data.display_name)
+	if MetaProgress.has_stat("rage_enabled") and satiety >= data.max_satiety:
+		_trigger_rage(6.0)
+
+
+# 狂暴槽充能：每次 +50%，充满后触发 6 秒连环下蛋
+func charge_rage(amount: float) -> void:
+	if data == null or amount <= 0.0:
+		return
+	rage_charge = clampf(rage_charge + amount, 0.0, 1.0)
+	if rage_charge >= 0.999:
+		if _trigger_rage(6.0):
+			rage_charge = 0.0
+	else:
+		EventBus.toast_requested.emit("%s 狂暴槽充能 +%d%%（当前 %d%%）" % [
+			data.display_name, int(round(amount * 100.0)), int(round(rage_charge * 100.0)),
+		])
+
+
+func _trigger_rage(duration: float = 6.0) -> bool:
+	if rage_timer > 0.0 or charge_timer > 0.0:
+		return false
+	rage_timer = duration
+	satiety = 0.0
+	AudioManager.play_merge()
+	EventBus.toast_requested.emit("%s 进入狂暴！6 秒连环下蛋" % data.display_name)
+	return true
 
 
 # --- 下蛋 ---
@@ -236,10 +265,17 @@ func _draw() -> void:
 	draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -118), "%d / %d" % [int(satiety), int(need)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.85))
 
-	# 狂暴光环
+	# 狂暴槽（辣椒丸充能进度）
+	if rage_charge > 0.0 and rage_timer <= 0.0:
+		UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -94, bar_w, 8), rage_charge, Color(1.0, 0.44, 0.18))
+		draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -72), "狂暴槽 %d%%" % int(round(rage_charge * 100.0)),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.72, 0.4, 0.95))
+
+	# 狂暴光环 + 金羽特效
 	if rage_timer > 0.0:
 		draw_arc(Vector2(0, bob), 66, 0.0, TAU, 40, Color(1.0, 0.44, 0.18, 0.85), 4.0)
 		draw_arc(Vector2(0, bob), 76, 0.0, TAU, 40, Color(1.0, 0.72, 0.28, 0.35), 8.0)
+		_draw_gold_feathers(bob)
 
 	# 蓄力巨蛋
 	if charge_timer > 0.0:
@@ -257,3 +293,25 @@ func _draw() -> void:
 
 func feed_radius() -> float:
 	return 96.0
+
+
+# 狂暴金羽：围绕母鸡旋转的金色羽毛与上扬碎光
+func _draw_gold_feathers(bob: float) -> void:
+	var feather_count := 12
+	for i in feather_count:
+		var angle := _time * 4.4 + TAU * float(i) / float(feather_count)
+		var radius := 62.0 + sin(_time * 7.0 + float(i) * 1.7) * 10.0
+		var point := Vector2(cos(angle), sin(angle)) * radius + Vector2(0, bob)
+		var tangent := Vector2(-sin(angle), cos(angle)) * 8.0
+		var radial := Vector2(cos(angle), sin(angle)) * 4.0
+		draw_colored_polygon(PackedVector2Array([
+			point + tangent, point + radial, point - tangent, point - radial,
+		]), Color(1.0, 0.84, 0.32, 0.72))
+	# 上扬金羽碎光
+	for i in 5:
+		var rise := fmod(_time * 1.6 + float(i) * 0.21, 1.0)
+		var px := sin(float(i) * 2.3 + _time * 2.0) * 54.0
+		var py := 40.0 - rise * 110.0 + bob
+		var alpha := (1.0 - rise) * 0.7
+		draw_line(Vector2(px, py), Vector2(px + 2.0, py - 12.0),
+			Color(1.0, 0.86, 0.38, alpha), 2.5)

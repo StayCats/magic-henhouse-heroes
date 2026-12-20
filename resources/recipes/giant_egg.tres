@@ -6,7 +6,7 @@
 script = ExtResource("1_r3wj0")
 recipe_id = "giant_egg"
 display_name = "巨无霸蛋粮"
-description = "母鸡憋 2 秒下出超级巨蛋：需多砸 2 下，直接出 2 星大英雄"
+description = "母鸡憋 2 秒下出超级巨蛋：需砸 8 下，直接出 2 星大英雄"
 input_a = "iron"
 input_b = "iron"
 effect = "giant_egg"

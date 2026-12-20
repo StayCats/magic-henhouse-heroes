@@ -10,6 +10,8 @@ const LootScene: PackedScene = preload("res://scenes/entities/LootOrb.tscn")
 const SplashWaveScene: PackedScene = preload("res://scenes/vfx/SplashWave.tscn")
 const HammerHitScene: PackedScene = preload("res://scenes/vfx/HammerHit.tscn")
 const FloatingTextScene: PackedScene = preload("res://scenes/vfx/FloatingText.tscn")
+const EggShellBurstScene: PackedScene = preload("res://scenes/vfx/EggShellBurst.tscn")
+const MergeBeamScene: PackedScene = preload("res://scenes/vfx/MergeBeam.tscn")
 const AutopilotScript: GDScript = preload("res://tools/autopilot.gd")
 
 const HEN_NORMAL: Resource = preload("res://resources/hens/normal_hen.tres")
@@ -41,6 +43,11 @@ const NEST_MAX_DURABILITY := 3
 const FEATHER_BY_TIER := {"normal": 1, "elite": 3, "boss": 8}
 # 每次掉落的槽位数：第 1 槽固定谷粒，其余空位可被自动磁铁补成谷粒
 const DROP_SLOTS := 3
+# 第 5 波 Boss：巨型哥布林王
+const BOSS_WAVE := 5
+const BOSS_WARNING_TIME := 2.5
+# 伤害跳字对象池容量：高频战斗下复用，避免 create/free 抖动
+const TEXT_POOL_SIZE := 64
 
 var battle_active: bool = false
 var time_left: float = 60.0
@@ -52,6 +59,8 @@ var nest_hp: int = NEST_MAX_DURABILITY
 var nest_hp_max: int = NEST_MAX_DURABILITY
 var wave: int = 1
 var summary: Dictionary = {}
+var boss: Variant = null
+var boss_defeated: bool = false
 
 var hens: Array = []
 var eggs: Array = []
@@ -67,6 +76,13 @@ var _merge_timer: float = 1.0
 var _shake: float = 0.0
 var _battle_over: bool = false
 var _boss_spawned: bool = false
+var _boss_pending: bool = false
+var _boss_warning_timer: float = 0.0
+var _text_pool: Array = []
+var _text_free: Array = []
+var _hitstop_active: bool = false
+var _hitstop_until_ms: int = 0
+var _hitstop_base_scale: float = 1.0
 
 
 func _ready() -> void:
@@ -74,6 +90,7 @@ func _ready() -> void:
 	_hud = $UI/BattleHUD
 	for i in EGG_SLOTS.size():
 		_egg_slot_used.append(false)
+	_init_text_pool()
 
 	EventBus.egg_hatched.connect(_on_egg_hatched)
 	EventBus.hammer_splash_triggered.connect(_on_hammer_splash)
@@ -126,11 +143,17 @@ func _pick_hen_data(index: int) -> HenData:
 
 
 func _process(delta: float) -> void:
+	# 顿帧用真实时间恢复，避免被 Engine.time_scale 拖慢
+	if _hitstop_active and Time.get_ticks_msec() >= _hitstop_until_ms:
+		Engine.time_scale = _hitstop_base_scale
+		_hitstop_active = false
 	if not battle_active:
 		return
 	elapsed += delta
 	time_left = maxf(0.0, time_left - delta)
 
+	_update_wave()
+	_tick_boss_warning(delta)
 	_update_spawning(delta)
 	_update_auto_hammer(delta)
 	_update_merging(delta)
@@ -144,6 +167,81 @@ func _process(delta: float) -> void:
 
 	if time_left <= 0.0:
 		end_battle("时间到")
+
+
+# 波次按 12 秒推进；第 5 波进入 Boss 预警
+func _update_wave() -> void:
+	var new_wave := 1 + int(elapsed / 12.0)
+	if new_wave == wave:
+		return
+	wave = new_wave
+	EventBus.wave_changed.emit(wave)
+	if wave >= BOSS_WAVE and not _boss_spawned and not _boss_pending:
+		_begin_boss_warning()
+
+
+func _begin_boss_warning() -> void:
+	_boss_pending = true
+	_boss_warning_timer = BOSS_WARNING_TIME
+	EventBus.boss_warning_started.emit(BOSS_WARNING_TIME)
+	EventBus.toast_requested.emit("第 5 波：巨型哥布林王即将来袭！")
+	AudioManager.play_error()
+
+
+func _tick_boss_warning(delta: float) -> void:
+	if not _boss_pending:
+		return
+	_boss_warning_timer -= delta
+	if _boss_warning_timer <= 0.0:
+		_boss_pending = false
+		_spawn_boss()
+
+
+func _spawn_boss() -> void:
+	if _boss_spawned:
+		return
+	_boss_spawned = true
+	var enemy: Variant = EnemyScene.instantiate()
+	enemy.position = Vector2(1520.0, 540.0)
+	enemy.setup("goblin", 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, "boss")
+	$World/Enemies.add_child(enemy)
+	enemies.append(enemy)
+	boss = enemy
+	EventBus.boss_spawned.emit(enemy)
+	EventBus.toast_requested.emit("哥布林王降临！守住鸡舍！")
+	EventBus.screen_shake_requested.emit(12.0)
+	spawn_splash(enemy.global_position, 150.0, Color(1.0, 0.38, 0.26, 0.9), true)
+
+
+func boss_warning_active() -> bool:
+	return _boss_pending
+
+
+func get_boss_warning_progress() -> float:
+	if not _boss_pending:
+		return 0.0
+	return clampf(1.0 - _boss_warning_timer / BOSS_WARNING_TIME, 0.0, 1.0)
+
+
+func get_boss_warning_time_left() -> float:
+	return maxf(0.0, _boss_warning_timer)
+
+
+func has_boss() -> bool:
+	return boss != null and is_instance_valid(boss) and boss.is_alive()
+
+
+# 英雄索敌时优先集火 Boss（Boss 在场上时）
+func get_boss_target() -> Variant:
+	if has_boss():
+		return boss
+	return null
+
+
+func get_boss_hp_ratio() -> float:
+	if not has_boss():
+		return 0.0
+	return clampf(float(boss.hp) / maxf(1.0, float(boss.max_hp)), 0.0, 1.0)
 
 
 # --- 波次 ---
@@ -163,19 +261,12 @@ func _update_spawning(delta: float) -> void:
 		count += 1
 	for i in count:
 		_spawn_enemy(_pick_tier(i == 0))
-	var new_wave := 1 + int(elapsed / 12.0)
-	if new_wave != wave:
-		wave = new_wave
-		EventBus.wave_changed.emit(wave)
 
 
-# 第 1 只可能是精英 / Boss：40 秒后必定刷一只 Boss，20 秒后开始概率刷精英
+# 第 1 只可能是精英：20 秒后开始概率刷精英；Boss 由第 5 波预警单独触发
 func _pick_tier(is_first: bool) -> String:
 	if not is_first:
 		return "normal"
-	if elapsed >= 40.0 and not _boss_spawned:
-		_boss_spawned = true
-		return "boss"
 	if elapsed >= 20.0 and randf() < 0.16:
 		return "elite"
 	return "normal"
@@ -240,10 +331,13 @@ func _on_egg_hatched(spec: Dictionary) -> void:
 	var spawn_pos: Vector2 = spec.get("position", Vector2(650, 480))
 	var quality := int(spec.get("quality", 0))
 	_spawn_heroes_from_egg(spec, spawn_pos)
+	spawn_egg_shells(spawn_pos, quality, bool(spec.get("giant", false)))
 	spawn_splash(spawn_pos, 52.0 + quality * 18.0,
 		Color(1.0, 0.86, 0.45, 0.9) if quality == 0 else Color(1.0, 0.92, 0.6, 0.95), quality >= 1)
 	if quality >= 1:
 		_hud.flash_screen(Color(1.0, 0.86, 0.4, 0.55))
+		# 金蛋 / 巨蛋破壳微顿帧，强化「砸开大核」的重量感
+		trigger_hitstop(0.07, 0.06)
 	_refresh_egg_slots()
 
 
@@ -370,6 +464,9 @@ func on_enemy_breached(enemy: Variant) -> void:
 		return
 	var breach_y: float = enemy.global_position.y if is_instance_valid(enemy) else 540.0
 	enemies.erase(enemy)
+	if enemy == boss:
+		boss = null
+		EventBus.toast_requested.emit("哥布林王冲破了防线！")
 	nest_hp = maxi(0, nest_hp - 1)
 	EventBus.nest_damaged.emit(float(nest_hp), float(nest_hp_max))
 	EventBus.screen_shake_requested.emit(10.0)
@@ -400,6 +497,26 @@ func on_enemy_died(enemy: Variant, kind: String, position: Vector2) -> void:
 		spawn_floating_text(position + Vector2(0, -60), "+%d 金羽毛" % roundi(base * MetaProgress.get_feather_multiplier()),
 			Color(1.0, 0.88, 0.45), 24)
 	_spawn_loot(kind, position)
+	# 第 5 波 Boss 击破：过关反馈 + 烟花
+	if tier == "boss":
+		if enemy == boss:
+			boss = null
+		_on_boss_defeated(position)
+
+
+func _on_boss_defeated(position: Vector2) -> void:
+	boss_defeated = true
+	EventBus.boss_defeated.emit()
+	EventBus.toast_requested.emit("第 5 波 BOSS 击破！鸡舍守住了！")
+	_hud.flash_screen(Color(1.0, 0.86, 0.4, 0.5))
+	# 过关烟花：多圈金色波纹错落炸开
+	for i in 6:
+		var offset := Vector2(randf_range(-220.0, 220.0), randf_range(-120.0, 80.0))
+		spawn_splash(position + offset, 130.0 + float(i) * 26.0,
+			Color(1.0, 0.82, 0.35, 0.95), i % 2 == 0)
+	spawn_floating_text(position + Vector2(0, -120), "BOSS 击破！", Color(1.0, 0.9, 0.5), 44)
+	AudioManager.play_merge()
+	EventBus.screen_shake_requested.emit(14.0)
 
 
 func _spawn_loot(kind: String, position: Vector2) -> void:
@@ -484,6 +601,8 @@ func _update_merging(delta: float) -> void:
 			consumed.queue_free()
 		keeper.upgrade_star()
 		spawn_splash(keeper.global_position, 74.0, Color(1.0, 0.88, 0.45, 0.95), true)
+		spawn_merge_beam(keeper.global_position, keeper.star)
+		EventBus.screen_shake_requested.emit(6.0)
 		AudioManager.play_merge()
 		EventBus.hero_merged.emit(keeper)
 		EventBus.toast_requested.emit("三合一升星！英雄提升到 %d 星" % keeper.star)
@@ -552,11 +671,85 @@ func spawn_hammer_vfx(position: Vector2) -> void:
 	hammer.setup(randf() < 0.5)
 
 
+func spawn_egg_shells(position: Vector2, quality: int, giant: bool) -> void:
+	var fx: Variant = EggShellBurstScene.instantiate()
+	fx.position = position
+	$World/Vfx.add_child(fx)
+	var shell_colors := [Color(0.973, 0.949, 0.878), Color(0.976, 0.808, 0.353), Color(0.792, 0.647, 0.965)]
+	fx.setup(shell_colors[clampi(quality, 0, 2)], giant)
+
+
+func spawn_merge_beam(position: Vector2, star: int) -> void:
+	var beam: Variant = MergeBeamScene.instantiate()
+	beam.position = position
+	$World/Vfx.add_child(beam)
+	beam.setup(Color(1.0, 0.86, 0.4, 0.95), 400.0 + 70.0 * float(star))
+
+
+# 伤害跳字对象池：预分配后循环复用
+func _init_text_pool() -> void:
+	for i in TEXT_POOL_SIZE:
+		var label: Variant = FloatingTextScene.instantiate()
+		label.pool = self
+		label.active = false
+		label.visible = false
+		label.set_process(false)
+		$World/Vfx.add_child(label)
+		_text_pool.append(label)
+		_text_free.append(label)
+
+
+func release_floating_text(label: Variant) -> void:
+	label.active = false
+	label.visible = false
+	label.set_process(false)
+	if not _text_free.has(label):
+		_text_free.append(label)
+
+
 func spawn_floating_text(position: Vector2, text: String, color: Color, size: int = 24) -> void:
-	var label: Variant = FloatingTextScene.instantiate()
+	if _text_pool.is_empty():
+		return
+	var label: Variant
+	if _text_free.is_empty():
+		# 池已满：复用最早的一个，优先保证不产生新节点
+		label = _text_pool[randi() % _text_pool.size()]
+	else:
+		label = _text_free.pop_back()
 	label.position = position
-	$World/Vfx.add_child(label)
-	label.setup(text, color, size)
+	label.setup(text, color, _adaptive_font_size(text, size), 0.75)
+
+
+# 自适应字号：数字越大字号越大，同时保证不超出气泡宽度
+func _adaptive_font_size(text: String, base_size: int) -> int:
+	var size := base_size
+	var numeric := text.strip_edges().lstrip("+-")
+	if numeric.is_valid_int():
+		size += clampi((numeric.length() - 2) * 3, 0, 18)
+	else:
+		size -= clampi((text.length() - 6) * 1, 0, 6)
+	size = clampi(size, 16, 60)
+	var width := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	while width > 220.0 and size > 16:
+		size -= 2
+		width = UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return size
+
+
+# 金蛋 / 巨蛋破壳微顿帧（用真实时间恢复，避免影响自动演示倍速）
+func trigger_hitstop(duration: float = 0.07, slow_scale: float = 0.06) -> void:
+	if _hitstop_active:
+		return
+	_hitstop_active = true
+	_hitstop_base_scale = Engine.time_scale
+	_hitstop_until_ms = Time.get_ticks_msec() + int(duration * 1000.0)
+	Engine.time_scale = _hitstop_base_scale * slow_scale
+
+
+func _release_hitstop() -> void:
+	if _hitstop_active:
+		Engine.time_scale = _hitstop_base_scale
+		_hitstop_active = false
 
 
 func _on_screen_shake(strength: float) -> void:
@@ -570,6 +763,17 @@ func end_battle(reason: String) -> void:
 		return
 	_battle_over = true
 	battle_active = false
+	_release_hitstop()
+	_boss_pending = false
+	_boss_warning_timer = 0.0
+	var boss_hp_left := 0.0
+	var boss_hp_total := 0.0
+	if has_boss():
+		boss_hp_left = float(boss.hp)
+		boss_hp_total = float(boss.max_hp)
+	boss = null
+	_shake = 0.0
+	_world.position = Vector2.ZERO
 	_world.process_mode = Node.PROCESS_MODE_DISABLED
 
 	var leftover := InventoryManager.total_materials()
@@ -590,6 +794,9 @@ func end_battle(reason: String) -> void:
 		"nest_hp": nest_hp,
 		"nest_hp_max": nest_hp_max,
 		"time_used": elapsed,
+		"boss_defeated": boss_defeated,
+		"boss_hp_left": boss_hp_left,
+		"boss_hp_total": boss_hp_total,
 	}
 	MetaProgress.settle_run(total_feathers, kills)
 	EventBus.battle_ended.emit(summary)
@@ -602,3 +809,7 @@ func go_to_tech_tree() -> void:
 
 func restart_battle() -> void:
 	get_tree().change_scene_to_file(BATTLE_SCENE_PATH)
+
+
+func _exit_tree() -> void:
+	_release_hitstop()

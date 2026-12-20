@@ -6,7 +6,7 @@
 script = ExtResource("1_jrco2")
 recipe_id = "rage_pill"
 display_name = "狂暴辣椒丸"
-description = "立刻给该鸡充能 50% 狂暴槽（Egg Fever），触发连环下蛋"
+description = "立刻给该鸡充能 50% 狂暴槽，充满后触发 6 秒连环下蛋"
 input_a = "ember"
 input_b = "iron"
 effect = "rage_charge"

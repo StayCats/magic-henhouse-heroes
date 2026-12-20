@@ -2,6 +2,8 @@ extends Node2D
 # 敌人：骷髅兵 / 哥布林投手 / 疾行哥布林
 # 自动向左推进，被英雄拦截后互殴；无人拦截就敲鸡舍围栏
 
+const FLASH_SHADER: Shader = preload("res://assets/shaders/flash_white.gdshader")
+
 var kind: String = "skeleton"
 var tier: String = "normal"  # normal / elite / boss
 var battle: Variant
@@ -16,6 +18,7 @@ var _attack_cd: float = 0.6
 var _time: float = 0.0
 var _flash: float = 0.0
 var _dead: bool = false
+var _flash_material: ShaderMaterial
 
 const NEST_LINE_X := 872.0
 
@@ -51,10 +54,10 @@ func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Va
 			attack *= 1.6
 			move_speed *= 0.92
 		"boss":
-			max_hp *= 8.0
-			attack *= 2.0
+			max_hp *= 3.5
+			attack *= 2.2
 			attack_interval *= 1.25
-			move_speed *= 0.78
+			move_speed *= 0.9
 	hp = max_hp
 	queue_redraw()
 
@@ -63,11 +66,20 @@ func is_alive() -> bool:
 	return not _dead
 
 
+func _ready() -> void:
+	_flash_material = ShaderMaterial.new()
+	_flash_material.shader = FLASH_SHADER
+	_flash_material.set_shader_parameter("flash_amount", 0.0)
+	material = _flash_material
+
+
 func _process(delta: float) -> void:
 	if _dead or battle == null:
 		return
 	_time += delta
 	_flash = maxf(0.0, _flash - delta * 4.0)
+	if _flash_material != null:
+		_flash_material.set_shader_parameter("flash_amount", _flash)
 	_attack_cd -= delta
 
 	var target := _find_hero()
@@ -133,6 +145,8 @@ func take_damage(amount: float) -> void:
 		return
 	hp -= amount
 	_flash = 1.0
+	if _flash_material != null:
+		_flash_material.set_shader_parameter("flash_amount", 1.0)
 	if hp <= 0.0:
 		_die()
 	queue_redraw()
@@ -165,7 +179,7 @@ func _draw() -> void:
 			body_color = body_color.lerp(Color(0.85, 0.45, 0.5), 0.35)
 			accent = accent.lerp(Color(0.6, 0.2, 0.3), 0.4)
 		"boss":
-			size_scale *= 1.72
+			size_scale *= 2.1
 			body_color = body_color.lerp(Color(0.55, 0.35, 0.75), 0.45)
 			accent = Color(0.35, 0.18, 0.45)
 
@@ -197,7 +211,16 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([Vector2(-12, -16), Vector2(-24, -22), Vector2(-13, -8)]), accent)
 		draw_colored_polygon(PackedVector2Array([Vector2(12, -16), Vector2(24, -22), Vector2(13, -8)]), accent)
 		if kind == "goblin":
-			draw_circle(Vector2(16, 4), 6.0, Color(0.85, 0.55, 0.25))
+			if tier == "boss":
+				# 巨型哥布林王：肩扛狼牙棒
+				draw_line(Vector2(18, 2), Vector2(32, -18), Color(0.42, 0.28, 0.18), 5.0)
+				draw_circle(Vector2(34, -22), 8.5, Color(0.36, 0.24, 0.16))
+				for j in 5:
+					var angle := TAU * float(j) / 5.0
+					draw_circle(Vector2(34, -22) + Vector2(cos(angle), sin(angle)) * 8.5, 2.5,
+						Color(0.78, 0.7, 0.58))
+			else:
+				draw_circle(Vector2(16, 4), 6.0, Color(0.85, 0.55, 0.25))
 		else:
 			draw_line(Vector2(-16, 4), Vector2(-26, 10), accent, 3.0)
 			draw_line(Vector2(14, 4), Vector2(24, 10), accent, 3.0)
@@ -206,5 +229,3 @@ func _draw() -> void:
 	var bar_w := 44.0 * size_scale
 	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -38 * size_scale, bar_w, 6), hp / max_hp,
 		Color(0.93, 0.36, 0.29))
-	if _flash > 0.0:
-		draw_circle(Vector2(0, 2), 20.0 * size_scale, Color(1, 1, 1, 0.55 * _flash))

@@ -3,9 +3,11 @@ extends Node
 # 运行：godot --headless --path . res://tools/SmokeTest.tscn
 
 const HenScene: PackedScene = preload("res://scenes/entities/Hen.tscn")
+const HeroScene: PackedScene = preload("res://scenes/entities/HeroUnit.tscn")
 const LootScene: PackedScene = preload("res://scenes/entities/LootOrb.tscn")
 const BattleSceneScript: GDScript = preload("res://scenes/battle/BattleScene.gd")
 const HEN_NORMAL: Resource = preload("res://resources/hens/normal_hen.tres")
+const UNIT_KNIGHT: Resource = preload("res://resources/units/knight.tres")
 
 var _failures: int = 0
 var _checks: int = 0
@@ -23,6 +25,8 @@ func _ready() -> void:
 	_test_egg_specs()
 	_test_feathers_and_nest()
 	_test_loot_magnet()
+	await _test_juice_vfx()
+	await _test_boss_wave()
 	await _test_nest_breach()
 	_test_tech_tree()
 	_test_save_roundtrip()
@@ -154,15 +158,84 @@ func _test_loot_magnet() -> void:
 	MetaProgress.node_levels["auto_magnet"] = 0
 
 
+func _test_juice_vfx() -> void:
+	var shader: Shader = load("res://assets/shaders/flash_white.gdshader")
+	_check(shader != null, "受击闪白 Shader 可加载")
+	_check(load("res://scenes/vfx/EggShellBurst.tscn") != null, "蛋壳裂纹粒子场景可加载")
+	_check(load("res://scenes/vfx/MergeBeam.tscn") != null, "合星光柱场景可加载")
+
+	var hero: Variant = HeroScene.instantiate()
+	add_child(hero)
+	await get_tree().process_frame
+	_check(hero.material is ShaderMaterial, "英雄挂载受击闪白 ShaderMaterial")
+
+	AudioManager.reset_combo()
+	AudioManager.play_crack_sfx(1)
+	AudioManager.play_crack_sfx(1)
+	_check(AudioManager.combo_step == 2, "砸蛋连击会累积升调段数")
+	AudioManager.reset_combo()
+
+	var battle: Node = load("res://scenes/battle/BattleScene.tscn").instantiate()
+	add_child(battle)
+	await get_tree().process_frame
+	_check(battle._text_pool.size() == BattleSceneScript.TEXT_POOL_SIZE, "伤害跳字对象池预分配")
+	for i in 120:
+		battle.spawn_floating_text(Vector2(400, 400), "99999", Color.WHITE, 24)
+	_check(battle._text_pool.size() == BattleSceneScript.TEXT_POOL_SIZE, "跳字对象池不会无限增长")
+	_check(battle._adaptive_font_size("99999", 24) > 24, "大数字伤害跳字自适应放大")
+	_check(battle._adaptive_font_size("1", 24) <= 24, "小数字伤害跳字保持基础字号")
+	_check(battle._adaptive_font_size("鸡舍被攻破", 24) <= 24, "长文本跳字自动缩小避免爆框")
+	var vfx_before: int = battle.get_node("World/Vfx").get_child_count()
+	battle.spawn_egg_shells(Vector2(500, 500), 1, true)
+	battle.spawn_merge_beam(Vector2(500, 500), 2)
+	_check(battle.get_node("World/Vfx").get_child_count() >= vfx_before + 2, "蛋壳碎片与合星光柱可以生成")
+
+	var base_scale: float = Engine.time_scale
+	battle.trigger_hitstop(0.05, 0.5)
+	_check(Engine.time_scale < base_scale, "金蛋破壳微顿帧会降低时间倍率")
+	battle._release_hitstop()
+	_check(is_equal_approx(Engine.time_scale, base_scale), "顿帧结束后恢复时间倍率")
+	battle._on_screen_shake(8.0)
+	_check(battle._shake >= 8.0, "摄像机震动接收震屏强度")
+	hero.queue_free()
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+func _test_boss_wave() -> void:
+	var battle: Node = load("res://scenes/battle/BattleScene.tscn").instantiate()
+	add_child(battle)
+	await get_tree().process_frame
+	_check(not battle.has_boss(), "开局没有 Boss")
+	_check(not battle.boss_warning_active(), "开局没有 Boss 预警")
+
+	battle.elapsed = 50.0
+	battle._begin_boss_warning()
+	_check(battle.boss_warning_active(), "第 5 波前触发 Boss 预警条")
+	_check(battle.get_boss_warning_progress() >= 0.0 and battle.get_boss_warning_progress() <= 1.0,
+		"Boss 预警进度在 0 ~ 1 之间")
+	battle._boss_warning_timer = 0.0
+	battle._tick_boss_warning(0.016)
+	_check(battle.has_boss(), "预警结束后刷出巨型哥布林王")
+	_check(battle.boss.tier == "boss" and battle.boss.kind == "goblin", "Boss 为巨型哥布林王")
+	_check(battle.boss.max_hp > 200.0, "Boss 血量显著高于普通怪")
+	_check(battle.get_boss_hp_ratio() > 0.0 and battle.get_boss_hp_ratio() <= 1.0, "Boss 血条比例可读")
+	_check(battle._pick_tier(true) != "boss", "Boss 只由第 5 波预警触发，不会重复刷")
+
+	var boss_ref: Variant = battle.boss
+	boss_ref.hp = 0.0
+	boss_ref._die()
+	_check(battle.boss_defeated and not battle.has_boss(), "击破 Boss 触发过关反馈")
+	battle.queue_free()
+	await get_tree().process_frame
+
+
 func _test_nest_breach() -> void:
 	# 直接挂一场真实战斗场景，验证「3 点耐久 + 撞鸡舍自毁 + 归零当帧结算」
 	var battle: Node = load("res://scenes/battle/BattleScene.tscn").instantiate()
 	add_child(battle)
 	await get_tree().process_frame
 	_check(battle.nest_hp == 3 and battle.nest_hp_max == 3, "开战时鸡舍耐久 3 / 3")
-	battle.elapsed = 45.0
-	_check(String(battle._pick_tier(true)) == "boss", "40 秒后必定刷出 Boss（单次）")
-	battle.elapsed = 0.0
 
 	var intruder := Node2D.new()
 	intruder.position = Vector2(600, 540)
@@ -219,35 +292,65 @@ func _test_feed_effects() -> void:
 	hen.setup(HEN_NORMAL, null, 0)
 	hen.satiety = 0.0
 
+	# 饱满金玉米：+30 饱腹，下颗蛋品质 +1
 	hen.feed_special({"effect": "gold_corn", "name": "饱满金玉米"})
 	_check(hen.satiety >= 30.0, "饱满金玉米 +30 饱腹度")
+	_check(int(hen.mods[0].get("quality_bonus", 0)) == 1, "饱满金玉米写入 +1 品质词条")
+	var corn_spec: Dictionary = hen._build_spec(false)
+	_check(int(corn_spec.get("quality", 0)) >= 1, "饱满金玉米让下颗蛋品质提升 1 档")
 
+	# 重甲铁饲料：护盾骑士
 	hen.feed_special({"effect": "armor_knight", "name": "重甲铁饲料"})
 	var armor_mod: Dictionary = hen.mods[hen.mods.size() - 1]
 	_check(bool(armor_mod.get("shield", false)) and String(armor_mod.get("unit_kind", "")) == "knight",
 		"重甲铁饲料写入护盾骑士词条")
+	var armor_spec: Dictionary = hen._build_spec(false)
+	var knight: Variant = HeroScene.instantiate()
+	knight.setup(UNIT_KNIGHT, 1, armor_spec, null)
+	add_child(knight)
+	_check(knight.has_shield and knight.shield_hp > 0.0, "护盾骑士破壳自带可吸收伤害的护盾")
+	var knight_hp: float = knight.hp
+	knight.take_damage(10.0)
+	_check(is_equal_approx(knight.hp, knight_hp), "护盾优先吸收伤害，血量不下降")
+	knight.queue_free()
 
+	# 爆辣火饲料：溅射火法
 	hen.feed_special({"effect": "fire_mage", "name": "爆辣火饲料"})
 	var fire_mod: Dictionary = hen.mods[hen.mods.size() - 1]
 	_check(bool(fire_mod.get("splash", false)) and String(fire_mod.get("unit_kind", "")) == "mage",
 		"爆辣火饲料写入溅射火法词条")
+	var fire_spec: Dictionary = hen._build_spec(false)
+	_check(String(fire_spec.get("unit_kind", "")) == "mage" and bool(fire_spec.get("splash", false)),
+		"爆辣火饲料让下颗蛋必出范围溅射火法")
 
+	# 双黄变异豆：双黄 + 攻速
 	hen.feed_special({"effect": "double_yolk", "name": "双黄变异豆"})
 	var yolk_mod: Dictionary = hen.mods[hen.mods.size() - 1]
 	_check(bool(yolk_mod.get("double_yolk", false)), "双黄变异豆标记双黄蛋")
+	_check(float(yolk_mod.get("atk_speed_bonus", 0.0)) > 0.0, "双黄蛋英雄自带攻速加成")
+	var yolk_spec: Dictionary = hen._build_spec(false)
+	_check(bool(yolk_spec.get("double_yolk", false))
+		and float(yolk_spec.get("atk_speed_bonus", 0.0)) > 0.0,
+		"双黄蛋规格带双黄与攻速词条")
 
+	# 巨无霸蛋粮：蓄力 2 秒 → 8 下巨蛋 → 2 星
 	hen.feed_special({"effect": "giant_egg", "name": "巨无霸蛋粮"})
 	_check(is_equal_approx(hen.charge_timer, 2.0), "巨无霸蛋粮让母鸡蓄力 2 秒")
+	var giant_spec: Dictionary = hen._build_spec(true)
+	_check(int(giant_spec["max_hits"]) == 8, "巨无霸蛋需要砸 8 下")
+	_check(int(giant_spec["star"]) == 2, "巨无霸蛋直接出 2 星大英雄")
 
+	# 狂暴辣椒丸：50% 狂暴槽，充满触发 6 秒连环下蛋
+	hen.charge_timer = 0.0
+	hen.rage_timer = 0.0
+	hen.rage_charge = 0.0
+	hen.satiety = 0.0
 	hen.feed_special({"effect": "rage_charge", "name": "狂暴辣椒丸"})
-	_check(hen.rage_timer >= 3.0, "狂暴辣椒丸立刻充能 50% 狂暴槽")
-
-	# 测试不同词条产出的蛋规格
-	var spec_white: Dictionary = hen._build_spec(false)
-	_check(int(spec_white["max_hits"]) >= 3, "白蛋至少需要砸 3 下")
-	var spec_giant: Dictionary = hen._build_spec(true)
-	_check(int(spec_giant["max_hits"]) == 8, "巨无霸蛋需要砸 8 下")
-	_check(int(spec_giant["star"]) == 2, "巨无霸蛋直接出 2 星大英雄")
+	_check(is_equal_approx(hen.rage_charge, 0.5) and hen.rage_timer == 0.0,
+		"狂暴辣椒丸第一次充能 50% 狂暴槽")
+	hen.feed_special({"effect": "rage_charge", "name": "狂暴辣椒丸"})
+	_check(hen.rage_timer >= 5.99, "狂暴槽充满后触发 6 秒连环下蛋")
+	_check(is_equal_approx(hen.rage_charge, 0.0), "触发狂暴后狂暴槽清空")
 	hen.free()
 
 
