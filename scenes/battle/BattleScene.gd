@@ -331,19 +331,20 @@ func _spawn_interval_mult() -> float:
 
 # v1.2 P0-10：移速是唯一能产生 breached 又不压收入的杠杆
 func _enemy_speed_mult() -> float:
-	return 1.0 + 0.10 * float(_run_index() - 1)
+	# v1.5：第 8 局（1+0.10×7=1.7）之后固定 1.7×，不再随局数线性抬到 2.90×
+	return minf(1.0 + 0.10 * float(_run_index() - 1), 1.70)
 
 
 func _enemy_hp_mult() -> float:
-	# v1.4 §v1.3-§7：0.06 → 0.11（区间 0.10–0.12 的中值），上限按「第 11 局到顶」等比抬到 2.10
-	return minf(1.0 + 0.11 * float(_run_index() - 1), 2.10)
+	# v1.5 A/B 结论：0.11 比 0.06 多 1–3 局被攻破，回到 v1.3 的 0.06（上限 1.60）
+	return minf(1.0 + 0.06 * float(_run_index() - 1), 1.60)
 
 
 func _boss_run_mult() -> float:
 	return 1.0 + 0.60 * float(_run_index() - 1)
 
 
-# v1.4 §v1.3-§7：同屏上限恢复 26（v1.2 的第 5 局起 30 是吞批修复前的补丁）
+# v1.5 A/B 结论：同屏 26 优于 30（0.06 下 7/20 vs 10/20），维持 v1.4 的恒定 26
 func _max_alive() -> int:
 	return 26
 
