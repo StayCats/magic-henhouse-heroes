@@ -55,6 +55,9 @@ const WINDOW_ALIVE_FALLBACK := 2
 # 第 5 波 Boss：巨型哥布林王
 const BOSS_WAVE := 5
 const BOSS_WARNING_TIME := 2.5
+# v1.3 P0-7：Boss 基础 HP 105 → 120（哥布林基础 30 × Boss 体型 3.5 = 105）
+const BOSS_BASE_HP := 120.0
+const BOSS_BASE_HP_TIER := 105.0
 # 伤害跳字对象池容量：高频战斗下复用，避免 create/free 抖动
 const TEXT_POOL_SIZE := 64
 
@@ -70,6 +73,8 @@ var wave: int = 1
 var summary: Dictionary = {}
 var boss: Variant = null
 var boss_defeated: bool = false
+# v1.3 P0-10：Boss 被击破的局内秒数（-1 = 未击破），用于直接判定「剩 ≤4s / ≤3s」
+var boss_kill_time: float = -1.0
 # v1.1 奖励结构：清波计数 / Boss 累计承伤
 var wave_clears: int = 0
 var boss_damage_dealt: float = 0.0
@@ -267,10 +272,10 @@ func _spawn_boss() -> void:
 	_boss_spawned = true
 	var enemy: Variant = EnemyScene.instantiate()
 	enemy.position = Vector2(1520.0, 540.0)
-	# v1.2 §5.4：Boss HP = 105 × (1 + t/42) × (1 + 0.55×(run−1))
-	# 105 = 哥布林基础 30 × Boss 体型 3.5；hp_mult 显式传 Boss 自己的 run 曲线，不吃 _enemy_hp_mult
-	enemy.setup("goblin", 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, "boss",
-		1.0, _boss_run_mult())
+	# v1.3 §5.2：Boss HP = 120 × (1 + t/42) × (1 + 0.60×(run−1))
+	# hp_mult 显式传 Boss 自己的 run 曲线，不吃 _enemy_hp_mult；BOSS_BASE_HP_TIER = 30×3.5
+	enemy.setup("goblin", (1.0 + elapsed / 42.0) * BOSS_BASE_HP / BOSS_BASE_HP_TIER,
+		1.0 + elapsed / 70.0, self, "boss", 1.0, _boss_run_mult())
 	enemy.set_meta("spawn_wave", wave)
 	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
@@ -334,7 +339,7 @@ func _enemy_hp_mult() -> float:
 
 
 func _boss_run_mult() -> float:
-	return 1.0 + 0.55 * float(_run_index() - 1)
+	return 1.0 + 0.60 * float(_run_index() - 1)
 
 
 # v1.2 P0-12：第 5 局起同屏上限 26 → 30，让队列能真正压到防线
@@ -349,9 +354,11 @@ func _update_spawning(delta: float) -> void:
 	if _spawn_timer > 0.0:
 		return
 	var pressure := clampf(elapsed / 55.0, 0.0, 1.0)
-	_spawn_timer = lerpf(3.0, 1.2, pressure) * randf_range(0.9, 1.15) * _spawn_interval_mult()
+	# v1.3 P0-6：同屏满时不重置计时器（旧逻辑会吞掉整批），下一帧直接重试
 	if enemies.size() >= _max_alive():
+		_spawn_timer = 0.0
 		return
+	_spawn_timer = lerpf(3.0, 1.2, pressure) * randf_range(0.9, 1.15) * _spawn_interval_mult()
 	var count := 1
 	if randf() < clampf(elapsed / 50.0, 0.0, 0.7):
 		count += 1
@@ -614,6 +621,7 @@ func on_enemy_died(enemy: Variant, kind: String, position: Vector2) -> void:
 
 func _on_boss_defeated(position: Vector2) -> void:
 	boss_defeated = true
+	boss_kill_time = elapsed
 	EventBus.boss_defeated.emit()
 	EventBus.toast_requested.emit("第 5 波 BOSS 击破！鸡舍守住了！")
 	_hud.flash_screen(Color(1.0, 0.86, 0.4, 0.5))
@@ -879,6 +887,7 @@ func end_battle(reason: String) -> void:
 	var boss_hp_total := 0.0
 	# P0-4：局末仍存活的敌人（第三种去向），与击杀 / 越界分开统计
 	var timed_out := enemies.size()
+	var boss_alive := 1 if has_boss() else 0
 	if has_boss():
 		boss_hp_left = float(boss.hp)
 		boss_hp_total = float(boss.max_hp)
@@ -913,12 +922,22 @@ func end_battle(reason: String) -> void:
 		boss_participation = clampi(int(floor(pct / 10.0)), 0, BOSS_PARTICIPATION_MAX)
 	var total_feathers := kill_feathers + leftover + wave_bonus + all_clear_bonus + boss_participation
 
+	# v1.3 §6：timed_out 保持含 Boss（守恒不变），另补小怪口径与 Boss 归因字段
+	var timed_out_minion := maxi(0, timed_out - boss_alive)
+	var boss_hp_left_pct := 0.0
+	if boss_hp_total > 0.0:
+		boss_hp_left_pct = clampf(boss_hp_left / boss_hp_total * 100.0, 0.0, 100.0)
+
 	summary = {
 		"reason": reason,
 		"kills": kills,
 		"killed": kills,
 		"breached": breached,
 		"timed_out": timed_out,
+		"timed_out_minion": timed_out_minion,
+		"boss_alive": boss_alive,
+		"boss_kill_time": boss_kill_time,
+		"boss_hp_left_pct": boss_hp_left_pct,
 		"spawned": spawned,
 		"run_index": _run_index(),
 		"spawn_interval_mult": _spawn_interval_mult(),
