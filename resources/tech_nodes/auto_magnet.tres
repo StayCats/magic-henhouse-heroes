@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_q50k1"]
+
+[resource]
+script = ExtResource("1_q50k1")
+node_id = "auto_magnet"
+title = "自动磁铁"
+description = "Lv1：拾取飞行 0.4 秒 → 0.15 秒，空掉落位 50% 补成谷粒；Lv2：瞬时拾取，空掉落位 100% 补成谷粒"
+max_level = 2
+base_cost = 60
+cost_multiplier = 1.8
+prerequisite_ids = Array[String](["alchemy_pot"])
+stat_key = "magnet_level"
+value_per_level = 1.0
+grid_pos = Vector2(0, 1080)
+branch = "c_alchemy"

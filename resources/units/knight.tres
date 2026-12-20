@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/UnitData.gd" id="1_1hfx2"]
+
+[resource]
+script = ExtResource("1_1hfx2")
+unit_id = "knight"
+display_name = "小鸡骑士"
+kind = "knight"
+max_hp = 86.0
+attack_interval = 0.9
+attack_range = 76.0
+move_speed = 128.0
+body_color = Color(0.78, 0.83, 0.9, 1)
+accent_color = Color(0.35, 0.49, 0.75, 1)

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_knj56"]
+
+[resource]
+script = ExtResource("1_knj56")
+node_id = "hourglass"
+title = "续航沙漏"
+description = "单局时间 60 秒 → 90 秒"
+max_level = 1
+base_cost = 120
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["merge_3"])
+stat_key = "battle_time_bonus"
+value_per_level = 30.0
+grid_pos = Vector2(820, 0)
+branch = "d_legion"

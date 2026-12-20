@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_kls1i"]
+
+[resource]
+script = ExtResource("1_kls1i")
+node_id = "auto_craft"
+title = "一键自动合成"
+description = "锁定常用配方自动合成，不累手"
+max_level = 1
+base_cost = 110
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["auto_magnet"])
+stat_key = "auto_craft_unlocked"
+value_per_level = 1.0
+grid_pos = Vector2(0, 1340)
+branch = "c_alchemy"

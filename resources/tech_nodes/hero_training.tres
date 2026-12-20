@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_f3wrl"]
+
+[resource]
+script = ExtResource("1_f3wrl")
+node_id = "hero_training"
+title = "英雄训练"
+description = "全英雄攻击 / 血量 +25%"
+base_cost = 20
+prerequisite_ids = Array[String](["root_hen"])
+stat_key = "hero_power_mult"
+value_per_level = 0.25
+grid_pos = Vector2(300, 0)
+branch = "d_legion"

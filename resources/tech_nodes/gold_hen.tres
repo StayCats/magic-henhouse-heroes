@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_ok43s"]
+
+[resource]
+script = ExtResource("1_ok43s")
+node_id = "gold_hen"
+title = "进化：黄金王冠鸡"
+description = "解锁黄金王冠鸡：金蛋率大幅提升"
+max_level = 1
+base_cost = 150
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["fire_hen"])
+stat_key = "gold_hen_unlocked"
+value_per_level = 1.0
+grid_pos = Vector2(0, -1080)
+branch = "b_henhouse"

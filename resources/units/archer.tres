@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/UnitData.gd" id="1_nar3q"]
+
+[resource]
+script = ExtResource("1_nar3q")
+unit_id = "archer"
+display_name = "小鸡弓手"
+kind = "archer"
+max_hp = 52.0
+attack = 12.0
+attack_interval = 0.7
+attack_range = 300.0
+move_speed = 118.0
+body_color = Color(0.72, 0.88, 0.68, 1)
+accent_color = Color(0.3, 0.55, 0.35, 1)

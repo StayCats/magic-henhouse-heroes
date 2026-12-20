@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HenData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/HenData.gd" id="1_mi5ux"]
+
+[resource]
+script = ExtResource("1_mi5ux")
+hen_id = "fire_hen"
+display_name = "烈焰火鸡"
+body_color = Color(0.95, 0.58, 0.3, 1)
+accent_color = Color(0.9, 0.24, 0.15, 1)
+lay_satiety = 18.0
+base_lay_interval = 1.2
+gold_egg_chance = 0.08
+default_unit_kind = "mage"
+requires_tech = "fire_hen_unlocked"
+description = "火系蛋池：更容易下出带火焰溅射的蛋"

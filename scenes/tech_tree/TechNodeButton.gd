@@ -1,0 +1,157 @@
+extends Control
+# 单个科技节点按钮：图标（占位色块）+ 自适应字号标题 + 等级 0/3 + 连线锚点
+# 4.8 特性：Label.resize_font_to_fit + minimum/maximum_font_size 防止长文案与多语言爆框
+
+signal node_clicked(node_id: String)
+
+const BRANCH_COLORS := {
+	"root": Color(0.97, 0.91, 0.7),
+	"a_hammer": Color(0.96, 0.55, 0.35),
+	"b_henhouse": Color(0.98, 0.8, 0.36),
+	"c_alchemy": Color(0.46, 0.8, 0.95),
+	"d_legion": Color(0.6, 0.85, 0.55),
+}
+
+var data: TechNodeData
+var _panel: Panel
+var _title: Label
+var _level: Label
+var _cost: Label
+var _stripe: ColorRect
+var _state: String = "locked"
+var _pulse: float = 0.0
+var _hover: bool = false
+
+
+func setup(node_data: TechNodeData) -> void:
+	data = node_data
+	size = Vector2(212, 108)
+	custom_minimum_size = size
+	position = node_data.grid_pos - size * 0.5
+	tooltip_text = "%s\n%s" % [node_data.title, node_data.description]
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_meta("node_id", data.node_id if data != null else "")
+
+	_panel = Panel.new()
+	_panel.size = size
+	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_panel)
+
+	var accent: Color = BRANCH_COLORS.get(data.branch, UiKit.GOLD)
+	_stripe = ColorRect.new()
+	_stripe.color = accent
+	_stripe.position = Vector2(0, 10)
+	_stripe.size = Vector2(6, size.y - 20)
+	_stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_stripe)
+
+	_title = UiKit.label(data.title, 19, UiKit.CREAM)
+	_title.position = Vector2(16, 8)
+	_title.size = Vector2(size.x - 28, 50)
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title.resize_font_to_fit = true
+	_title.minimum_font_size = 12
+	_title.maximum_font_size = 19
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_title)
+
+	_level = UiKit.label("Lv 0/1", 14, UiKit.MUTED)
+	_level.position = Vector2(16, 62)
+	_level.size = Vector2(size.x - 28, 20)
+	_level.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_level)
+
+	_cost = UiKit.label("", 15, UiKit.GOLD)
+	_cost.position = Vector2(16, 82)
+	_cost.size = Vector2(size.x - 28, 22)
+	_cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_cost)
+
+	refresh()
+
+
+func set_hover(value: bool) -> void:
+	_hover = value
+
+
+func refresh() -> void:
+	if _panel == null or data == null:
+		return
+	var level := MetaProgress.get_level(data.node_id)
+	var maxed := level >= data.max_level
+	var unlocked := MetaProgress.is_unlocked(data.node_id) or level > 0
+	var affordable := MetaProgress.can_purchase(data.node_id)
+
+	_state = "locked"
+	if maxed:
+		_state = "maxed"
+	elif level > 0:
+		_state = "owned"
+	elif unlocked:
+		_state = "available"
+
+	var accent: Color = BRANCH_COLORS.get(data.branch, UiKit.GOLD)
+	var bg := Color(0.10, 0.09, 0.12)
+	var border := Color(0.28, 0.25, 0.3)
+	var title_color := Color(0.5, 0.47, 0.5)
+
+	match _state:
+		"maxed":
+			bg = Color(0.15, 0.16, 0.1)
+			border = Color(0.96, 0.84, 0.45)
+			title_color = Color(1.0, 0.95, 0.78)
+		"owned":
+			bg = Color(0.12, 0.14, 0.12)
+			border = accent.lightened(0.2)
+			title_color = UiKit.CREAM
+		"available":
+			bg = Color(0.13, 0.11, 0.14)
+			border = accent
+			title_color = Color(1.0, 0.96, 0.88)
+		_:
+			bg = Color(0.08, 0.075, 0.1)
+			border = Color(0.24, 0.22, 0.27)
+			title_color = Color(0.57, 0.54, 0.58)
+
+	_panel.add_theme_stylebox_override("panel", UiKit.style(bg, border, 12, 3 if _state != "locked" else 2))
+	_stripe.color = accent if _state != "locked" else Color(0.3, 0.28, 0.32)
+	_title.add_theme_color_override("font_color", title_color)
+	_level.text = "Lv %d/%d" % [level, data.max_level]
+	_level.add_theme_color_override("font_color",
+		UiKit.MUTED if _state == "locked" else accent.lightened(0.3))
+
+	if data.base_cost <= 0:
+		_cost.text = "起始节点"
+	elif maxed:
+		_cost.text = "已满级"
+	elif not unlocked:
+		_cost.text = "需点亮前置节点"
+	elif affordable:
+		_cost.text = "%d 金羽毛 · 可点亮" % MetaProgress.cost_for(data.node_id)
+	else:
+		_cost.text = "%d 金羽毛 · 不足" % MetaProgress.cost_for(data.node_id)
+	_cost.add_theme_color_override("font_color",
+		UiKit.GOLD if affordable else Color(0.62, 0.59, 0.62))
+
+	modulate.a = 1.0
+	pivot_offset = size * 0.5
+	scale = Vector2.ONE
+
+
+func _process(delta: float) -> void:
+	if _state != "available" and not _hover:
+		return
+	if _state == "available":
+		_pulse += delta
+		var breathe := 0.86 + 0.14 * (0.5 + 0.5 * sin(_pulse * 3.0))
+		self_modulate = Color(1, 1, 1, breathe)
+	if _hover:
+		scale = scale.lerp(Vector2(1.04, 1.04), clampf(delta * 12.0, 0.0, 1.0))
+	else:
+		scale = scale.lerp(Vector2.ONE, clampf(delta * 12.0, 0.0, 1.0))
+
+

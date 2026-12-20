@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/battle/BattleScene.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scenes/battle/CourtyardBackdrop.gd" id="2_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/battle/BattleHUD.tscn" id="3_hud"]
+
+[node name="BattleScene" type="Node2D"]
+script = ExtResource("1_battle")
+
+[node name="Backdrop" type="Node2D" parent="."]
+script = ExtResource("2_backdrop")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Nests" type="Node2D" parent="World"]
+
+[node name="Eggs" type="Node2D" parent="World"]
+
+[node name="Heroes" type="Node2D" parent="World"]
+
+[node name="Enemies" type="Node2D" parent="World"]
+
+[node name="Loot" type="Node2D" parent="World"]
+
+[node name="Vfx" type="Node2D" parent="World"]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="BattleHUD" parent="UI" instance=ExtResource("3_hud")]

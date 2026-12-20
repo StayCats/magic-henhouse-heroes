@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_smand"]
+
+[resource]
+script = ExtResource("1_smand")
+node_id = "hammer_dmg_2"
+title = "重击秒破"
+description = "砸蛋伤害 +1（2 → 3，普通白蛋一锤秒破）"
+max_level = 1
+base_cost = 60
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["hammer_splash"])
+stat_key = "hammer_damage"
+value_per_level = 1.0
+grid_pos = Vector2(-820, 0)
+branch = "a_hammer"

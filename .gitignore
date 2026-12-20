@@ -1,0 +1,27 @@
+# Godot 4.8
+.godot/
+/android/
+export_presets.cfg
+
+# WorkBuddy 工作数据（本地记忆/会话，不入库）
+.workbuddy/
+*.translation
+.mcp.json
+
+# 导出产物
+build/
+exports/
+*.pck
+*.zip
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 用户上传的附件 / 临时上传目录（不入库）
+.attachments/
+.uploads/
+
+# 本地存档（位于 user://，此处兜底）
+magic_henhouse_save.json
+*.smoke_backup

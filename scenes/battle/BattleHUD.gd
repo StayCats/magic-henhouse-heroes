@@ -1,0 +1,705 @@
+extends Control
+# 战斗 HUD：顶部计时/鸡舍血量，底部材料槽 + 2 格合成槽 + 饲料拖拽投喂 + 结算面板
+# 占位 UI 全部代码绘制，接入 Theme 后即可整体换皮
+
+var battle: Variant
+
+var _bars: Dictionary = {}
+var _time_label: Label
+var _wave_label: Label
+var _nest_fill: ColorRect
+var _nest_label: Label
+var _feather_label: Label
+var _kill_label: Label
+var _mute_button: Button
+var _retreat_button: Button
+
+var _material_chips: Dictionary = {}
+var _slot_panels: Array[Panel] = []
+var _slot_labels: Array[Label] = []
+var _craft_result: Label
+var _craft_button: Button
+var _clear_button: Button
+var _auto_button: Button
+
+var _feed_row: Control
+var _feed_cards: Array[Panel] = []
+var _recipe_panel: Panel
+var _auto_recipe_label: Label
+
+var _drag_payload: Dictionary = {}
+var _drag_origin: Vector2 = Vector2.ZERO
+var _drag_distance: float = 0.0
+var _ghost: Panel
+var _ghost_label: Label
+var _ghost_active: bool = false
+
+var _toast: Label
+var _toast_time: float = 0.0
+var _flash: ColorRect
+var _settlement: Control
+
+const TOP_BAR := Rect2(24, 14, 1872, 80)
+const BOTTOM_BAR := Rect2(24, 892, 1872, 172)
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_build_top_bar()
+	_build_bottom_bar()
+	_build_hint()
+	_build_recipe_panel()
+	_build_toast()
+	_build_flash()
+	_build_settlement()
+	_build_ghost()
+
+	EventBus.inventory_changed.connect(_refresh_inventory)
+	EventBus.currency_changed.connect(func(_amount: int) -> void: _refresh_currency())
+	EventBus.toast_requested.connect(show_toast)
+	_refresh_inventory()
+	_refresh_currency()
+
+
+func bind(battle_ref: Variant) -> void:
+	battle = battle_ref
+
+
+# --- 顶部栏 ---
+
+func _build_top_bar() -> void:
+	var bar := UiKit.panel(Color(0.09, 0.07, 0.11, 0.92), UiKit.GOLD_DIM.darkened(0.3), 14)
+	bar.position = TOP_BAR.position
+	bar.size = TOP_BAR.size
+	add_child(bar)
+
+	var nest_title := UiKit.label("鸡舍", 20, UiKit.CREAM)
+	nest_title.position = Vector2(20, 21)
+	bar.add_child(nest_title)
+
+	var hp_bg := Panel.new()
+	hp_bg.add_theme_stylebox_override("panel", UiKit.style(Color(0.05, 0.04, 0.07), Color(0.3, 0.25, 0.3), 8))
+	hp_bg.position = Vector2(84, 24)
+	hp_bg.size = Vector2(300, 32)
+	bar.add_child(hp_bg)
+
+	_nest_fill = ColorRect.new()
+	_nest_fill.color = Color(0.45, 0.78, 0.45)
+	_nest_fill.position = Vector2(3, 3)
+	_nest_fill.size = Vector2(294, 26)
+	_nest_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hp_bg.add_child(_nest_fill)
+
+	_nest_label = UiKit.label("3 / 3 耐久", 18, UiKit.CREAM)
+	_nest_label.position = Vector2(84, 27)
+	_nest_label.size = Vector2(300, 26)
+	_nest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bar.add_child(_nest_label)
+
+	_time_label = UiKit.label("60", 42, UiKit.GOLD)
+	_time_label.position = Vector2(726, 2)
+	_time_label.size = Vector2(420, 54)
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bar.add_child(_time_label)
+
+	_wave_label = UiKit.label("第 1 波", 18, UiKit.MUTED)
+	_wave_label.position = Vector2(726, 54)
+	_wave_label.size = Vector2(420, 24)
+	_wave_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	bar.add_child(_wave_label)
+
+	_feather_label = UiKit.label("金羽毛 +0", 22, UiKit.GOLD)
+	_feather_label.position = Vector2(1150, 22)
+	_feather_label.size = Vector2(230, 32)
+	bar.add_child(_feather_label)
+
+	_kill_label = UiKit.label("击杀 0", 20, UiKit.CREAM)
+	_kill_label.position = Vector2(1380, 24)
+	_kill_label.size = Vector2(160, 30)
+	bar.add_child(_kill_label)
+
+	_mute_button = UiKit.button("音效：开", 17)
+	_mute_button.position = Vector2(1580, 18)
+	_mute_button.size = Vector2(120, 44)
+	_mute_button.pressed.connect(_on_mute_pressed)
+	bar.add_child(_mute_button)
+
+	_retreat_button = UiKit.button("撤退结算", 18)
+	_retreat_button.position = Vector2(1712, 18)
+	_retreat_button.size = Vector2(140, 44)
+	_retreat_button.add_theme_color_override("font_color", Color(1.0, 0.78, 0.6))
+	_retreat_button.pressed.connect(_on_retreat_pressed)
+	bar.add_child(_retreat_button)
+	_bars["top"] = bar
+
+
+# --- 底部合成 / 投喂栏 ---
+
+func _build_bottom_bar() -> void:
+	var bar := UiKit.panel(Color(0.09, 0.07, 0.11, 0.95), UiKit.GOLD_DIM.darkened(0.3), 14)
+	bar.position = BOTTOM_BAR.position
+	bar.size = BOTTOM_BAR.size
+	add_child(bar)
+	_bars["bottom"] = bar
+
+	var mat_title := UiKit.label("材料槽", 18, UiKit.MUTED)
+	mat_title.position = Vector2(16, 8)
+	bar.add_child(mat_title)
+
+	for i in InventoryManager.MATERIAL_ORDER.size():
+		var material_id: String = InventoryManager.MATERIAL_ORDER[i]
+		var info: Dictionary = InventoryManager.MATERIAL_INFO[material_id]
+		var color: Color = info["color"]
+		var chip := UiKit.panel(Color(0.13, 0.11, 0.16), color.darkened(0.35), 12)
+		chip.position = Vector2(16 + i * 120, 40)
+		chip.size = Vector2(108, 116)
+		chip.tooltip_text = "%s\n%s" % [info["name"], info["desc"]]
+		bar.add_child(chip)
+
+		var letter := UiKit.label(String(info["short"]), 40, color)
+		letter.position = Vector2(10, 8)
+		letter.size = Vector2(52, 52)
+		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chip.add_child(letter)
+
+		var count := UiKit.label("0", 24, UiKit.CREAM)
+		count.position = Vector2(60, 16)
+		count.size = Vector2(40, 34)
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		chip.add_child(count)
+
+		var name_label := UiKit.label(String(info["name"]), 14, UiKit.MUTED)
+		name_label.position = Vector2(8, 84)
+		name_label.size = Vector2(94, 20)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		chip.add_child(name_label)
+
+		_material_chips[material_id] = {"panel": chip, "count": count, "color": color}
+
+	# 合成槽
+	var slot_title := UiKit.label("合成槽（2 合 1）", 18, UiKit.MUTED)
+	slot_title.position = Vector2(528, 8)
+	bar.add_child(slot_title)
+
+	for i in 2:
+		var slot := UiKit.panel(Color(0.13, 0.11, 0.16), Color(0.35, 0.3, 0.35), 12)
+		slot.position = Vector2(528 + i * 100, 44)
+		slot.size = Vector2(86, 86)
+		bar.add_child(slot)
+		var inner := UiKit.label("空", 30, Color(0.4, 0.37, 0.4))
+		inner.position = Vector2(0, 0)
+		inner.size = Vector2(86, 86)
+		inner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		slot.add_child(inner)
+		_slot_panels.append(slot)
+		_slot_labels.append(inner)
+
+	_craft_result = UiKit.label("放入 2 份材料", 16, UiKit.MUTED)
+	_craft_result.position = Vector2(724, 46)
+	_craft_result.size = Vector2(190, 40)
+	_craft_result.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bar.add_child(_craft_result)
+
+	_craft_button = UiKit.button("合成", 20)
+	_craft_button.position = Vector2(724, 92)
+	_craft_button.size = Vector2(96, 40)
+	_craft_button.pressed.connect(_on_craft_pressed)
+	bar.add_child(_craft_button)
+
+	_clear_button = UiKit.button("清空", 16)
+	_clear_button.position = Vector2(828, 92)
+	_clear_button.size = Vector2(80, 40)
+	_clear_button.pressed.connect(func() -> void:
+		InventoryManager.clear_slots()
+		AudioManager.play_click()
+	)
+	bar.add_child(_clear_button)
+
+	# 饲料区
+	var feed_title := UiKit.label("魔法饲料（拖到左侧母鸡身上投喂）", 18, UiKit.MUTED)
+	feed_title.position = Vector2(940, 8)
+	feed_title.size = Vector2(600, 26)
+	bar.add_child(feed_title)
+
+	_auto_recipe_label = UiKit.label("", 14, UiKit.GOLD)
+	_auto_recipe_label.position = Vector2(940, 136)
+	_auto_recipe_label.size = Vector2(500, 22)
+	bar.add_child(_auto_recipe_label)
+
+	_feed_row = Control.new()
+	_feed_row.position = Vector2(940, 42)
+	_feed_row.size = Vector2(800, 92)
+	_feed_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(_feed_row)
+
+	var recipe_button := UiKit.button("配方表", 16)
+	recipe_button.position = Vector2(1746, 6)
+	recipe_button.size = Vector2(106, 34)
+	recipe_button.pressed.connect(_toggle_recipe_panel)
+	bar.add_child(recipe_button)
+
+	_auto_button = UiKit.button("自动合成：关", 14)
+	_auto_button.position = Vector2(1580, 6)
+	_auto_button.size = Vector2(156, 34)
+	_auto_button.visible = false
+	_auto_button.pressed.connect(_on_auto_craft_pressed)
+	bar.add_child(_auto_button)
+
+
+func _build_hint() -> void:
+	var hint := UiKit.label("① 点击孵化区的蛋砸开　② 把材料 / 饲料拖到左侧母鸡身上投喂　③ 底部合成槽 2 合 1 合成魔法饲料", 18, Color(0.85, 0.82, 0.76, 0.9))
+	hint.position = Vector2(40, 852)
+	hint.size = Vector2(1500, 30)
+	add_child(hint)
+
+
+# --- 配方表 ---
+
+func _build_recipe_panel() -> void:
+	_recipe_panel = UiKit.panel(Color(0.08, 0.06, 0.1, 0.98), UiKit.GOLD_DIM, 16)
+	_recipe_panel.position = Vector2(600, 150)
+	_recipe_panel.size = Vector2(760, 620)
+	_recipe_panel.visible = false
+	_recipe_panel.z_index = 60
+	add_child(_recipe_panel)
+
+	var title := UiKit.label("魔法饲料配方表（2 合 1）", 26, UiKit.GOLD)
+	title.position = Vector2(24, 16)
+	_recipe_panel.add_child(title)
+
+	var close := UiKit.button("关闭", 16)
+	close.position = Vector2(640, 14)
+	close.size = Vector2(96, 38)
+	close.pressed.connect(_toggle_recipe_panel)
+	_recipe_panel.add_child(close)
+
+	var y := 66.0
+	for recipe in InventoryManager.recipes:
+		var row := UiKit.panel(Color(0.13, 0.11, 0.17), recipe.color.darkened(0.4), 10)
+		row.position = Vector2(20, y)
+		row.size = Vector2(720, 82)
+		_recipe_panel.add_child(row)
+
+		var name_label := UiKit.label(recipe.display_name, 20, recipe.color)
+		name_label.position = Vector2(16, 8)
+		name_label.size = Vector2(220, 28)
+		row.add_child(name_label)
+
+		var input_text := "%s + %s" % [
+			InventoryManager.material_name(recipe.input_a),
+			InventoryManager.material_name(recipe.input_b),
+		]
+		var input_label := UiKit.label(input_text, 15, UiKit.MUTED)
+		input_label.position = Vector2(16, 40)
+		input_label.size = Vector2(260, 24)
+		row.add_child(input_label)
+
+		var desc_label := UiKit.label(recipe.description, 15, UiKit.CREAM)
+		desc_label.position = Vector2(280, 14)
+		desc_label.size = Vector2(424, 56)
+		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.add_child(desc_label)
+
+		var recipe_id := recipe.recipe_id
+		var pick := UiKit.button("锁定自动合成", 13)
+		pick.position = Vector2(612, 50)
+		pick.size = Vector2(100, 26)
+		pick.pressed.connect(func() -> void: _on_pick_auto_recipe(recipe_id))
+		row.add_child(pick)
+		row.set_meta("recipe_id", recipe_id)
+		y += 90.0
+
+
+func _toggle_recipe_panel() -> void:
+	_recipe_panel.visible = not _recipe_panel.visible
+	AudioManager.play_click()
+
+
+func _on_pick_auto_recipe(recipe_id: String) -> void:
+	if not MetaProgress.has_stat("auto_craft_unlocked"):
+		show_toast("需要科技「一键自动合成」")
+		AudioManager.play_error()
+		return
+	InventoryManager.auto_recipe_id = recipe_id
+	InventoryManager.auto_craft_enabled = true
+	show_toast("已锁定自动合成配方：%s" % InventoryManager.get_recipe(recipe_id).display_name)
+	AudioManager.play_click()
+	_refresh_inventory()
+
+
+# --- 拖拽投喂 ---
+
+func _build_ghost() -> void:
+	_ghost = UiKit.panel(Color(0.16, 0.13, 0.2, 0.92), UiKit.GOLD, 12)
+	_ghost.size = Vector2(120, 120)
+	_ghost.z_index = 150
+	_ghost.visible = false
+	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ghost_label = UiKit.label("", 34, UiKit.GOLD)
+	_ghost_label.size = Vector2(120, 120)
+	_ghost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ghost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_ghost.add_child(_ghost_label)
+	add_child(_ghost)
+
+
+func _input(event: InputEvent) -> void:
+	if _settlement != null and _settlement.visible:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			var payload := _payload_at(event.position)
+			if not payload.is_empty():
+				_drag_payload = payload
+				_drag_origin = event.position
+				_drag_distance = 0.0
+				_ghost_label.text = String(payload.get("glyph", "?"))
+				_ghost_label.add_theme_color_override("font_color", payload.get("color", UiKit.GOLD))
+				_ghost.position = event.position - Vector2(60, 60)
+				_ghost.visible = true
+				_ghost_active = true
+		elif _ghost_active:
+			_finish_drag(event.position)
+	elif event is InputEventMouseMotion and _ghost_active:
+		_drag_distance += event.relative.length()
+		_ghost.position = event.position - Vector2(60, 60)
+
+
+func _payload_at(pos: Vector2) -> Dictionary:
+	for material_id in _material_chips.keys():
+		var chip: Panel = _material_chips[material_id]["panel"]
+		if chip.get_global_rect().has_point(pos) and InventoryManager.get_material(material_id) > 0:
+			var info: Dictionary = InventoryManager.MATERIAL_INFO[material_id]
+			return {
+				"type": "material", "id": material_id, "glyph": String(info["short"]),
+				"color": info["color"],
+			}
+	for i in _feed_cards.size():
+		var card: Panel = _feed_cards[i]
+		if is_instance_valid(card) and card.get_global_rect().has_point(pos):
+			var feed_index := int(card.get_meta("feed_index", -1))
+			var feeds := InventoryManager.get_feeds()
+			if feed_index >= 0 and feed_index < feeds.size():
+				var feed: Dictionary = feeds[feed_index]
+				return {
+					"type": "feed", "index": feed_index, "glyph": "饲",
+					"color": feed["color"], "name": feed["name"],
+				}
+	return {}
+
+
+func _finish_drag(pos: Vector2) -> void:
+	_ghost_active = false
+	_ghost.visible = false
+	var payload := _drag_payload
+	_drag_payload = {}
+	if payload.is_empty():
+		return
+
+	var is_click := _drag_distance < 10.0
+	if is_click:
+		if payload["type"] == "material":
+			if not InventoryManager.fill_slot(String(payload["id"])):
+				AudioManager.play_error()
+			else:
+				AudioManager.play_click()
+		else:
+			_feed_hungriest(int(payload["index"]))
+		return
+
+	# 拖到母鸡身上投喂
+	if battle == null:
+		return
+	if payload["type"] == "material":
+		if not battle.drop_material_on_hen(String(payload["id"]), pos):
+			AudioManager.play_error()
+	else:
+		if not battle.drop_feed_on_hen(int(payload["index"]), pos):
+			AudioManager.play_error()
+
+
+func _feed_hungriest(feed_index: int) -> void:
+	if battle == null:
+		return
+	for hen in battle.get_hens():
+		if is_instance_valid(hen) and hen.is_hungry():
+			if battle.drop_feed_on_hen(feed_index, hen.global_position):
+				return
+	battle.drop_feed_on_hen(feed_index, Vector2(-999, -999))
+
+
+# --- 刷新 ---
+
+func _refresh_inventory() -> void:
+	for material_id in _material_chips.keys():
+		var entry: Dictionary = _material_chips[material_id]
+		var count: Label = entry["count"]
+		count.text = str(InventoryManager.get_material(material_id))
+
+	for i in _slot_panels.size():
+		var label := _slot_labels[i]
+		if i < InventoryManager.craft_slots.size():
+			var material_id: String = InventoryManager.craft_slots[i]
+			var info: Dictionary = InventoryManager.MATERIAL_INFO[material_id]
+			label.text = String(info["short"])
+			label.add_theme_color_override("font_color", info["color"])
+			_slot_panels[i].add_theme_stylebox_override("panel",
+				UiKit.style(Color(0.16, 0.13, 0.19), info["color"].darkened(0.2), 12))
+		else:
+			label.text = "空"
+			label.add_theme_color_override("font_color", Color(0.4, 0.37, 0.4))
+			_slot_panels[i].add_theme_stylebox_override("panel",
+				UiKit.style(Color(0.13, 0.11, 0.16), Color(0.35, 0.3, 0.35), 12))
+
+	var recipe := InventoryManager.matched_recipe()
+	_craft_button.disabled = recipe == null
+	if recipe != null:
+		if MetaProgress.get_stat("merge_output_bonus") > 0.0:
+			_craft_result.text = "→ %s\n每 3 次多产 1 份" % recipe.display_name
+		else:
+			_craft_result.text = "→ %s" % recipe.display_name
+		_craft_result.add_theme_color_override("font_color", recipe.color)
+	elif InventoryManager.craft_slots.size() < 2:
+		_craft_result.text = "放入 2 份材料\n（点击材料自动填入）"
+		_craft_result.add_theme_color_override("font_color", UiKit.MUTED)
+	else:
+		_craft_result.text = "没有匹配的配方"
+		_craft_result.add_theme_color_override("font_color", Color(0.9, 0.5, 0.4))
+
+	_refresh_feeds()
+
+
+func _refresh_feeds() -> void:
+	for card in _feed_cards:
+		if is_instance_valid(card):
+			card.queue_free()
+	_feed_cards.clear()
+
+	var feeds := InventoryManager.get_feeds()
+	for i in feeds.size():
+		var feed: Dictionary = feeds[i]
+		var card := UiKit.panel(Color(0.14, 0.12, 0.18), feed["color"].darkened(0.25), 10)
+		card.size = Vector2(124, 92)
+		card.tooltip_text = "%s\n%s" % [feed["name"], feed["desc"]]
+		card.set_meta("feed_index", i)
+		card.position = Vector2(i * 132, 0)
+		card.size = Vector2(124, 92)
+		card.custom_minimum_size = Vector2(124, 92)
+		_feed_row.add_child(card)
+		_feed_cards.append(card)
+
+		var title := UiKit.label(String(feed["name"]), 15, feed["color"])
+		title.position = Vector2(8, 8)
+		title.size = Vector2(108, 44)
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		card.add_child(title)
+
+		var count := UiKit.label("x%d" % int(feed["count"]), 18, UiKit.CREAM)
+		count.position = Vector2(8, 58)
+		count.size = Vector2(60, 24)
+		card.add_child(count)
+
+	var auto_unlocked := MetaProgress.has_stat("auto_craft_unlocked")
+	_auto_button.visible = auto_unlocked
+	if auto_unlocked:
+		_auto_button.text = "自动合成：开" if InventoryManager.auto_craft_enabled else "自动合成：关"
+		_auto_button.add_theme_color_override("font_color",
+			UiKit.GREEN if InventoryManager.auto_craft_enabled else UiKit.MUTED)
+		var recipe := InventoryManager.get_recipe(InventoryManager.auto_recipe_id)
+		_auto_recipe_label.text = "锁定配方：%s" % (recipe.display_name if recipe != null else "无")
+	else:
+		_auto_recipe_label.text = ""
+
+
+func _refresh_currency() -> void:
+	if battle == null:
+		return
+	_feather_label.text = "金羽毛 +%d" % int(round(battle.run_feathers))
+
+
+func _process(delta: float) -> void:
+	if battle == null:
+		return
+	if battle.battle_active:
+		_time_label.text = "%d" % int(ceil(battle.time_left))
+		_time_label.add_theme_color_override("font_color",
+			UiKit.RED if battle.time_left <= 10.0 else UiKit.GOLD)
+		_wave_label.text = "第 %d 波 · 剩余 %d 秒" % [battle.wave, int(ceil(battle.time_left))]
+		_kill_label.text = "击杀 %d" % battle.kills
+		var ratio: float = clampf(float(battle.nest_hp) / maxf(1.0, float(battle.nest_hp_max)), 0.0, 1.0)
+		_nest_fill.size.x = 294.0 * ratio
+		_nest_fill.color = Color(0.45, 0.78, 0.45) if ratio > 0.34 else Color(0.9, 0.4, 0.3)
+		_nest_label.text = "%d / %d 耐久" % [battle.nest_hp, battle.nest_hp_max]
+		_feather_label.text = "金羽毛 +%d" % int(round(battle.run_feathers))
+
+	if _toast_time > 0.0:
+		_toast_time -= delta
+		_toast.modulate.a = clampf(_toast_time / 0.5, 0.0, 1.0)
+
+
+# --- 反馈 ---
+
+func _build_toast() -> void:
+	_toast = UiKit.label("", 22, Color(1, 0.95, 0.82))
+	_toast.position = Vector2(460, 112)
+	_toast.size = Vector2(1000, 40)
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.modulate.a = 0.0
+	_toast.z_index = 130
+	add_child(_toast)
+
+
+func show_toast(message: String) -> void:
+	if _toast == null:
+		return
+	_toast.text = message
+	_toast.modulate.a = 1.0
+	_toast_time = 2.2
+
+
+func _build_flash() -> void:
+	_flash = ColorRect.new()
+	_flash.color = Color(1, 1, 1, 0)
+	_flash.size = Vector2(1920, 1080)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.z_index = 140
+	add_child(_flash)
+
+
+func flash_screen(tint: Color) -> void:
+	_flash.color = tint
+	var tween := create_tween()
+	tween.tween_property(_flash, "color:a", 0.0, 0.35).set_trans(Tween.TRANS_QUAD)
+
+
+# --- 结算 ---
+
+func _build_settlement() -> void:
+	_settlement = Control.new()
+	_settlement.mouse_filter = Control.MOUSE_FILTER_STOP
+	_settlement.size = Vector2(1920, 1080)
+	_settlement.z_index = 200
+	_settlement.visible = false
+	add_child(_settlement)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0.04, 0.03, 0.06, 0.78)
+	dim.size = Vector2(1920, 1080)
+	_settlement.add_child(dim)
+
+	var card := UiKit.panel(Color(0.10, 0.08, 0.13, 0.99), UiKit.GOLD, 18)
+	card.position = Vector2(520, 220)
+	card.size = Vector2(880, 620)
+	_settlement.add_child(card)
+
+	var title := UiKit.label("本局结算", 40, UiKit.GOLD)
+	title.position = Vector2(0, 26)
+	title.size = Vector2(880, 52)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(title)
+
+	var reason := UiKit.label("", 20, UiKit.MUTED)
+	reason.name = "Reason"
+	reason.position = Vector2(0, 82)
+	reason.size = Vector2(880, 30)
+	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(reason)
+
+	var stats := UiKit.label("", 22, UiKit.CREAM)
+	stats.name = "Stats"
+	stats.position = Vector2(80, 138)
+	stats.size = Vector2(720, 300)
+	stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stats.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	card.add_child(stats)
+
+	var hint := UiKit.label("花光金羽毛点亮科技树，下一局会立刻更爽。", 18, UiKit.MUTED)
+	hint.position = Vector2(0, 470)
+	hint.size = Vector2(880, 28)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(hint)
+
+	var tech_button := UiKit.button("前往科技树 →", 24)
+	tech_button.position = Vector2(210, 510)
+	tech_button.size = Vector2(260, 64)
+	tech_button.pressed.connect(func() -> void: battle.go_to_tech_tree())
+	card.add_child(tech_button)
+
+	var again_button := UiKit.button("再来一局", 20)
+	again_button.position = Vector2(500, 510)
+	again_button.size = Vector2(180, 64)
+	again_button.pressed.connect(func() -> void: battle.restart_battle())
+	card.add_child(again_button)
+
+
+func show_settlement(summary: Dictionary) -> void:
+	if _settlement == null:
+		return
+	_settlement.visible = true
+	# 结算瞬间把顶部耐久同步到最终值（战斗结束后 _process 不再刷新）
+	if battle != null:
+		_nest_label.text = "%d / %d 耐久" % [battle.nest_hp, battle.nest_hp_max]
+		_nest_fill.size.x = 294.0 * clampf(float(battle.nest_hp) / maxf(1.0, float(battle.nest_hp_max)), 0.0, 1.0)
+		_nest_fill.color = Color(0.45, 0.78, 0.45) if battle.nest_hp > 1 else Color(0.9, 0.4, 0.3)
+		_feather_label.text = "金羽毛 +%d" % int(round(battle.run_feathers))
+	var reason: Label = _settlement.find_child("Reason", true, false)
+	var stats: Label = _settlement.find_child("Stats", true, false)
+	var reason_text := "时间到 · 本局结束"
+	if String(summary.get("reason", "")) == "鸡舍被攻破":
+		reason_text = "鸡舍被攻破！守不住啦"
+	elif String(summary.get("reason", "")) == "主动撤退":
+		reason_text = "主动撤退，见好就收"
+	if reason != null:
+		reason.text = reason_text
+	if stats != null:
+		var materials: Dictionary = summary.get("materials", {})
+		var material_parts: Array[String] = []
+		for material_id in InventoryManager.MATERIAL_ORDER:
+			var amount := int(materials.get(material_id, 0))
+			if amount > 0:
+				material_parts.append("%s x%d" % [InventoryManager.material_name(material_id), amount])
+		var material_text := "无" if material_parts.is_empty() else "、".join(material_parts)
+		stats.text = "击杀怪物 %d 只　·　本局掉落 %d 金羽毛\n剩余材料转化 %d 金羽毛\n\n本局合计获得 %d 金羽毛\n剩余材料：%s\n\n累计 %d 金羽毛 · 共 %d 局" % [
+			int(summary.get("kills", 0)),
+			int(summary.get("run_feathers", 0)),
+			int(summary.get("leftover", 0)),
+			int(summary.get("feathers", 0)),
+			material_text,
+			MetaProgress.gold_feathers,
+			MetaProgress.total_runs,
+		]
+
+
+# --- 按钮回调 ---
+
+func _on_craft_pressed() -> void:
+	if InventoryManager.craft():
+		_refresh_inventory()
+
+
+func _on_auto_craft_pressed() -> void:
+	InventoryManager.auto_craft_enabled = not InventoryManager.auto_craft_enabled
+	AudioManager.play_click()
+	_refresh_inventory()
+
+
+func _on_mute_pressed() -> void:
+	AudioManager.set_muted(not AudioManager.muted)
+	_mute_button.text = "音效：关" if AudioManager.muted else "音效：开"
+
+
+func _on_retreat_pressed() -> void:
+	AudioManager.play_click()
+	if battle != null:
+		battle.end_battle("主动撤退")
+
+
+# --- 给战斗场景用的接口 ---
+
+func get_loot_target(material_id: String) -> Vector2:
+	if not _material_chips.has(material_id):
+		return Vector2(200, 950)
+	var chip: Panel = _material_chips[material_id]["panel"]
+	return chip.global_position + chip.size * 0.5
