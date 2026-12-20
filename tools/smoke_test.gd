@@ -305,6 +305,12 @@ func _test_boss_wave() -> void:
 	_check(battle.boss.max_hp > 200.0, "Boss 血量显著高于普通怪")
 	_check(battle.get_boss_hp_ratio() > 0.0 and battle.get_boss_hp_ratio() <= 1.0, "Boss 血条比例可读")
 	_check(battle._pick_tier(true) != "boss", "Boss 只由第 5 波预警触发，不会重复刷")
+	# v1.1 难度曲线与三分支计数
+	var interval_mult: float = battle._spawn_interval_mult()
+	_check(interval_mult >= 0.72 and interval_mult <= 1.0, "刷怪间隔系数落在 0.72 ~ 1.0")
+	var hp_mult: float = battle._enemy_hp_mult()
+	_check(hp_mult >= 1.0 and hp_mult <= 2.0, "敌人 HP 倍率上限 2.0")
+	_check(battle._boss_run_mult() >= 1.0, "Boss 专属 run 系数独立于杂兵倍率")
 
 	var boss_ref: Variant = battle.boss
 	boss_ref.hp = 0.0
@@ -337,6 +343,8 @@ func _test_nest_breach() -> void:
 		+ int(battle.summary.get("boss_participation", 0))
 	_check(int(battle.summary.get("feathers", -1)) == expected,
 		"被攻破时收益全额结算（击杀 + 折算 + 波次 / Boss 奖励）")
+	_check(int(battle.summary.get("breached", -1)) == 3, "越界计数与结算分离记录")
+	_check(int(battle.summary.get("timed_out", -1)) >= 0, "局末存活计数接入结算")
 	intruder.queue_free()
 	battle.queue_free()
 	await get_tree().process_frame
