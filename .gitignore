@@ -1,6 +1,10 @@
 # Godot 4.8
 .godot/
+/android/
 export_presets.cfg
+
+# WorkBuddy 工作数据（本地记忆/会话，不入库）
+.workbuddy/
 *.translation
 .mcp.json
 
