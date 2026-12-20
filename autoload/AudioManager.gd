@@ -18,7 +18,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	_headless = DisplayServer.get_name() == "headless"
+	_headless = DisplayServer.get_name() == "headless" or AudioServer.get_driver_name().to_lower() == "dummy"
 	_rng.randomize()
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
