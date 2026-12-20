@@ -366,10 +366,18 @@ func _build_bottom_bar() -> void:
 
 
 func _build_hint() -> void:
-	var hint := UiKit.label("① 点击孵化区的蛋砸开　② 把材料 / 饲料拖到左侧母鸡身上投喂　③ 底部合成槽 2 合 1 合成魔法饲料", 18, Color(0.85, 0.82, 0.76, 0.9))
-	hint.position = Vector2(40, 852)
-	hint.size = Vector2(1500, 30)
-	add_child(hint)
+	# 亮底上一行浅色小字会发糊：加半透明深棕底条，字用暖白
+	var strip := UiKit.panel(Color(0.17, 0.12, 0.08, 0.7), Color(0.45, 0.33, 0.18, 0.6), 10)
+	strip.position = Vector2(28, 846)
+	strip.size = Vector2(1580, 38)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(strip)
+
+	var hint := UiKit.label("① 点击孵化区的蛋砸开　② 把材料 / 饲料拖到左侧母鸡身上投喂　③ 底部合成槽 2 合 1 合成魔法饲料", 18, Color(1.0, 0.96, 0.87, 0.96))
+	hint.position = Vector2(14, 7)
+	hint.size = Vector2(1552, 26)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(hint)
 
 
 # --- 配方表 ---

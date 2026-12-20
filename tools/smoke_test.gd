@@ -168,7 +168,7 @@ func _test_juice_vfx() -> void:
 	var hero: Variant = HeroScene.instantiate()
 	add_child(hero)
 	await get_tree().process_frame
-	_check(hero.material is ShaderMaterial, "英雄挂载受击闪白 ShaderMaterial")
+	_check(hero._sprite != null and hero._sprite.material is ShaderMaterial, "英雄子 Sprite 挂载受击闪白 ShaderMaterial")
 
 	AudioManager.reset_combo()
 	AudioManager.play_crack_sfx(1)
@@ -227,6 +227,7 @@ func _test_art_pack() -> void:
 	await get_tree().process_frame
 	_check(hero._sprite != null and hero._sprite.texture == ArtLibrary.hero_texture("knight"),
 		"英雄按职业挂载贴图")
+	_check(hero._sprite.material != null, "英雄子 Sprite 挂载闪白材质（材质不向子节点传播）")
 	hero.queue_free()
 
 	var egg: Variant = load("res://scenes/entities/Egg.tscn").instantiate()
@@ -234,6 +235,8 @@ func _test_art_pack() -> void:
 	add_child(egg)
 	await get_tree().process_frame
 	_check(egg._body_sprite.texture == ArtLibrary.EGG_TEXTURES["giant"], "巨蛋使用专属体型贴图")
+	_check(egg._body_sprite.z_index < egg.z_index, "蛋体贴图位于信息层之下，pips 不被巨蛋遮挡")
+	_check(egg._crack_sprite.z_index > egg._body_sprite.z_index, "裂纹层高于蛋体、低于信息层")
 	egg.take_hammer_hit(3)
 	_check(egg._crack_sprite.texture != null, "砸击后叠加裂纹贴图")
 	egg.queue_free()
@@ -243,6 +246,10 @@ func _test_art_pack() -> void:
 	add_child(boss)
 	await get_tree().process_frame
 	_check(boss._sprite.texture == ArtLibrary.BOSS_TEXTURE, "Boss 切换为骨冠鸡王贴图")
+	_check(boss._sprite.material != null, "敌人子 Sprite 挂载闪白材质")
+	boss.take_damage(1.0)
+	var flash_value: Variant = boss._sprite.material.get_shader_parameter("flash_amount")
+	_check(flash_value != null and float(flash_value) > 0.5, "受击闪白写入子 Sprite 材质")
 	boss.queue_free()
 
 	var lighting: Node2D = load("res://scenes/battle/ArtLighting.gd").new()
@@ -257,6 +264,10 @@ func _test_art_pack() -> void:
 	_check(lit_count == 4, "四盏灯只照角色层（light_mask = 1）")
 	_check(lighting.apply_preset("dusk") and lighting.active_preset == "dusk", "黄昏预设可切换")
 	_check(lighting.apply_preset("night") and lighting.active_preset == "night", "月夜预设可切换")
+	var glow_alpha_once: float = lighting._glows[0].modulate.a
+	lighting.apply_preset("night")
+	_check(is_equal_approx(lighting._glows[0].modulate.a, glow_alpha_once),
+		"重复应用预设不会叠加辉光 alpha")
 	_check(not lighting.apply_preset("noon"), "未知预设被拒绝")
 	lighting.apply_preset("daylight")
 

@@ -38,9 +38,13 @@ func setup(egg_spec: Dictionary, slot: int) -> void:
 func _ready() -> void:
 	_body_sprite = Sprite2D.new()
 	_body_sprite.light_mask = 1
+	# 蛋体压到信息层（剩余敲击 pips）之下，避免巨蛋 1.5 倍体型遮住 pips
+	_body_sprite.z_index = -2
 	add_child(_body_sprite)
 	_crack_sprite = Sprite2D.new()
 	_crack_sprite.light_mask = 1
+	# 裂纹要盖住蛋体，但仍位于 pips 之下
+	_crack_sprite.z_index = -1
 	add_child(_crack_sprite)
 	_apply_textures()
 	queue_redraw()

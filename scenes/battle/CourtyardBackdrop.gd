@@ -52,11 +52,18 @@ func _draw_nests() -> void:
 		if i < hen_count:
 			continue
 		var pos: Vector2 = NEST_POSITIONS[i]
-		draw_set_transform(pos + Vector2(6, 52), 0.0, Vector2(1.0, 0.32))
-		draw_circle(Vector2.ZERO, 96, Color(0.08, 0.07, 0.06, 0.55))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		draw_string(UiKit.FONT, pos + Vector2(-52, 46), "未扩建", HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
-			Color(0.95, 0.9, 0.8, 0.9))
+		var board := Rect2(pos.x - 88.0, pos.y + 2.0, 176.0, 112.0)
+		# 半透明木板遮罩：亮木墙上一块深色椭圆会像污渍，改用叠板 + 板缝
+		var bands := 3
+		var band_h := board.size.y / float(bands)
+		for b in bands:
+			var band := Rect2(board.position.x, board.position.y + band_h * float(b), board.size.x, band_h - 3.0)
+			draw_rect(band, Color(0.36, 0.24, 0.13, 0.46) if b % 2 == 0 else Color(0.29, 0.19, 0.1, 0.46))
+			draw_line(Vector2(band.position.x, band.position.y), Vector2(band.end.x, band.position.y),
+				Color(0.19, 0.12, 0.06, 0.5), 2.0)
+		draw_rect(board, Color(0.2, 0.12, 0.06, 0.62), false, 3.0)
+		draw_string(UiKit.FONT, pos + Vector2(-46, 52), "未扩建", HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+			Color(1.0, 0.95, 0.84, 0.92))
 
 
 func _draw_hatch_zone() -> void:

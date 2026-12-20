@@ -95,9 +95,8 @@ func _ready() -> void:
 	_lighting = $Lighting
 	_foreground = $Foreground
 	_hud = $UI/BattleHUD
-	if _lighting.has_method("apply_preset"):
-		_lighting.backdrop = _backdrop
-		_lighting.apply_preset(_lighting.active_preset)
+	if _lighting.has_method("set_backdrop"):
+		_lighting.set_backdrop(_backdrop)
 	for i in EGG_SLOTS.size():
 		_egg_slot_used.append(false)
 	_init_text_pool()

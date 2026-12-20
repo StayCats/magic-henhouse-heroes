@@ -47,6 +47,8 @@ var _key_light: DirectionalLight2D
 var _point_lights: Array[PointLight2D] = []
 var _glows: Array[Sprite2D] = []
 var _glow_base: Array[Vector2] = []
+# 光斑基准色：每次应用预设都从基准重算，避免 alpha 被反复相乘
+var _glow_base_color: Array[Color] = []
 # 三层光斑的视差深度：远景更迟钝，近景更跟随
 const GLOW_DEPTH: Array[float] = [0.28, 0.55, 0.82]
 
@@ -110,6 +112,7 @@ func _build_glows() -> void:
 		add_child(glow)
 		_glows.append(glow)
 		_glow_base.append(cfg["pos"] as Vector2)
+		_glow_base_color.append(cfg["color"] as Color)
 
 
 # 灯光预算：1 平行光 + 3 点光，light_mask=1，仅角色（light_mask=1）受影响
@@ -166,14 +169,21 @@ func apply_preset(preset_name: String) -> bool:
 			light.energy = float(preset["rim_energy"]) * 2.4
 
 	var alpha_mult := float(preset["glow_alpha"])
-	for glow in _glows:
-		var base_color: Color = glow.modulate
-		glow.modulate = Color(base_color.r, base_color.g, base_color.b,
+	for i in _glows.size():
+		var base_color: Color = _glow_base_color[i]
+		_glows[i].modulate = Color(base_color.r, base_color.g, base_color.b,
 			minf(1.0, base_color.a * alpha_mult))
 
 	if backdrop != null:
 		backdrop.modulate = preset["bg_tint"]
 	return true
+
+
+# 由 BattleScene 在子节点就绪后注入底图，只补 tint，不重复应用整套预设
+func set_backdrop(node: CanvasItem) -> void:
+	backdrop = node
+	if backdrop != null and PRESETS.has(active_preset):
+		backdrop.modulate = PRESETS[active_preset]["bg_tint"]
 
 
 # 相机微视差：三层光斑按深度分摊位移与震屏

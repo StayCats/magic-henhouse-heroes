@@ -93,10 +93,11 @@ func _ready() -> void:
 	_flash_material = ShaderMaterial.new()
 	_flash_material.shader = FLASH_SHADER
 	_flash_material.set_shader_parameter("flash_amount", 0.0)
-	material = _flash_material
 
 	_sprite = Sprite2D.new()
 	_sprite.light_mask = 1
+	# 闪白材质必须直接挂在子 Sprite 上：CanvasItem.material 不向子节点传播
+	_sprite.material = _flash_material
 	add_child(_sprite)
 	_apply_texture()
 
