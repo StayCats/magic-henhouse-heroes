@@ -140,20 +140,40 @@ func _drive_tech_tree() -> void:
 		_save_shot("tech_tree")
 	if not affordable.is_empty() and _purchase_guard < 200:
 		_purchase_guard += 1
-		var pick: String = affordable[0]
-		# 一锤组合优先：harvest L1 → element → hammer_dmg_1 → hammer_dmg_2 → splash → 合成锅
-		for wanted in ["harvest_drop", "element_drops", "hammer_dmg_1", "hammer_dmg_2",
-				"hammer_splash", "alchemy_pot", "auto_magnet"]:
+		var pick := ""
+		# v1.2 §4.4：dmg_1 → element_drops（含 harvest 前置）→ splash → dmg_2
+		var wanted_list: Array[String] = ["hammer_dmg_1", "harvest_drop", "element_drops",
+			"hammer_splash", "hammer_dmg_2"]
+		# 一锤链未完成前不买填充节点，避免 nest_speed / alchemy 抢走第 4 局的 100 点
+		if MetaProgress.get_level("hammer_dmg_2") > 0:
+			wanted_list.append_array(["alchemy_pot", "auto_magnet", "nest_speed", "hero_training"])
+		for wanted in wanted_list:
 			if not affordable.has(wanted) or MetaProgress.is_maxed(wanted):
 				continue
-			# harvest_drop 只买首层：把钱留给 element_drops 与一锤组合
+			# A③ 硬判定：必须「震荡波已买 且 余额 ≥60」，否则会被前置卡住
+			if wanted == "hammer_dmg_2":
+				if MetaProgress.get_level("hammer_splash") <= 0:
+					continue
+				if MetaProgress.gold_feathers < 60:
+					continue
+			# harvest_drop 只买首层：把钱留给一锤组合与元素解锁
 			if wanted == "harvest_drop" and MetaProgress.get_level("harvest_drop") >= 1:
 				continue
 			pick = wanted
 			break
+		if pick.is_empty():
+			# 一锤链未完成且买不起链条：攒钱进下一局；链完成后才允许买填充节点
+			if MetaProgress.get_level("hammer_dmg_2") <= 0:
+				_next_run(scene)
+				return
+			pick = affordable[0]
 		scene.try_purchase(pick)
 		return
-	# 没有能买的了：进入下一局；跑满 3 局后输出报告并退出
+	_next_run(scene)
+
+
+func _next_run(scene: Variant) -> void:
+	# 没有能买的了：进入下一局；跑满 MAX_RUNS 后输出报告并退出
 	if MetaProgress.total_runs >= MAX_RUNS:
 		if not _reported:
 			_reported = true

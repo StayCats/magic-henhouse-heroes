@@ -822,10 +822,23 @@ func show_settlement(summary: Dictionary) -> void:
 			if amount > 0:
 				material_parts.append("%s x%d" % [InventoryManager.material_name(material_id), amount])
 		var material_text := "无" if material_parts.is_empty() else "、".join(material_parts)
-		stats.text = "击杀怪物 %d 只　·　本局掉落 %d 金羽毛\n剩余材料转化 %d 金羽毛\n\n本局合计获得 %d 金羽毛\n剩余材料：%s\n\n累计 %d 金羽毛 · 共 %d 局" % [
+		# v1.2 §2.4：清波 / 全清 / Boss 参与必须单列，否则玩家感知为 0
+		var bonus_parts: Array[String] = []
+		var wave_bonus := int(summary.get("wave_bonus", 0))
+		if wave_bonus > 0:
+			bonus_parts.append("清波 ×%d +%d" % [int(summary.get("wave_clears", 0)), wave_bonus])
+		var all_clear_bonus := int(summary.get("all_clear_bonus", 0))
+		if all_clear_bonus > 0:
+			bonus_parts.append("5 波全清 +%d" % all_clear_bonus)
+		var boss_participation := int(summary.get("boss_participation", 0))
+		if boss_participation > 0:
+			bonus_parts.append("Boss 参与 +%d" % boss_participation)
+		var bonus_text := "" if bonus_parts.is_empty() else "\n守波奖励：%s" % "、".join(bonus_parts)
+		stats.text = "击杀怪物 %d 只　·　本局掉落 %d 金羽毛\n剩余材料转化 %d 金羽毛%s\n\n本局合计获得 %d 金羽毛\n剩余材料：%s\n\n累计 %d 金羽毛 · 共 %d 局" % [
 			int(summary.get("kills", 0)),
 			int(summary.get("run_feathers", 0)),
 			int(summary.get("leftover", 0)),
+			bonus_text,
 			int(summary.get("feathers", 0)),
 			material_text,
 			MetaProgress.gold_feathers,

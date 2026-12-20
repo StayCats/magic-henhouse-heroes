@@ -359,7 +359,7 @@ func _test_hen_feeding() -> void:
 	InventoryManager.start_run()
 	hen.satiety = 0.0
 	hen.feed_material("grain")
-	_check(is_equal_approx(hen.satiety, 9.0), "喂谷粒 +9 饱腹度")
+	_check(is_equal_approx(hen.satiety, 10.0), "喂谷粒 +10 饱腹度")
 	_check(InventoryManager.get_material("grain") == 9, "喂食消耗 1 份谷粒")
 
 	hen.satiety = 0.0
@@ -371,7 +371,7 @@ func _test_hen_feeding() -> void:
 	MetaProgress.node_levels["rage_lay"] = 1
 	hen.satiety = 50.0
 	hen.feed_material("grain")
-	_check(hen.rage_timer > 5.0, "解锁狂暴后吃满 55 饲料触发 6 秒狂暴")
+	_check(hen.rage_timer > 5.0, "解锁狂暴后吃满 50 饲料触发 6 秒狂暴")
 	MetaProgress.node_levels["rage_lay"] = 0
 
 	InventoryManager.start_run()
