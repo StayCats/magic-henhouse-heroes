@@ -10,27 +10,27 @@ const MATERIAL_ORDER: Array[String] = ["grain", "ember", "spark", "iron"]
 
 const MATERIAL_INFO := {
 	"grain": {
-		"name": "黄金谷粒", "short": "谷", "satiety": 10.0,
+		"name": "黄金谷粒", "short": "谷", "satiety": 9.0,
 		"color": Color(0.945, 0.784, 0.353),
-		"desc": "最基础口粮，+10 饱腹度，产普通兵蛋",
+		"desc": "最基础口粮，+9 饱腹度，产普通兵蛋",
 		"egg_mod": {},
 	},
 	"ember": {
-		"name": "赤焰晶", "short": "焰", "satiety": 8.0,
+		"name": "赤焰晶", "short": "焰", "satiety": 7.0,
 		"color": Color(0.937, 0.376, 0.243),
-		"desc": "+8 饱腹度，下颗蛋附带火焰灼烧（范围火法）",
+		"desc": "+7 饱腹度，下颗蛋附带火焰灼烧（范围火法）",
 		"egg_mod": {"unit_kind": "mage", "splash": true},
 	},
 	"spark": {
-		"name": "雷光尘", "short": "雷", "satiety": 8.0,
+		"name": "雷光尘", "short": "雷", "satiety": 7.0,
 		"color": Color(0.545, 0.784, 0.973),
-		"desc": "+8 饱腹度，下颗蛋附带攻速提升",
+		"desc": "+7 饱腹度，下颗蛋附带攻速提升",
 		"egg_mod": {"atk_speed_bonus": 0.35},
 	},
 	"iron": {
-		"name": "秘银屑", "short": "铁", "satiety": 8.0,
+		"name": "秘银屑", "short": "铁", "satiety": 7.0,
 		"color": Color(0.729, 0.784, 0.863),
-		"desc": "+8 饱腹度，下颗蛋血量翻倍（重装前排）",
+		"desc": "+7 饱腹度，下颗蛋血量翻倍（重装前排）",
 		"egg_mod": {"unit_kind": "knight", "hp_mult": 2.0},
 	},
 }

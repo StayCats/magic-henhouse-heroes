@@ -6,8 +6,8 @@ extends Resource
 @export var display_name: String = ""
 @export var body_color: Color = Color(1, 1, 1)
 @export var accent_color: Color = Color(0.8, 0.3, 0.3)
-@export var lay_satiety: float = 20.0          # 下一次下蛋需要的饱腹度
-@export var max_satiety: float = 50.0
+@export var lay_satiety: float = 22.0          # 下一次下蛋需要的饱腹度
+@export var max_satiety: float = 55.0
 @export var base_lay_interval: float = 1.6     # 两次下蛋之间的冷却
 @export var gold_egg_chance: float = 0.04      # 基础金蛋率
 @export var default_unit_kind: String = "knight"

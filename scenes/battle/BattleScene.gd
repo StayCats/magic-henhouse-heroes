@@ -43,6 +43,11 @@ const NEST_MAX_DURABILITY := 3
 const FEATHER_BY_TIER := {"normal": 1, "elite": 3, "boss": 8}
 # 每次掉落的槽位数：第 1 槽固定谷粒，其余空位可被自动磁铁补成谷粒
 const DROP_SLOTS := 3
+# 结算奖励（v1.1 §2）：清波 +1/波（上限 5）、5 波全清 +2、Boss 参与 floor(伤害%/10) 上限 8
+const WAVE_CLEAR_BONUS := 1
+const WAVE_CLEAR_CAP := 5
+const ALL_CLEAR_BONUS := 2
+const BOSS_PARTICIPATION_MAX := 8
 # 第 5 波 Boss：巨型哥布林王
 const BOSS_WAVE := 5
 const BOSS_WARNING_TIME := 2.5
@@ -61,6 +66,10 @@ var wave: int = 1
 var summary: Dictionary = {}
 var boss: Variant = null
 var boss_defeated: bool = false
+# v1.1 奖励结构：清波计数 / Boss 累计承伤
+var wave_clears: int = 0
+var boss_damage_dealt: float = 0.0
+var boss_max_hp_seen: float = 0.0
 
 var hens: Array = []
 var eggs: Array = []
@@ -205,8 +214,21 @@ func _update_wave() -> void:
 		return
 	wave = new_wave
 	EventBus.wave_changed.emit(wave)
+	# 波次切换时结算上一波是否清空（清波 +1，上限 5）
+	_check_wave_cleared(wave - 1)
 	if wave >= BOSS_WAVE and not _boss_spawned and not _boss_pending:
 		_begin_boss_warning()
+
+
+# 清波判定：该波（含更早波次）刷出的敌人全部被击杀或逃逸即算清空
+func _check_wave_cleared(target_wave: int) -> void:
+	if target_wave < 1 or wave_clears >= WAVE_CLEAR_CAP or _boss_pending:
+		return
+	for enemy in enemies:
+		if is_instance_valid(enemy) and int(enemy.get_meta("spawn_wave", 0)) <= target_wave:
+			return
+	wave_clears += 1
+	EventBus.toast_requested.emit("第 %d 波清空 +%d 金羽毛" % [target_wave, WAVE_CLEAR_BONUS])
 
 
 func _begin_boss_warning() -> void:
@@ -233,9 +255,11 @@ func _spawn_boss() -> void:
 	var enemy: Variant = EnemyScene.instantiate()
 	enemy.position = Vector2(1520.0, 540.0)
 	enemy.setup("goblin", 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, "boss")
+	enemy.set_meta("spawn_wave", wave)
 	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
 	boss = enemy
+	boss_max_hp_seen = float(enemy.max_hp)
 	EventBus.boss_spawned.emit(enemy)
 	EventBus.toast_requested.emit("哥布林王降临！守住鸡舍！")
 	EventBus.screen_shake_requested.emit(12.0)
@@ -312,6 +336,7 @@ func _spawn_enemy(tier: String = "normal") -> void:
 	var enemy: Variant = EnemyScene.instantiate()
 	enemy.position = Vector2(SPAWN_X + randf_range(0.0, 110.0), randf_range(310.0, 800.0))
 	enemy.setup(kind, 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, tier)
+	enemy.set_meta("spawn_wave", wave)
 	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
 	EventBus.enemy_spawned.emit(enemy)
@@ -474,6 +499,9 @@ func get_hens() -> Array:
 func damage_enemy(enemy: Variant, amount: float, show_number: bool = true) -> void:
 	if not is_instance_valid(enemy):
 		return
+	# Boss 参与奖按累计承伤计算，需在扣血前记录
+	if enemy == boss:
+		boss_damage_dealt += amount
 	enemy.take_damage(amount)
 	if show_number:
 		spawn_floating_text(enemy.global_position + Vector2(randf_range(-12, 12), -44),
@@ -568,11 +596,12 @@ func _roll_drops(kind: String) -> Array[Dictionary]:
 		grain_count += 1
 	drops.append({"material": "grain", "amount": grain_count})
 
-	# 槽 2~3：元素掉落；空槽由「自动磁铁」按等级补成谷粒
+	# 槽 2~3：元素掉落；默认 25% 概率（v1.1 P0-10），解锁科技后提升到 58%
 	var element_unlocked := MetaProgress.has_stat("element_drops_unlocked")
+	var element_chance := 0.58 if element_unlocked else 0.25
 	var convert_chance := _magnet_convert_chance()
 	for i in DROP_SLOTS - 1:
-		if element_unlocked and randf() < 0.58:
+		if randf() < element_chance:
 			drops.append({"material": _element_for(kind), "amount": 1})
 			continue
 		if randf() < convert_chance:
@@ -815,7 +844,19 @@ func end_battle(reason: String) -> void:
 		materials[material_id] = InventoryManager.get_material(material_id)
 	# 击杀羽毛（已乘黄金掠夺倍率，取整）+ 材料折算（1 材料 = 1 羽毛，不吃倍率）
 	var kill_feathers := int(round(run_feathers))
-	var total_feathers := kill_feathers + leftover
+
+	# v1.1 奖励结构：清波 / 全清 / Boss 参与
+	_check_wave_cleared(wave)
+	var all_clear := wave_clears >= WAVE_CLEAR_CAP
+	var wave_bonus := mini(wave_clears, WAVE_CLEAR_CAP) * WAVE_CLEAR_BONUS
+	var all_clear_bonus := ALL_CLEAR_BONUS if all_clear else 0
+	var boss_participation := 0
+	if boss_defeated:
+		boss_participation = BOSS_PARTICIPATION_MAX
+	elif boss_max_hp_seen > 0.0:
+		var pct := clampf(boss_damage_dealt / boss_max_hp_seen * 100.0, 0.0, 100.0)
+		boss_participation = clampi(int(floor(pct / 10.0)), 0, BOSS_PARTICIPATION_MAX)
+	var total_feathers := kill_feathers + leftover + wave_bonus + all_clear_bonus + boss_participation
 
 	summary = {
 		"reason": reason,
@@ -823,6 +864,11 @@ func end_battle(reason: String) -> void:
 		"run_feathers": kill_feathers,
 		"leftover": leftover,
 		"feathers": total_feathers,
+		"wave_clears": wave_clears,
+		"wave_bonus": wave_bonus,
+		"all_clear": all_clear,
+		"all_clear_bonus": all_clear_bonus,
+		"boss_participation": boss_participation,
 		"materials": materials,
 		"nest_hp": nest_hp,
 		"nest_hp_max": nest_hp_max,

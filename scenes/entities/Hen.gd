@@ -152,7 +152,7 @@ func feed_special(feed: Dictionary) -> void:
 		return
 	match String(feed.get("effect", "")):
 		"gold_corn":
-			satiety = minf(data.max_satiety, satiety + 30.0)
+			satiety = minf(data.max_satiety, satiety + 36.0)
 			mods.append({"quality_bonus": 1})
 		"armor_knight":
 			satiety = minf(data.max_satiety, satiety + 10.0)

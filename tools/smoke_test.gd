@@ -331,9 +331,12 @@ func _test_nest_breach() -> void:
 	battle.on_enemy_breached(intruder)
 	_check(not battle.battle_active, "耐久归零当帧提前结算")
 	_check(String(battle.summary.get("reason", "")) == "鸡舍被攻破", "结算原因为鸡舍被攻破")
-	_check(int(battle.summary.get("feathers", -1))
-		== int(battle.summary.get("run_feathers", 0)) + int(battle.summary.get("leftover", 0)),
-		"被攻破时收益全额结算（击杀 + 材料折算）")
+	# 收益 = 击杀 + 材料折算 + 清波 + 全清 + Boss 参与（v1.1 奖励结构）
+	var expected: int = int(battle.summary.get("run_feathers", 0)) + int(battle.summary.get("leftover", 0)) \
+		+ int(battle.summary.get("wave_bonus", 0)) + int(battle.summary.get("all_clear_bonus", 0)) \
+		+ int(battle.summary.get("boss_participation", 0))
+	_check(int(battle.summary.get("feathers", -1)) == expected,
+		"被攻破时收益全额结算（击杀 + 折算 + 波次 / Boss 奖励）")
 	intruder.queue_free()
 	battle.queue_free()
 	await get_tree().process_frame
@@ -348,19 +351,19 @@ func _test_hen_feeding() -> void:
 	InventoryManager.start_run()
 	hen.satiety = 0.0
 	hen.feed_material("grain")
-	_check(is_equal_approx(hen.satiety, 10.0), "喂谷粒 +10 饱腹度")
+	_check(is_equal_approx(hen.satiety, 9.0), "喂谷粒 +9 饱腹度")
 	_check(InventoryManager.get_material("grain") == 9, "喂食消耗 1 份谷粒")
 
 	hen.satiety = 0.0
-	for i in 5:
+	for i in 7:
 		hen.feed_material("grain")
 	_check(hen.satiety >= hen.data.max_satiety - 0.01 or hen.rage_timer > 0.0, "连喂谷粒可填满饱腹度")
 	_check(hen.rage_timer == 0.0, "未解锁狂暴科技时不会狂暴")
 
 	MetaProgress.node_levels["rage_lay"] = 1
-	hen.satiety = 40.0
+	hen.satiety = 50.0
 	hen.feed_material("grain")
-	_check(hen.rage_timer > 5.0, "解锁狂暴后吃满 50 饲料触发 6 秒狂暴")
+	_check(hen.rage_timer > 5.0, "解锁狂暴后吃满 55 饲料触发 6 秒狂暴")
 	MetaProgress.node_levels["rage_lay"] = 0
 
 	InventoryManager.start_run()
@@ -376,9 +379,9 @@ func _test_feed_effects() -> void:
 	hen.setup(HEN_NORMAL, null, 0)
 	hen.satiety = 0.0
 
-	# 饱满金玉米：+30 饱腹，下颗蛋品质 +1
+	# 饱满金玉米：+36 饱腹，下颗蛋品质 +1
 	hen.feed_special({"effect": "gold_corn", "name": "饱满金玉米"})
-	_check(hen.satiety >= 30.0, "饱满金玉米 +30 饱腹度")
+	_check(hen.satiety >= 36.0, "饱满金玉米 +36 饱腹度")
 	_check(int(hen.mods[0].get("quality_bonus", 0)) == 1, "饱满金玉米写入 +1 品质词条")
 	var corn_spec: Dictionary = hen._build_spec(false)
 	_check(int(corn_spec.get("quality", 0)) >= 1, "饱满金玉米让下颗蛋品质提升 1 档")
