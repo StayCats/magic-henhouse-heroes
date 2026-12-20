@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """网格切图：把品红底的多帧大图切成独立 RGBA 精灵帧。
 
-依赖：pillow、numpy（见 tools/art/README_SLICE.txt）
+依赖：pillow、numpy（安装：python3 -m pip install pillow numpy）
 
 用法：
     python3 tools/art/slice_sheet.py                    # 读取默认 manifest
@@ -57,6 +57,9 @@ def chroma_key(rgb: np.ndarray, key: tuple[int, int, int],
     edge = (alpha > 0.0) & (alpha < 0.98) & (spill > 8.0)
     r[edge] -= spill[edge] * 0.85
     b[edge] -= spill[edge] * 0.85
+    # 生成模型常带一层品红投影：红/蓝远高于绿的区域直接判为背景
+    shadow = spill > 45.0
+    alpha[shadow] = 0.0
     rgb = np.stack([np.clip(r, 0, 255), np.clip(g, 0, 255), np.clip(b, 0, 255)], axis=2)
     return np.dstack([rgb, alpha * 255.0]).astype(np.uint8)
 

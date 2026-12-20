@@ -18,15 +18,11 @@ var squash: float = 0.0
 
 var _time: float = 0.0
 var _nameplate: Label
-var _sprite_a: Sprite2D
-var _sprite_b: Sprite2D
-var _frame_timer: float = 0.0
-var _frame_index: int = 0
+var _anim: AnimatedSprite2D
 
 # 母鸡贴图：256 画布，脚底约在 +113；缩到 0.8 后让脚踩在草窝中心，且不顶到顶部 HUD
 const SPRITE_OFFSET := Vector2(6, -38)
 const SPRITE_SCALE := 0.8
-const FRAME_INTERVAL := 0.45
 
 
 func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:
@@ -37,7 +33,7 @@ func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:
 	lay_cooldown = 0.6
 	if _nameplate != null:
 		_nameplate.text = data.display_name
-	_refresh_sprite_textures()
+	_refresh_anim_frames()
 	queue_redraw()
 
 
@@ -48,26 +44,38 @@ func _ready() -> void:
 	_nameplate.position = Vector2(-95, -210)
 	add_child(_nameplate)
 
-	_sprite_a = _make_sprite()
-	_sprite_b = _make_sprite()
-	_sprite_b.visible = false
-	_refresh_sprite_textures()
+	_anim = _make_anim()
+	_refresh_anim_frames()
+	_anim.play("idle")
 	queue_redraw()
 
 
-func _make_sprite() -> Sprite2D:
-	var sprite := Sprite2D.new()
-	sprite.offset = SPRITE_OFFSET
-	sprite.light_mask = 1
-	add_child(sprite)
-	return sprite
+func _make_anim() -> AnimatedSprite2D:
+	var anim := AnimatedSprite2D.new()
+	anim.offset = SPRITE_OFFSET
+	anim.light_mask = 1
+	anim.animation_finished.connect(_on_anim_finished)
+	add_child(anim)
+	return anim
 
 
-func _refresh_sprite_textures() -> void:
-	if _sprite_a == null or data == null:
+func _refresh_anim_frames() -> void:
+	if _anim == null or data == null:
 		return
-	_sprite_a.texture = ArtLibrary.hen_frame(data.hen_id, 0)
-	_sprite_b.texture = ArtLibrary.hen_frame(data.hen_id, 1)
+	_anim.sprite_frames = ArtLibrary.hen_frames(data.hen_id)
+
+
+func _play_action(action: String) -> void:
+	if _anim == null or _anim.sprite_frames == null:
+		return
+	if not _anim.sprite_frames.has_animation(action):
+		return
+	_anim.play(action)
+
+
+func _on_anim_finished() -> void:
+	if _anim != null and _anim.animation != "idle":
+		_anim.play("idle")
 
 
 func _process(delta: float) -> void:
@@ -78,11 +86,6 @@ func _process(delta: float) -> void:
 	squash = maxf(0.0, squash - delta * 4.5)
 	lay_cooldown -= delta
 
-	# 两帧呼吸 / 眨眼交替
-	_frame_timer += delta
-	if _frame_timer >= FRAME_INTERVAL:
-		_frame_timer = 0.0
-		_frame_index = 1 - _frame_index
 	_update_sprite_pose()
 
 	if charge_timer > 0.0:
@@ -107,15 +110,12 @@ func _process(delta: float) -> void:
 
 
 func _update_sprite_pose() -> void:
-	if _sprite_a == null:
+	if _anim == null:
 		return
 	var bob := sin(_time * 2.2) * 2.5
 	var stretch := Vector2(1.0 + squash * 0.08, 1.0 - squash * 0.06 + flash * 0.03)
-	for sprite in [_sprite_a, _sprite_b]:
-		sprite.position = Vector2(0, bob)
-		sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE) * stretch
-	_sprite_a.visible = _frame_index == 0
-	_sprite_b.visible = _frame_index == 1
+	_anim.position = Vector2(0, bob)
+	_anim.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE) * stretch
 
 
 func lay_interval() -> float:
@@ -142,6 +142,7 @@ func feed_material(material_id: String) -> bool:
 	AudioManager.play_feed()
 	flash = 1.0
 	squash = 1.0
+	_play_action("peck")
 	_after_feed()
 	queue_redraw()
 	return true
@@ -170,6 +171,7 @@ func feed_special(feed: Dictionary) -> void:
 			charge_rage(0.5)
 	flash = 1.0
 	squash = 1.0
+	_play_action("peck")
 	AudioManager.play_feed()
 	EventBus.hen_fed.emit(self, String(feed.get("name", "饲料")))
 	EventBus.toast_requested.emit("%s 吃下了 %s" % [data.display_name, String(feed.get("name", "饲料"))])
@@ -216,6 +218,7 @@ func _lay_egg(giant: bool) -> void:
 		satiety = maxf(0.0, satiety - data.lay_satiety)
 	var spec := _build_spec(giant)
 	squash = 1.0
+	_play_action("lay")
 	AudioManager.play_lay()
 	if battle != null:
 		battle.lay_egg(self, spec)

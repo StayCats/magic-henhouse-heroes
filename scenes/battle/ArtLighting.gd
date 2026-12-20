@@ -7,36 +7,37 @@ extends Node2D
 const PRESETS := {
 	"daylight": {
 		"key_color": Color(1.0, 0.95, 0.81),
-		"key_energy": 0.30,
+		"key_energy": 0.18,
 		"fill_color": Color(0.81, 0.9, 1.0),
-		"fill_energy": 0.18,
+		"fill_energy": 0.10,
 		"rim_color": Color(1.0, 0.85, 0.54),
-		"rim_energy": 0.22,
+		"rim_energy": 0.10,
 		"ambient": Color(1.0, 1.0, 1.0),
 		"bg_tint": Color(1.0, 1.0, 1.0),
-		"glow_alpha": 1.0,
+		# 新底图自带暖阳光，加法光斑只保留很淡的一层，避免过曝
+		"glow_alpha": 0.48,
 	},
 	"dusk": {
 		"key_color": Color(1.0, 0.69, 0.4),
-		"key_energy": 0.42,
+		"key_energy": 0.30,
 		"fill_color": Color(0.49, 0.53, 0.78),
-		"fill_energy": 0.24,
+		"fill_energy": 0.16,
 		"rim_color": Color(1.0, 0.6, 0.35),
-		"rim_energy": 0.32,
+		"rim_energy": 0.18,
 		"ambient": Color(1.0, 0.9, 0.82),
 		"bg_tint": Color(1.0, 0.86, 0.76),
-		"glow_alpha": 1.15,
+		"glow_alpha": 0.78,
 	},
 	"night": {
 		"key_color": Color(0.62, 0.71, 0.91),
-		"key_energy": 0.26,
+		"key_energy": 0.20,
 		"fill_color": Color(0.36, 0.44, 0.66),
-		"fill_energy": 0.2,
+		"fill_energy": 0.16,
 		"rim_color": Color(1.0, 0.83, 0.5),
-		"rim_energy": 0.36,
+		"rim_energy": 0.22,
 		"ambient": Color(0.74, 0.8, 1.0),
 		"bg_tint": Color(0.58, 0.64, 0.86),
-		"glow_alpha": 1.35,
+		"glow_alpha": 0.9,
 	},
 }
 
@@ -94,9 +95,9 @@ func _additive_material() -> CanvasItemMaterial:
 func _build_glows() -> void:
 	var tex := _radial_texture(256)
 	var configs := [
-		{"name": "GlowFar", "pos": Vector2(1580, 210), "scale": 6.4, "color": Color(1.0, 0.95, 0.8, 0.16)},
-		{"name": "GlowMid", "pos": Vector2(280, 540), "scale": 3.1, "color": Color(1.0, 0.84, 0.52, 0.26)},
-		{"name": "GlowNear", "pos": Vector2(650, 520), "scale": 1.9, "color": Color(1.0, 0.9, 0.62, 0.34)},
+		{"name": "GlowFar", "pos": Vector2(1580, 210), "scale": 6.4, "color": Color(1.0, 0.95, 0.8, 0.10)},
+		{"name": "GlowMid", "pos": Vector2(280, 540), "scale": 3.1, "color": Color(1.0, 0.84, 0.52, 0.16)},
+		{"name": "GlowNear", "pos": Vector2(650, 520), "scale": 1.9, "color": Color(1.0, 0.9, 0.62, 0.20)},
 	]
 	for i in configs.size():
 		var cfg: Dictionary = configs[i]

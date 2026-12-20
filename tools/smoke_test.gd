@@ -210,24 +210,33 @@ func _test_art_pack() -> void:
 	_check(ArtLibrary.TECH_TEXTURES.size() == 20, "20 个科技节点图标全覆盖")
 	_check(ArtLibrary.FEED_TEXTURES.size() == 6, "6 种饲料图标全覆盖")
 	_check(ArtLibrary.DROP_TEXTURES.size() == 4, "4 种材料图标全覆盖")
-	_check(ArtLibrary.HEN_FRAMES.size() == 3, "3 种母鸡 × 2 帧贴图齐全")
+	_check(ArtLibrary.HEN_ANIM_FRAMES.size() == 3, "3 种母鸡的动画帧齐全")
 	_check(ArtLibrary.crack_texture(3) != null, "蛋壳 3 级裂纹贴图可加载")
 
 	var hen: Variant = HenScene.instantiate()
 	hen.setup(HEN_NORMAL, null, 0)
 	add_child(hen)
 	await get_tree().process_frame
-	_check(hen._sprite_a != null and hen._sprite_a.texture != null, "母鸡改用 Sprite2D 贴图")
-	_check(hen._sprite_a.light_mask == 1, "母鸡接收 2D 光照")
+	_check(hen._anim != null and hen._anim.sprite_frames.has_animation("idle")
+		and hen._anim.sprite_frames.has_animation("lay"), "母鸡改用 AnimatedSprite2D 动画")
+	_check(hen._anim.light_mask == 1, "母鸡接收 2D 光照")
+	hen._play_action("lay")
+	await get_tree().create_timer(0.45).timeout
+	_check(hen._anim.animation == "idle", "下蛋动画播完自动回到 idle")
 	hen.queue_free()
 
 	var hero: Variant = HeroScene.instantiate()
 	hero.setup(UNIT_KNIGHT, 2, {}, null)
 	add_child(hero)
 	await get_tree().process_frame
-	_check(hero._sprite != null and hero._sprite.texture == ArtLibrary.hero_texture("knight"),
-		"英雄按职业挂载贴图")
+	_check(hero._sprite != null and hero._sprite.sprite_frames == ArtLibrary.hero_frames("knight"),
+		"英雄按职业挂载 SpriteFrames")
+	_check(hero._sprite.sprite_frames.has_animation("attack")
+		and hero._sprite.sprite_frames.has_animation("hurt"), "英雄含攻击/受击动画")
 	_check(hero._sprite.material != null, "英雄子 Sprite 挂载闪白材质（材质不向子节点传播）")
+	hero._play_action("attack")
+	await get_tree().create_timer(0.4).timeout
+	_check(hero._sprite.animation == "idle", "攻击动画播完自动回到 idle")
 	hero.queue_free()
 
 	var egg: Variant = load("res://scenes/entities/Egg.tscn").instantiate()
@@ -245,7 +254,12 @@ func _test_art_pack() -> void:
 	boss.setup("goblin", 1.0, 1.0, null, "boss")
 	add_child(boss)
 	await get_tree().process_frame
-	_check(boss._sprite.texture == ArtLibrary.BOSS_TEXTURE, "Boss 切换为骨冠鸡王贴图")
+	_check(boss._sprite.sprite_frames == ArtLibrary.enemy_frames("goblin", "boss"),
+		"Boss 切换为哥布林王动画帧")
+	_check(boss._sprite.sprite_frames.has_animation("roar"), "Boss 含专属咆哮动画")
+	boss._play_action("roar")
+	await get_tree().create_timer(0.35).timeout
+	_check(boss._sprite.animation == "idle", "咆哮动画播完自动回到 idle")
 	_check(boss._sprite.material != null, "敌人子 Sprite 挂载闪白材质")
 	boss.take_damage(1.0)
 	var flash_value: Variant = boss._sprite.material.get_shader_parameter("flash_amount")

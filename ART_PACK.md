@@ -1,6 +1,8 @@
 # 《魔法鸡舍骑士团》矢量占位资产包
 
-分支：`art/vector-placeholders`（基于 `origin/main`，未改动 `main`，未修改任何玩法数值）
+分支：`art/gen-sprites`（基于当时可用的 `origin/main`；未改动 `main`，未修改任何玩法数值）
+
+**v2 参考图对齐 pass**：以 `design/Gemini_Generated_Image_c33b1e7f0f45a4d0.jpeg`、`design/开局白手起家.jpeg`、`design/首局结算与首次点亮科技树.jpeg` 为视觉目标，把角色 / Boss / 庭院底图 / key art 改为「细线手绘、半写实 Q 版、石砌城堡庭院、自然土色 + 暖阳光」，并用多帧大图切出 SpriteFrames 动画。旧矢量包继续保留作为回退，v2 资产见第 10 节。
 
 **v1.1 高调白天 pass**：以参考图的高调白天为基准重做庭院底图与 UI 暖色；整体明亮，暗部只保留「压边暗角 + 局部投影」；黄昏 / 月夜改为三套参数预设，可随时切回。角色、蛋、掉落与科技图标的尺寸与命名保持不变。
 
@@ -18,7 +20,7 @@
 | 项目 | 规范 |
 | --- | --- |
 | 造型 | Q 版圆润，转角圆化；白天也不加锐利高光 |
-| 描边 | 深棕 `#33200F`；128/256 画布 4px，96 画布 3.5px，64 画布 3px |
+| 描边 | 深棕 `#33200F`；旧矢量包 128/256 画布 4px；v2 生成包按参考图减到 2.5~3px |
 | 明暗 | 主光来自右上（太阳），投影短而软；不再整体压暗 |
 | 底衬 | 角色保留弱暖金底衬（alpha 0.32~0.45），白天只做“阳光包裹”不做霓虹 |
 | 天空 | `#5FBEE8 → #9FD9F0 → #D6EEF7 → #FFEBC6`（顶部到地平线） |
@@ -198,5 +200,79 @@ python3 tools/art/build.py --svg-only
 
 ## 9. 变更记录
 
+- **v2 生成动画包**：见第 10 节；新增 62 帧 SpriteFrames 动画、哥布林王 Boss、庭院底图与 key art，接入 `AnimatedSprite2D`。
 - **v1.1**：庭院底图改为高调白天（明亮天空 / 草地 / 木台，压边暗角 + 局部投影）；UI 面板与按钮改为日间暖木配色；角色与蛋的底衬减弱、接地投影加深；新增 `presets.py` 与 `theme_tokens.json` v2（三预设 + 灯光预算）；资产数量、尺寸、命名不变。
 - **v1.0**：首版 67 个 SVG + 67 个 PNG，暗色庭院 + 暖色蛋/金羽，替换映射与导入说明。
+
+---
+
+## 10. v2 生成式动画包（参考图对齐）
+
+### 10.1 视觉目标与基线
+
+- 参考图（仓库内，未引入外部素材）：
+  - `design/Gemini_Generated_Image_c33b1e7f0f45a4d0.jpeg`（主风格锚点）
+  - `design/开局白手起家.jpeg`（开局界面 / 鸡舍布局）
+  - `design/首局结算与首次点亮科技树.jpeg`（结算与科技树 UI）
+- 分支：`art/gen-sprites`。任务书要求基于 `balance/p0-v1.3`，但该分支未出现在 `git branch -r`，因此以同步到的 `origin/main`（`ac494d0`）为基线；平衡与战斗数值零改动。
+- 风格：细线手绘、半写实 Q 版，石砌城堡庭院，自然土色（暖石、干草金、苔绿、砖红、深棕），暖夕阳，不用霓虹发光。
+
+### 10.2 产物与命名
+
+| 分类 | 数量 | 帧尺寸 | 路径 / 命名 |
+| --- | --- | --- | --- |
+| 母鸡 idle / lay / peck / hurt | 3 种 × 8 帧 = 24 | 256×256 | `assets/art/anim/hens/hen_<normal\|fire\|gold>_<idle\|lay\|peck\|hurt>_<0..n>.png` |
+| 英雄 idle / attack / hurt | 3 种 × 4 帧 = 12 | 128×128 | `assets/art/anim/heroes/hero_<knight\|archer\|mage>_<action>_<0..n>.png` |
+| 敌人 idle / attack / hurt | 3 种 × 4 帧 = 12 | 128×128 | `assets/art/anim/enemies/enemy_<skeleton\|goblin\|runner>_<action>_<0..n>.png` |
+| Boss 哥布林王 | 8 | 256×256 | `assets/art/anim/enemies/boss_goblin_king_<idle\|walk\|attack\|hurt\|roar\|cast>_<0..n>.png` |
+| 庭院底图 | 1 | 1920×1080 | `assets/art/courtyard/courtyard_bg_1920x1080.png` |
+| 鸡窝木箱 | 1 | 256×256 源 | `assets/art/courtyard/nest_box.png` |
+| key art | 1 | 1920×1080 | `assets/art/keyart/keyart_1920x1080.png` |
+
+- 帧号从 0 开始；`<action>` 与 SpriteFrames 动画名一致。
+- 母鸡画布 256、脚底基线 `y=241`；英雄 / 敌人 / Boss 脚底基线 `y=120 / 241`，与旧占位图完全一致，无需改场景坐标。
+- 背景三处鸡窝按 `BattleScene` 槽位 `(254,322) / (254,542) / (254,762)` 烘焙，与 `CourtyardBackdrop.NEST_POSITIONS` 对齐。
+
+### 10.3 生成与切图流程（可复用）
+
+```bash
+# 依赖：python3 + pillow + numpy
+python3 tools/art/slice_sheet.py          # 按 manifest 切所有精灵大图
+python3 tools/art/finalize_static.py      # 裁水印 + 输出 1920×1080 底图 / key art
+python3 tools/art/compose_courtyard.py    # 合成三个鸡窝（必须在 finalize 之后）
+```
+
+- 原始大图：`art_src/generated/sheets/*.jpg`（品红 #FF00FF 底，4/5 列等分网格）。
+- 切图配置：`art_src/generated/sheets/manifest.json`，记录网格、目标尺寸、基线、输出名；补帧只需改 manifest 后重跑。
+- 预览：`art_src/generated/previews/preview_<sheet_id>.png`。
+- 切图规则：按颜色距离抠品红 → 压制品红溢色与投影 → 只保留主剪影附近连通块（去掉水印 / 杂点）→ 按高度 / 宽度上限等比缩放 → 水平居中、脚底落在基线。
+- 生成大图的右下角平台水印由 `finalize_static.py` 裁掉；key art 顶部的浅水印用中值滤波修补。
+
+### 10.4 Godot 接入
+
+- `ArtLibrary.HEN_ANIM_FRAMES / HERO_ANIM_FRAMES / ENEMY_ANIM_FRAMES / BOSS_ANIM_FRAMES` 集中登记帧；`hen_frames() / hero_frames() / enemy_frames()` 在运行时构建并缓存 `SpriteFrames`。
+- `Hen`、`HeroUnit`、`EnemyUnit` 的贴图节点改为 `AnimatedSprite2D`，保留原 `offset` 与缩放；攻击 / 受击 / 下蛋 / 啄食动画设为不循环，`animation_finished` 后自动回 `idle`。
+- `Boss`（`tier == "boss"`）统一使用哥布林王动画；`elite` 仍是普通敌人 1.22 倍变红。
+- 导入设置：PNG 保持默认 `Compress Lossless`、`Filter Linear`、`Mipmaps Off`；这些是高清手绘帧，不要开 Nearest，也不要合图集后改偏移，否则锚点会漂移。
+
+### 10.5 替换位置
+
+| 场景 / 脚本 | 改动 |
+| --- | --- |
+| `scenes/entities/Hen.gd` | `_sprite_a/_sprite_b` → `_anim: AnimatedSprite2D`；投喂播 `peck`，下蛋播 `lay` |
+| `scenes/entities/HeroUnit.gd` | `_sprite: AnimatedSprite2D`；攻击播 `attack`，受伤播 `hurt` |
+| `scenes/entities/EnemyUnit.gd` | `_sprite: AnimatedSprite2D`；攻击播 `attack`，受伤播 `hurt`，Boss 移动播 `walk` |
+| `resources/scripts/ArtLibrary.gd` | 新增动画帧表与 SpriteFrames 构建 / 缓存；移除旧单帧常量 |
+| `scenes/battle/ArtLighting.gd` | 新底图自带阳光，日间加法光斑与点光能量下调，避免角色过曝 |
+| `scenes/battle/CourtyardBackdrop.gd` | 未改；鸡窝槽位不变 |
+| `tools/smoke_test.gd` | 新增 SpriteFrames / 动画播完回 idle / Boss 帧组断言 |
+
+### 10.6 剩余缺口
+
+1. 英雄 / 敌人 / Boss 只有 1 帧 idle，普通敌人没有 walk；死亡帧尚未产出。
+2. 母鸡 `hurt`、`happy`、`alert` 帧已切出但暂未接入玩法。
+3. 新角色帧没有法线贴图；现有 2D 灯光只做整体提亮。
+4. 蛋、裂纹、掉落、饲料、科技图标仍是旧矢量包，尚未按参考图重绘。
+5. key art 只作为交付物，未接入主菜单 / 商店素材位。
+6. UI 仍是深木色主题，参考图的羊皮纸 / 木框 UI 尚未落地。
+7. 无 wav / BGM；音效仍为程序合成。

@@ -30,7 +30,7 @@ var _star_mult: float = 1.0
 var _hp_mult: float = 1.0
 var _atk_speed_bonus: float = 0.0
 var _power_mult: float = 1.0
-var _sprite: Sprite2D
+var _sprite: AnimatedSprite2D
 
 
 func setup(unit_data: UnitData, unit_star: int, mods: Dictionary, battle_ref: Variant) -> void:
@@ -48,8 +48,7 @@ func setup(unit_data: UnitData, unit_star: int, mods: Dictionary, battle_ref: Va
 	hp = max_hp
 	_init_shield()
 	_swing = 1.0
-	if _sprite != null:
-		_sprite.texture = ArtLibrary.hero_texture(data.kind)
+	_refresh_anim_frames()
 	queue_redraw()
 
 
@@ -58,14 +57,35 @@ func _ready() -> void:
 	_flash_material.shader = FLASH_SHADER
 	_flash_material.set_shader_parameter("flash_amount", 0.0)
 
-	_sprite = Sprite2D.new()
-	_sprite.texture = ArtLibrary.hero_texture(data.kind if data != null else "knight")
+	_sprite = AnimatedSprite2D.new()
 	# 128 画布，脚底约 +59，偏移让脚底贴近节点落点
-	_sprite.offset = Vector2(6, -10)
+	_sprite.offset = Vector2(6, -5)
 	_sprite.light_mask = 1
 	# 闪白材质必须直接挂在子 Sprite 上：CanvasItem.material 不向子节点传播
 	_sprite.material = _flash_material
+	_sprite.animation_finished.connect(_on_anim_finished)
+	_refresh_anim_frames()
 	add_child(_sprite)
+	_sprite.play("idle")
+
+
+func _refresh_anim_frames() -> void:
+	if _sprite == null or data == null:
+		return
+	_sprite.sprite_frames = ArtLibrary.hero_frames(data.kind)
+
+
+func _play_action(action: String) -> void:
+	if _sprite == null or _sprite.sprite_frames == null:
+		return
+	if not _sprite.sprite_frames.has_animation(action):
+		return
+	_sprite.play(action)
+
+
+func _on_anim_finished() -> void:
+	if _sprite != null and _sprite.animation != "idle":
+		_sprite.play("idle")
 
 
 func _init_shield() -> void:
@@ -182,6 +202,7 @@ func _separation() -> Vector2:
 
 func _perform_attack(target: Node2D) -> void:
 	_swing = 1.0
+	_play_action("attack")
 	AudioManager.play_hit()
 	if splash_radius > 0.0:
 		battle.damage_enemy(target, attack, true)
@@ -212,6 +233,8 @@ func take_damage(amount: float) -> void:
 	_flash = 1.0
 	if _flash_material != null:
 		_flash_material.set_shader_parameter("flash_amount", 1.0)
+	if hp > 0.0:
+		_play_action("hurt")
 	if hp <= 0.0:
 		_die()
 	queue_redraw()

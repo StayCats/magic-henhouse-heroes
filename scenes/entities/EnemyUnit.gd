@@ -19,10 +19,11 @@ var _time: float = 0.0
 var _flash: float = 0.0
 var _dead: bool = false
 var _flash_material: ShaderMaterial
-var _sprite: Sprite2D
+var _sprite: AnimatedSprite2D
 
 const NEST_LINE_X := 872.0
-const SPRITE_OFFSET := Vector2(2, -8)
+const SPRITE_OFFSET := Vector2(2, -3)
+const BOSS_SPRITE_OFFSET := Vector2(2, 7)
 
 
 func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Variant,
@@ -62,14 +63,14 @@ func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Va
 			move_speed *= 0.9
 	hp = max_hp
 	if _sprite != null:
-		_apply_texture()
+		_apply_anim_frames()
 	queue_redraw()
 
 
-func _apply_texture() -> void:
+func _apply_anim_frames() -> void:
 	if _sprite == null:
 		return
-	_sprite.texture = ArtLibrary.enemy_texture(kind, tier)
+	_sprite.sprite_frames = ArtLibrary.enemy_frames(kind, tier)
 	# Boss 贴图为 256 画布，天然是普通敌人 2 倍体型
 	var scale_mul := 1.0
 	match tier:
@@ -82,7 +83,7 @@ func _apply_texture() -> void:
 	_sprite.scale = Vector2(scale_mul, scale_mul)
 	# 白天底图对比度更高：精英只轻微偏红，不再二次压暗
 	_sprite.modulate = Color(1.0, 0.82, 0.86) if tier == "elite" else Color.WHITE
-	_sprite.offset = SPRITE_OFFSET
+	_sprite.offset = BOSS_SPRITE_OFFSET if tier == "boss" else SPRITE_OFFSET
 
 
 func is_alive() -> bool:
@@ -94,12 +95,27 @@ func _ready() -> void:
 	_flash_material.shader = FLASH_SHADER
 	_flash_material.set_shader_parameter("flash_amount", 0.0)
 
-	_sprite = Sprite2D.new()
+	_sprite = AnimatedSprite2D.new()
 	_sprite.light_mask = 1
 	# 闪白材质必须直接挂在子 Sprite 上：CanvasItem.material 不向子节点传播
 	_sprite.material = _flash_material
+	_sprite.animation_finished.connect(_on_anim_finished)
+	_apply_anim_frames()
 	add_child(_sprite)
-	_apply_texture()
+	_sprite.play("idle")
+
+
+func _play_action(action: String) -> void:
+	if _sprite == null or _sprite.sprite_frames == null:
+		return
+	if not _sprite.sprite_frames.has_animation(action):
+		return
+	_sprite.play(action)
+
+
+func _on_anim_finished() -> void:
+	if _sprite != null and _sprite.animation != "idle":
+		_sprite.play("idle")
 
 
 func _process(delta: float) -> void:
@@ -119,6 +135,7 @@ func _process(delta: float) -> void:
 			_move_towards(target.global_position, delta)
 		elif _attack_cd <= 0.0:
 			_attack_cd = attack_interval
+			_play_action("attack")
 			if kind == "goblin":
 				battle.spawn_hit_spark(target.global_position, Color(0.95, 0.55, 0.2))
 			battle.damage_hero(target, attack)
@@ -140,6 +157,9 @@ func _breach() -> void:
 
 
 func _move_towards(point: Vector2, delta: float) -> void:
+	# Boss 有独立行走循环；攻击/受击结束后下一帧自动接回行走
+	if tier == "boss" and _sprite != null and _sprite.animation == "idle":
+		_sprite.play("walk")
 	var offset := point - global_position
 	if offset.length() < 1.0:
 		return
@@ -177,6 +197,8 @@ func take_damage(amount: float) -> void:
 	_flash = 1.0
 	if _flash_material != null:
 		_flash_material.set_shader_parameter("flash_amount", 1.0)
+	if hp > 0.0:
+		_play_action("hurt")
 	if hp <= 0.0:
 		_die()
 	queue_redraw()
