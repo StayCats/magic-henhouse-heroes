@@ -73,7 +73,7 @@ v1.4 方案已定：
 | --- | --- |
 | 可玩版本 | `main` @ `bf0f3b8` |
 | 平衡文档 | 共享盘 `balance-tuning/BALANCE_TUNING_v1.4.md` |
-| 美术提示词工单 | `ART_PROMPT_WORKORDERS.md` / `art_prompt_workorders.json` |
+| 美术提示词工单 | `docs/art/ART_PROMPT_WORKORDERS.md` / `docs/art/art_prompt_workorders.json` |
 
 ## 下一步
 
