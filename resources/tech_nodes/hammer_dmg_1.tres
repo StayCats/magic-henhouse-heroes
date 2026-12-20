@@ -8,6 +8,7 @@ node_id = "hammer_dmg_1"
 title = "铁锤加固"
 description = "每次砸蛋伤害 +1（1 → 2）"
 max_level = 1
+base_cost = 45
 cost_multiplier = 1.0
 prerequisite_ids = Array[String](["root_hen"])
 stat_key = "hammer_damage"

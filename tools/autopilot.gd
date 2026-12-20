@@ -7,12 +7,19 @@ const MAX_RUNS := 4
 const TICK := 0.12
 # v1.4 §2：人类玩家模型——每次投喂动作间隔 0.75s（v1.3 每 0.12s 投喂一次，等效吞吐远高于真人）
 const FEED_INTERVAL := 0.75
+# v1.6：一次投喂动作喂「一把」（最多 5 份），对应真人抓一把材料拖到鸡身上
+# 目的：把投喂吞吐从 80 份/60s 提到 300 份/60s，让母鸡按 1.6s 冷却满负荷下蛋，
+# 而不是「等到饱腹 <20 才补一份」导致下蛋率掉到 0.63/s（v1.5 实测）
+const FEED_BATCH := 5
 
 var _mode: String = "battle"
 var _timer: float = 0.0
 var _feed_cd: float = 0.0
 var _max_runs: int = MAX_RUNS
 var _run_eggs: int = 0
+var _run_buffed: int = 0
+var _run_gold: int = 0
+var _run_feeds: int = 0
 var _run_loot: int = 0
 var _start_hammer: int = 1
 var _capture: bool = false
@@ -122,19 +129,25 @@ func _drive_battle() -> void:
 		if is_instance_valid(hen) and hen.is_hungry():
 			hungry = hen
 			break
-	var fed := false
+	var fed := 0
 	if hungry != null and _feed_cd <= 0.0:
 		if InventoryManager.total_materials() > 2:
 			for material_id in ["grain", "ember", "spark", "iron"]:
-				if InventoryManager.get_material(material_id) > 0:
-					if battle.drop_material_on_hen(material_id, hungry.global_position):
-						fed = true
+				if InventoryManager.get_material(material_id) <= 0:
+					continue
+				while fed < FEED_BATCH and InventoryManager.get_material(material_id) > 0 and hungry.is_hungry():
+					if not battle.drop_material_on_hen(material_id, hungry.global_position):
 						break
+					fed += 1
+				if fed > 0:
+					break
 		# 3) 有饲料就直接投喂（优先喂最饿的鸡）
-		if not fed and not InventoryManager.get_feeds().is_empty():
-			fed = battle.drop_feed_on_hen(0, hungry.global_position)
-	if fed:
+		if fed == 0 and not InventoryManager.get_feeds().is_empty():
+			if battle.drop_feed_on_hen(0, hungry.global_position):
+				fed = 1
+	if fed > 0:
 		_feed_cd = FEED_INTERVAL
+		_run_feeds += fed
 
 	# 截图（仅 --capture 调试用）
 	if _capture and not _cap_battle and battle.elapsed > 12.0:
@@ -181,7 +194,7 @@ func _drive_tech_tree() -> void:
 			if wanted == "hammer_dmg_2":
 				if MetaProgress.get_level("hammer_splash") <= 0:
 					continue
-				if MetaProgress.gold_feathers < 60:
+				if MetaProgress.gold_feathers < MetaProgress.cost_for("hammer_dmg_2"):
 					continue
 			# harvest_drop 只买首层：把钱留给一锤组合与元素解锁
 			if wanted == "harvest_drop" and MetaProgress.get_level("harvest_drop") >= 1:
@@ -234,8 +247,8 @@ func _print_run_csv(battle: Variant) -> void:
 	elif float(s.get("boss_hp_total", 0.0)) > 0.0:
 		boss_pct = clampf(100.0 - float(s.get("boss_hp_left_pct", 0.0)), 0.0, 100.0)
 	if int(_report["runs"]) == 1:
-		print("[csv-header] 局次,时长s,结束原因,击杀,越界,局末存活,小怪存活,Boss存活,刷出,守恒差,金羽毛,击杀羽毛,材料折算,清波,全清,Boss参与,材料总计,科技花费,购买明细,耐久,Boss承伤%,Boss击破秒,下蛋,锤伤等级")
-	print("[csv] %d,%.2f,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d/%d,%.1f,%.1f,%d,%d" % [
+		print("[csv-header] 局次,时长s,结束原因,击杀,越界,局末存活,小怪存活,Boss存活,刷出,守恒差,金羽毛,击杀羽毛,材料折算,清波,全清,Boss参与,材料总计,科技花费,购买明细,耐久,Boss承伤%,Boss击破秒,下蛋,锤伤等级,附魔蛋,金蛋,投喂数")
+	print("[csv] %d,%.2f,%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d/%d,%.1f,%.1f,%d,%d,%d,%d,%d" % [
 		int(s.get("run_index", 0)), float(s.get("time_used", 0.0)), String(s.get("reason", "")),
 		killed, breached_n, timed_out, int(s.get("timed_out_minion", 0)), int(s.get("boss_alive", 0)),
 		spawned, conservation_gap, int(s.get("feathers", 0)), int(s.get("run_feathers", 0)),
@@ -245,9 +258,13 @@ func _print_run_csv(battle: Variant) -> void:
 		"; ".join(PackedStringArray(_run_purchases)),
 		int(s.get("nest_hp", 0)), int(s.get("nest_hp_max", 0)), boss_pct,
 		float(s.get("boss_kill_time", -1.0)), _run_eggs, _start_hammer,
+		_run_buffed, _run_gold, _run_feeds,
 	])
 	_run_spent = 0
 	_run_purchases.clear()
+	_run_buffed = 0
+	_run_gold = 0
+	_run_feeds = 0
 
 
 func _on_battle_ended(_summary: Dictionary) -> void:
@@ -255,9 +272,20 @@ func _on_battle_ended(_summary: Dictionary) -> void:
 
 
 # 用绑定方法连接信号：节点释放后会自动断开，避免跨局统计被重复累加
-func _on_egg_laid(_egg: Node) -> void:
+func _on_egg_laid(egg: Node) -> void:
 	_report["eggs_laid"] += 1
 	_run_eggs += 1
+	# v1.6：附魔蛋（带 egg_mod 的蛋：盾/溅射/双黄/加血/攻速）与金蛋分开计数，
+	# 用来验证「投喂次数 → 附魔蛋数量」这条链路是否回到 v1.3 水平
+	var spec: Dictionary = {}
+	if egg != null and "spec" in egg:
+		spec = egg.spec
+	if int(spec.get("quality", 0)) > 0:
+		_run_gold += 1
+	if bool(spec.get("shield", false)) or bool(spec.get("splash", false)) \
+			or bool(spec.get("double_yolk", false)) or float(spec.get("hp_mult", 1.0)) > 1.0 \
+			or float(spec.get("atk_speed_bonus", 0.0)) > 0.0:
+		_run_buffed += 1
 
 
 func _on_egg_hatched(_spec: Dictionary) -> void:

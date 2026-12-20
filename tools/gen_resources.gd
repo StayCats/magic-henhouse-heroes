@@ -47,11 +47,11 @@ func _gen_tech_nodes() -> void:
 
 	# A 砸蛋大师（左）
 	_tech("hammer_dmg_1", "铁锤加固", "每次砸蛋伤害 +1（1 → 2）",
-		"a_hammer", Vector2(-300, 0), "hammer_damage", 1.0, 1, 15, ["root_hen"])
+		"a_hammer", Vector2(-300, 0), "hammer_damage", 1.0, 1, 45, ["root_hen"])
 	_tech("hammer_splash", "震荡波", "砸蛋时震裂 100px 内的其他蛋，各造成 1 点伤害",
-		"a_hammer", Vector2(-560, 0), "hammer_splash_radius", 100.0, 1, 40, ["hammer_dmg_1"])
+		"a_hammer", Vector2(-560, 0), "hammer_splash_radius", 100.0, 1, 80, ["hammer_dmg_1"])
 	_tech("hammer_dmg_2", "重击秒破", "砸蛋伤害 +1（2 → 3，普通白蛋一锤秒破）",
-		"a_hammer", Vector2(-820, 0), "hammer_damage", 1.0, 1, 60, ["hammer_splash"])
+		"a_hammer", Vector2(-820, 0), "hammer_damage", 1.0, 1, 120, ["hammer_splash"])
 	_tech("lucky_last_hit", "幸运最后一击", "破壳时 20% 概率让破壳英雄额外提升 1 星",
 		"a_hammer", Vector2(-1080, 0), "lucky_gold_chance", 0.2, 1, 100, ["hammer_dmg_2"])
 	_tech("auto_hammer", "自动敲蛋小木锤", "每 1.5 秒自动敲击一颗蛋 1 下，解放双手",
@@ -71,9 +71,9 @@ func _gen_tech_nodes() -> void:
 
 	# C 炼金投喂（下）
 	_tech("harvest_drop", "丰收掉落", "基础谷粒掉率 +50%",
-		"c_alchemy", Vector2(0, 300), "grain_drop_mult", 0.5, 3, 20, ["root_hen"], 1.8)
+		"c_alchemy", Vector2(0, 300), "grain_drop_mult", 0.5, 3, 25, ["root_hen"], 1.8)
 	_tech("element_drops", "解锁元素掉落", "怪物开始掉落赤焰晶 / 雷光尘 / 秘银屑",
-		"c_alchemy", Vector2(0, 560), "element_drops_unlocked", 1.0, 1, 40, ["harvest_drop"])
+		"c_alchemy", Vector2(0, 560), "element_drops_unlocked", 1.0, 1, 50, ["harvest_drop"])
 	_tech("alchemy_pot", "高效合成锅", "每 3 次合成多出 1 份饲料（3 次产出 4 份）",
 		"c_alchemy", Vector2(0, 820), "merge_output_bonus", 0.34, 1, 35, ["element_drops"])
 	_tech("auto_magnet", "自动磁铁", "Lv1：拾取飞行 0.4 秒 → 0.15 秒，空掉落位 50% 补成谷粒；Lv2：瞬时拾取，空掉落位 100% 补成谷粒",
