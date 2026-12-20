@@ -62,7 +62,7 @@ func _draw_nests() -> void:
 			draw_line(Vector2(band.position.x, band.position.y), Vector2(band.end.x, band.position.y),
 				Color(0.19, 0.12, 0.06, 0.5), 2.0)
 		draw_rect(board, Color(0.2, 0.12, 0.06, 0.62), false, 3.0)
-		draw_string(UiKit.FONT, pos + Vector2(-46, 52), "未扩建", HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+		draw_string(UiKit.FONT, pos + Vector2(-46, 52), tr("未扩建"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
 			Color(1.0, 0.95, 0.84, 0.92))
 
 
@@ -102,12 +102,12 @@ func _draw_dashed_rect(rect: Rect2, color: Color, width: float, dash: float) -> 
 
 
 func _draw_labels() -> void:
-	draw_string(UiKit.FONT, Vector2(84, 336), "鸡舍", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, INK_ON_WOOD)
-	draw_string(UiKit.FONT, Vector2(532, 250), "孵化区 · 点击蛋砸开", HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
+	draw_string(UiKit.FONT, Vector2(84, 336), tr("鸡舍"), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, INK_ON_WOOD)
+	draw_string(UiKit.FONT, Vector2(532, 250), tr("孵化区 · 点击蛋砸开"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
 		INK_ON_DIRT)
-	draw_string(UiKit.FONT, Vector2(1090, 250), "战场 · 英雄自动冲锋", HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
+	draw_string(UiKit.FONT, Vector2(1090, 250), tr("战场 · 英雄自动冲锋"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
 		INK_ON_GRASS)
-	draw_string(UiKit.FONT, Vector2(814, 236), "防线", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK_ON_WOOD)
+	draw_string(UiKit.FONT, Vector2(814, 236), tr("防线"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, INK_ON_WOOD)
 	# 刷怪方向箭头
 	var arrow_y := 560.0
 	var wobble := sin(_time * 3.0) * 6.0

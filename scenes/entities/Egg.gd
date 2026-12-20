@@ -134,10 +134,11 @@ func _hatch() -> void:
 	spec["position"] = global_position
 	spec["quality"] = quality
 	spec["max_hits"] = max_hits
-	EventBus.egg_hatched.emit(spec)
+	# 先标记释放再广播：监听方（战斗场景）要立刻把这个槽位算作空出的
+	queue_free()
 	AudioManager.play_hatch()
 	EventBus.screen_shake_requested.emit(5.0 if quality == 0 else 9.0)
-	queue_free()
+	EventBus.egg_hatched.emit(spec)
 
 
 func contains_point(world_pos: Vector2) -> bool:
@@ -159,8 +160,8 @@ func _draw() -> void:
 			Color(1.0, 0.85, 0.4, 0.95) if filled else Color(1, 1, 1, 0.3))
 
 	if bool(spec.get("double_yolk", false)):
-		draw_string(UiKit.FONT, Vector2(-30, -base_r - 24), "双黄", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+		draw_string(UiKit.FONT, Vector2(-30, -base_r - 24), tr("双黄"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
 			Color(1.0, 0.93, 0.55))
 	if giant:
-		draw_string(UiKit.FONT, Vector2(-38, -base_r - 22), "巨无霸", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+		draw_string(UiKit.FONT, Vector2(-38, -base_r - 22), tr("巨无霸"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
 			Color(0.9, 0.8, 1.0))

@@ -153,6 +153,10 @@ func play_merge() -> void:
 
 func set_muted(value: bool) -> void:
 	muted = value
+	# 总线级静音：后续接入 wav / BGM 时也一并生效
+	var bus := AudioServer.get_bus_index("Master")
+	if bus >= 0:
+		AudioServer.set_bus_mute(bus, value)
 
 
 func _exit_tree() -> void:

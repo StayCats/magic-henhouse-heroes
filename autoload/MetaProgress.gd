@@ -38,8 +38,7 @@ const BASE_STATS := {
 }
 
 # D④ 黄金掠夺：击杀金羽毛倍率（只乘击杀收益，不乘材料折算）
-const FEATHER_MULT_BY_LEVEL: Array[float] = [1.0, 1.25, 1.55, 1.90]
-
+# 逐级数值写在 gold_plunder.tres 的 level_values 里，避免 stat_key 指向不存在的属性
 var gold_feathers: int = 0
 var total_runs: int = 0
 var best_feathers: int = 0
@@ -139,9 +138,15 @@ func get_battle_duration() -> float:
 
 
 # 击杀羽毛倍率：黄金掠夺 Lv0/1/2/3 → 1.00 / 1.25 / 1.55 / 1.90
+# level_values 只存「点亮后」的累计倍率，Lv0 固定 1.0
 func get_feather_multiplier() -> float:
-	var level := clampi(get_level("gold_plunder"), 0, FEATHER_MULT_BY_LEVEL.size() - 1)
-	return FEATHER_MULT_BY_LEVEL[level]
+	var level := get_level("gold_plunder")
+	if level <= 0:
+		return 1.0
+	var data: TechNodeData = nodes.get("gold_plunder")
+	if data == null or data.level_values.is_empty():
+		return 1.0
+	return data.level_values[clampi(level - 1, 0, data.level_values.size() - 1)]
 
 
 # --- 购买 / 货币 ---

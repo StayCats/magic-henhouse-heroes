@@ -72,7 +72,15 @@ func start_run() -> void:
 # --- 材料 ---
 
 func material_name(material_id: String) -> String:
-	return String(MATERIAL_INFO.get(material_id, {}).get("name", material_id))
+	return tr(String(MATERIAL_INFO.get(material_id, {}).get("name", material_id)))
+
+
+func material_short(material_id: String) -> String:
+	return tr(String(MATERIAL_INFO.get(material_id, {}).get("short", "")))
+
+
+func material_desc(material_id: String) -> String:
+	return tr(String(MATERIAL_INFO.get(material_id, {}).get("desc", "")))
 
 
 func material_color(material_id: String) -> Color:
@@ -164,7 +172,7 @@ func craft() -> bool:
 	_add_feed(recipe, output)
 	AudioManager.play_craft()
 	if extra > 0:
-		EventBus.toast_requested.emit("高效合成锅：本次多产出 %d 份%s" % [extra, recipe.display_name])
+		EventBus.toast_requested.emit(tr("高效合成锅：本次多产出 %d 份%s") % [extra, tr(recipe.display_name)])
 	EventBus.inventory_changed.emit()
 	for feed in get_feeds():
 		if String(feed["recipe_id"]) == recipe.recipe_id:
@@ -180,8 +188,8 @@ func _add_feed(recipe: RecipeData, amount: int = 1) -> void:
 			return
 	var entry := {
 		"recipe_id": recipe.recipe_id,
-		"name": recipe.display_name,
-		"desc": recipe.description,
+		"name": tr(recipe.display_name),
+		"desc": tr(recipe.description),
 		"color": recipe.color,
 		"effect": recipe.effect,
 		"count": amount,

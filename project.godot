@@ -18,6 +18,13 @@ EventBus="*res://autoload/EventBus.gd"
 MetaProgress="*res://autoload/MetaProgress.gd"
 InventoryManager="*res://autoload/InventoryManager.gd"
 AudioManager="*res://autoload/AudioManager.gd"
+GameSettings="*res://autoload/GameSettings.gd"
+PseudoLocale="*res://autoload/PseudoLocale.gd"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/en.po")
+locale/fallback="zh_CN"
 
 [display]
 

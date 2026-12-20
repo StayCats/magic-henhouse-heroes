@@ -23,7 +23,7 @@ func _save(res: Resource, path: String) -> void:
 
 func _tech(node_id: String, title: String, desc: String, branch: String, pos: Vector2,
 		stat_key: String, value: float, max_level: int, cost: int, prereq: Array[String],
-		mult: float = 1.0) -> void:
+		mult: float = 1.0, level_values: Array[float] = []) -> void:
 	var data := TechNodeData.new()
 	data.node_id = node_id
 	data.title = title
@@ -32,6 +32,7 @@ func _tech(node_id: String, title: String, desc: String, branch: String, pos: Ve
 	data.grid_pos = pos
 	data.stat_key = stat_key
 	data.value_per_level = value
+	data.level_values = level_values
 	data.max_level = max_level
 	data.base_cost = cost
 	data.cost_multiplier = mult
@@ -89,7 +90,7 @@ func _gen_tech_nodes() -> void:
 	_tech("hourglass", "续航沙漏", "单局时间 60 秒 → 90 秒",
 		"d_legion", Vector2(820, 0), "battle_time_bonus", 30.0, 1, 120, ["merge_3"])
 	_tech("gold_plunder", "黄金掠夺", "击杀金羽毛 ×1.25 / ×1.55 / ×1.90（只作用于击杀收益，不含材料折算）",
-		"d_legion", Vector2(1080, 0), "feather_multiplier", 0.0, 3, 180, ["hourglass"], 1.6)
+		"d_legion", Vector2(1080, 0), "", 0.0, 3, 180, ["hourglass"], 1.6, [1.25, 1.55, 1.9])
 
 
 func _recipe(recipe_id: String, name: String, desc: String, a: String, b: String,

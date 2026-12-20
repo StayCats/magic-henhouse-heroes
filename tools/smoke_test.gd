@@ -31,6 +31,10 @@ func _ready() -> void:
 	await _test_nest_breach()
 	_test_tech_tree()
 	_test_save_roundtrip()
+	_test_tech_stat_keys()
+	_test_settings()
+	await _test_egg_slot_queue()
+	_test_localization()
 
 	MetaProgress.reset_progress()
 	_restore_save()
@@ -336,7 +340,7 @@ func _test_nest_breach() -> void:
 	_check(battle.nest_hp == 1, "第二次冲入扣到 1 点")
 	battle.on_enemy_breached(intruder)
 	_check(not battle.battle_active, "耐久归零当帧提前结算")
-	_check(String(battle.summary.get("reason", "")) == "鸡舍被攻破", "结算原因为鸡舍被攻破")
+	_check(String(battle.summary.get("reason", "")) == "nest_broken", "结算原因为鸡舍被攻破")
 	# 收益 = 击杀 + 材料折算 + 清波 + 全清 + Boss 参与（v1.1 奖励结构）
 	var expected: int = int(battle.summary.get("run_feathers", 0)) + int(battle.summary.get("leftover", 0)) \
 		+ int(battle.summary.get("wave_bonus", 0)) + int(battle.summary.get("all_clear_bonus", 0)) \
@@ -517,3 +521,126 @@ func _test_save_roundtrip() -> void:
 	_check(MetaProgress.gold_feathers == feathers, "存档读回：金羽毛一致")
 	_check(MetaProgress.total_runs == runs, "存档读回：局数一致")
 	_check(MetaProgress.get_level("nest_speed") == 2, "存档读回：节点等级一致")
+
+
+# Day 12：所有科技节点的 stat_key 必须真实存在于 BASE_STATS（或为空的非线性节点）
+func _test_tech_stat_keys() -> void:
+	var invalid: Array[String] = []
+	for node_id in MetaProgress.node_order:
+		var data: TechNodeData = MetaProgress.get_node_data(node_id)
+		if data == null:
+			invalid.append(node_id)
+			continue
+		if data.stat_key != "" and not MetaProgress.BASE_STATS.has(data.stat_key):
+			invalid.append("%s:%s" % [node_id, data.stat_key])
+	_check(invalid.is_empty(), "科技节点 stat_key 都是有效配置（异常：%s）" % str(invalid))
+
+	var plunder: TechNodeData = MetaProgress.get_node_data("gold_plunder")
+	_check(plunder != null and not plunder.level_values.is_empty(),
+		"黄金掠夺用 level_values 表达非线性倍率")
+	var expected: Array[float] = [1.25, 1.55, 1.9]
+	var matches := plunder != null and plunder.level_values.size() == expected.size()
+	if matches:
+		for i in expected.size():
+			matches = matches and is_equal_approx(plunder.level_values[i], expected[i])
+	_check(matches, "黄金掠夺逐级倍率 1.25 / 1.55 / 1.90")
+
+
+# Day 12：静音 + 倍速设置
+func _test_settings() -> void:
+	GameSettings.reset_to_defaults()
+	_check(is_equal_approx(GameSettings.speed_multiplier(), 1.0), "默认倍速 1x")
+	GameSettings.cycle_speed()
+	_check(is_equal_approx(GameSettings.speed_multiplier(), 2.0), "倍速开关切到 2x")
+	GameSettings.cycle_speed()
+	_check(is_equal_approx(GameSettings.speed_multiplier(), 3.0), "倍速开关切到 3x")
+	GameSettings.cycle_speed()
+	_check(is_equal_approx(GameSettings.speed_multiplier(), 1.0), "倍速开关循环回 1x")
+
+	var bus := AudioServer.get_bus_index("Master")
+	GameSettings.set_muted(true)
+	_check(AudioManager.muted and (bus < 0 or AudioServer.is_bus_mute(bus)),
+		"静音开关同时静音音效池与 Master 总线")
+	GameSettings.set_muted(false)
+	_check(not AudioManager.muted and (bus < 0 or not AudioServer.is_bus_mute(bus)), "取消静音后恢复播放")
+
+	# 倍速只在战斗内生效，结算必须回到 1x
+	var battle: Node = load("res://scenes/battle/BattleScene.tscn").instantiate()
+	add_child(battle)
+	await get_tree().process_frame
+	GameSettings.set_speed_index(2)
+	_check(is_equal_approx(Engine.time_scale, 3.0), "战斗内倍速写入 Engine.time_scale")
+	battle.end_battle("retreat")
+	_check(is_equal_approx(Engine.time_scale, 1.0), "结算固定 1x，不受倍速影响")
+	battle.queue_free()
+	await get_tree().process_frame
+	GameSettings.reset_to_defaults()
+
+
+# Day 12：蛋槽 12 格满时不再叠蛋，先排队，空出槽位后补位
+func _test_egg_slot_queue() -> void:
+	var battle: Node = load("res://scenes/battle/BattleScene.tscn").instantiate()
+	add_child(battle)
+	await get_tree().process_frame
+	var hen := Node2D.new()
+	hen.position = Vector2(254, 322)
+	add_child(hen)
+
+	for i in BattleSceneScript.EGG_SLOTS.size():
+		battle.lay_egg(hen, {"quality": 0, "max_hits": 3})
+	_check(battle.eggs.size() == BattleSceneScript.EGG_SLOTS.size(), "12 个蛋槽都能落蛋")
+	var used := {}
+	for egg in battle.eggs:
+		used[int(egg.slot_index)] = true
+	_check(used.size() == battle.eggs.size(), "落蛋占用的槽位互不重复（不再叠蛋）")
+	_check(battle._pending_eggs.is_empty(), "未满槽时没有排队蛋")
+
+	var before: int = battle.eggs.size()
+	battle.lay_egg(hen, {"quality": 0, "max_hits": 3})
+	_check(battle.eggs.size() == before, "蛋槽满时不再生成新蛋")
+	_check(battle._pending_eggs.size() == 1, "蛋槽满时新蛋进入等待队列")
+
+	var victim: Variant = battle.eggs[0]
+	victim.take_hammer_hit(victim.max_hits)
+	await get_tree().process_frame
+	_check(battle.eggs.size() == before, "空出槽位后排队蛋补位落下")
+	_check(battle._pending_eggs.is_empty(), "补位后等待队列清空")
+
+	hen.queue_free()
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+# Day 12：gettext 翻译包 + 伪本地化可用
+func _test_localization() -> void:
+	var previous := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	_check(tr("鸡舍") == "Henhouse", "gettext 语言包把中文 msgid 翻成英文")
+
+	var untranslated: Array[String] = []
+	for node_id in MetaProgress.node_order:
+		var data: TechNodeData = MetaProgress.get_node_data(node_id)
+		if _has_cjk(tr(data.title)) or _has_cjk(tr(data.description)):
+			untranslated.append(node_id)
+	_check(untranslated.is_empty(), "科技节点标题 / 描述都有英文翻译（缺失：%s）" % str(untranslated))
+
+	untranslated.clear()
+	for recipe in InventoryManager.recipes:
+		if _has_cjk(tr(recipe.display_name)) or _has_cjk(tr(recipe.description)):
+			untranslated.append(recipe.recipe_id)
+	_check(untranslated.is_empty(), "配方名称 / 描述都有英文翻译（缺失：%s）" % str(untranslated))
+
+	_check(PseudoLocale.install_pseudo_translation(), "伪本地化语言包可以生成")
+	TranslationServer.set_locale(PseudoLocale.PSEUDO_LOCALE)
+	var pseudo_text := tr("鸡舍")
+	_check(pseudo_text != "Henhouse" and not _has_cjk(pseudo_text),
+		"伪本地化把文本替换成膨胀后的拉丁字符（%s）" % pseudo_text)
+	TranslationServer.set_locale(previous)
+
+
+func _has_cjk(text: String) -> bool:
+	for i in text.length():
+		if text.unicode_at(i) >= 0x4E00 and text.unicode_at(i) <= 0x9FFF:
+			return true
+	return false
+
