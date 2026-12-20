@@ -60,6 +60,13 @@ const BOSS_BASE_HP := 120.0
 const BOSS_BASE_HP_TIER := 105.0
 # 伤害跳字对象池容量：高频战斗下复用，避免 create/free 抖动
 const TEXT_POOL_SIZE := 64
+# 实体对象池预热容量：覆盖常规局的同屏峰值，局内不再实例化
+const POOL_EGGS := 16
+const POOL_HEROES := 24
+const POOL_ENEMIES := 40
+const POOL_LOOT := 40
+# 砸蛋点选：蛋的命中半径烘焙在各自的碰撞圆里，查询半径只补一个物理步的余量
+const HAMMER_QUERY_RADIUS := 8.0
 
 var battle_active: bool = false
 var time_left: float = 60.0
@@ -109,6 +116,16 @@ var _boss_pending: bool = false
 var _boss_warning_timer: float = 0.0
 var _text_pool: Array = []
 var _text_free: Array = []
+# 实体对象池（蛋 / 英雄 / 敌人 / 掉落物）
+var _pool_egg: EntityPool
+var _pool_hero: EntityPool
+var _pool_enemy: EntityPool
+var _pool_loot: EntityPool
+# 砸蛋范围检测：可复用的零分配物理查询器
+var _egg_query := CombatQuery.new(64)
+var _space: PhysicsDirectSpaceState2D
+# 局末批量清场的统计（压测 / 自检可读）
+var bulk_clear_count: int = 0
 var _hitstop_active: bool = false
 var _hitstop_until_ms: int = 0
 var _hitstop_base_scale: float = 1.0
@@ -125,6 +142,8 @@ func _ready() -> void:
 	for i in EGG_SLOTS.size():
 		_egg_slot_used.append(false)
 	_init_text_pool()
+	_init_pools()
+	_space = CombatQuery.space_of(self)
 
 	EventBus.egg_hatched.connect(_on_egg_hatched)
 	EventBus.hammer_splash_triggered.connect(_on_hammer_splash)
@@ -174,6 +193,68 @@ func _pick_hen_data(index: int) -> HenData:
 		if MetaProgress.has_stat("fire_hen_unlocked"):
 			return HEN_FIRE as HenData
 	return HEN_NORMAL as HenData
+
+
+# --- 实体对象池 ---
+
+# 四个池在开局预热好，局内 acquire / release 只翻标志位
+func _init_pools() -> void:
+	_pool_egg = EntityPool.new(EggScene, $World/Eggs, POOL_EGGS)
+	_pool_hero = EntityPool.new(HeroScene, $World/Heroes, POOL_HEROES)
+	_pool_enemy = EntityPool.new(EnemyScene, $World/Enemies, POOL_ENEMIES)
+	_pool_loot = EntityPool.new(LootScene, $World/Loot, POOL_LOOT)
+
+
+# 压测 / 调试：把池一次性扩到指定容量，确保稳态测量不再触发实例化
+func prewarm_pools(eggs: int, heroes: int, enemies: int, loot: int) -> void:
+	_pool_egg.prewarm(eggs)
+	_pool_hero.prewarm(heroes)
+	_pool_enemy.prewarm(enemies)
+	_pool_loot.prewarm(loot)
+
+
+func pool_stats() -> Dictionary:
+	return {
+		"egg": [_pool_egg.created, _pool_egg.reused, _pool_egg.free_count()],
+		"hero": [_pool_hero.created, _pool_hero.reused, _pool_hero.free_count()],
+		"enemy": [_pool_enemy.created, _pool_enemy.reused, _pool_enemy.free_count()],
+		"loot": [_pool_loot.created, _pool_loot.reused, _pool_loot.free_count()],
+	}
+
+
+# --- 实体归还对象池 ---
+# 单位死亡 / 破壳 / 拾取时调回这些接口，用复用代替 queue_free
+
+func release_enemy(enemy: Variant) -> void:
+	if enemy == null:
+		return
+	enemies.erase(enemy)
+	if enemy == boss:
+		boss = null
+	_pool_enemy.release(enemy)
+
+
+func release_hero(hero: Variant) -> void:
+	if hero == null:
+		return
+	heroes.erase(hero)
+	_pool_hero.release(hero)
+
+
+func release_egg(egg: Variant) -> void:
+	if egg == null:
+		return
+	eggs.erase(egg)
+	var idx := int(egg.slot_index)
+	if idx >= 0 and idx < _egg_slot_used.size():
+		_egg_slot_used[idx] = false
+	_pool_egg.release(egg)
+
+
+func release_loot(orb: Variant) -> void:
+	if orb == null:
+		return
+	_pool_loot.release(orb)
 
 
 func _process(delta: float) -> void:
@@ -270,14 +351,13 @@ func _spawn_boss() -> void:
 	if _boss_spawned:
 		return
 	_boss_spawned = true
-	var enemy: Variant = EnemyScene.instantiate()
+	var enemy: Variant = _pool_enemy.acquire()
 	enemy.position = Vector2(1520.0, 540.0)
 	# v1.3 §5.2：Boss HP = 120 × (1 + t/42) × (1 + 0.60×(run−1))
 	# hp_mult 显式传 Boss 自己的 run 曲线，不吃 _enemy_hp_mult；BOSS_BASE_HP_TIER = 30×3.5
 	enemy.setup("goblin", (1.0 + elapsed / 42.0) * BOSS_BASE_HP / BOSS_BASE_HP_TIER,
 		1.0 + elapsed / 70.0, self, "boss", 1.0, _boss_run_mult())
 	enemy.set_meta("spawn_wave", wave)
-	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
 	spawned += 1
 	boss = enemy
@@ -385,12 +465,11 @@ func _spawn_enemy(tier: String = "normal") -> void:
 	elif roll > 0.55:
 		kind = "goblin"
 
-	var enemy: Variant = EnemyScene.instantiate()
+	var enemy: Variant = _pool_enemy.acquire()
 	enemy.position = Vector2(SPAWN_X + randf_range(0.0, 110.0), randf_range(310.0, 800.0))
 	enemy.setup(kind, 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, tier,
 		_enemy_speed_mult(), _enemy_hp_mult())
 	enemy.set_meta("spawn_wave", wave)
-	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
 	spawned += 1
 	_win_spawned += 1
@@ -401,10 +480,10 @@ func _spawn_enemy(tier: String = "normal") -> void:
 
 func lay_egg(hen: Variant, spec: Dictionary) -> void:
 	var slot := _find_free_egg_slot()
-	var egg: Variant = EggScene.instantiate()
+	var egg: Variant = _pool_egg.acquire()
+	egg.battle = self
 	egg.position = hen.position + Vector2(34, 18)
 	egg.setup(spec, slot)
-	$World/Eggs.add_child(egg)
 	egg.roll_to(_slot_position(slot), 0.45)
 	eggs.append(egg)
 	_egg_slot_used[slot] = true
@@ -460,11 +539,10 @@ func _spawn_heroes_from_egg(spec: Dictionary, spawn_pos: Vector2) -> void:
 
 	var count := 2 if bool(spec.get("double_yolk", false)) else 1
 	for i in count:
-		var hero: Variant = HeroScene.instantiate()
+		var hero: Variant = _pool_hero.acquire()
 		var offset := Vector2(-28.0 + float(i) * 56.0, (float(i) - (float(count) - 1.0) * 0.5) * 52.0)
 		hero.position = spawn_pos + offset
 		hero.setup(unit, star, spec, self)
-		$World/Heroes.add_child(hero)
 		heroes.append(hero)
 		EventBus.hero_spawned.emit(hero)
 
@@ -491,8 +569,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func try_hammer(world_pos: Vector2) -> bool:
 	var target: Variant = null
 	var best := INF
-	for egg in eggs:
-		if not is_instance_valid(egg) or egg.is_queued_for_deletion():
+	# 物理宽相位只返回点选附近的蛋（命中半径烘焙在各自碰撞圆里），
+	# 再用实时坐标精确判定一次，结果与旧的 12 格线性遍历一致
+	if _space == null:
+		_space = CombatQuery.space_of(self)
+	var count := _egg_query.query_circle(_space, world_pos, HAMMER_QUERY_RADIUS, CombatQuery.LAYER_EGG)
+	for i in count:
+		var egg: Variant = _egg_query.collider(i)
+		if egg == null or not is_instance_valid(egg):
 			continue
 		var d: float = egg.global_position.distance_to(world_pos)
 		if d <= egg.hit_radius and d < best:
@@ -510,8 +594,13 @@ func try_hammer(world_pos: Vector2) -> bool:
 
 func _on_hammer_splash(source: Node, position: Vector2, radius: float) -> void:
 	spawn_splash(position, radius, Color(1.0, 0.82, 0.4, 0.85))
-	for egg in eggs:
-		if egg == source or not is_instance_valid(egg) or egg.is_queued_for_deletion():
+	if _space == null:
+		_space = CombatQuery.space_of(self)
+	var count := _egg_query.query_circle(_space, position, radius + CombatQuery.QUERY_MARGIN,
+		CombatQuery.LAYER_EGG)
+	for i in count:
+		var egg: Variant = _egg_query.collider(i)
+		if egg == null or egg == source or not is_instance_valid(egg):
 			continue
 		if egg.global_position.distance_to(position) <= radius:
 			egg.take_hammer_hit(1, true)
@@ -639,12 +728,11 @@ func _spawn_loot(kind: String, position: Vector2) -> void:
 	var magnet_level := int(MetaProgress.get_stat("magnet_level"))
 	var drops := _roll_drops(kind)
 	for drop in drops:
-		var orb: Variant = LootScene.instantiate()
+		var orb: Variant = _pool_loot.acquire()
 		orb.position = position + Vector2(randf_range(-24, 24), randf_range(-18, 18))
 		var material_id := String(drop.get("material", "grain"))
 		var target: Vector2 = _hud.get_loot_target(material_id)
-		orb.setup(material_id, target, magnet_level)
-		$World/Loot.add_child(orb)
+		orb.setup(material_id, target, magnet_level, self)
 
 
 func _roll_drops(kind: String) -> Array[Dictionary]:
@@ -714,8 +802,7 @@ func _update_merging(delta: float) -> void:
 		var keeper: Variant = group[0]
 		for i in range(1, 3):
 			var consumed: Variant = group[i]
-			heroes.erase(consumed)
-			consumed.queue_free()
+			release_hero(consumed)
 		keeper.upgrade_star()
 		spawn_splash(keeper.global_position, 74.0, Color(1.0, 0.88, 0.45, 0.95), true)
 		spawn_merge_beam(keeper.global_position, keeper.star)
@@ -963,6 +1050,31 @@ func end_battle(reason: String) -> void:
 	MetaProgress.settle_run(total_feathers, kills)
 	EventBus.battle_ended.emit(summary)
 	_hud.show_settlement(summary)
+	_bulk_clear_world()
+
+
+# 局末清场：一次遍历把存活单位全部归还对象池（不逐帧 queue_free），
+# 场上残余的瞬时特效在这里 gather 成一个批次，交给 4.8 的延迟释放机制
+# 在帧末统一 flush，避免边打边删造成的节点抖动。
+func _bulk_clear_world() -> void:
+	bulk_clear_count = 0
+	bulk_clear_count += _pool_enemy.release_all()
+	bulk_clear_count += _pool_hero.release_all()
+	bulk_clear_count += _pool_egg.release_all()
+	bulk_clear_count += _pool_loot.release_all()
+	enemies.clear()
+	heroes.clear()
+	eggs.clear()
+	boss = null
+	for i in _egg_slot_used.size():
+		_egg_slot_used[i] = false
+	var batch := 0
+	for child in $World/Vfx.get_children():
+		if child.get_meta("pooled", false):
+			continue
+		child.queue_free()
+		batch += 1
+	bulk_clear_count += batch
 
 
 func go_to_tech_tree() -> void:

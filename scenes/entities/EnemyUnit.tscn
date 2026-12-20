@@ -2,5 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/entities/EnemyUnit.gd" id="1_enemy"]
 
-[node name="EnemyUnit" type="Node2D"]
+[node name="EnemyUnit" type="Area2D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
 script = ExtResource("1_enemy")

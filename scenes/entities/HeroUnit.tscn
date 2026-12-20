@@ -2,5 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/entities/HeroUnit.gd" id="1_hero"]
 
-[node name="HeroUnit" type="Node2D"]
+[node name="HeroUnit" type="Area2D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
 script = ExtResource("1_hero")

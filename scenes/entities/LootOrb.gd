@@ -7,6 +7,8 @@ var target_position: Vector2 = Vector2.ZERO
 var pickup_level: int = 0
 var delay: float = 0.3
 var flight_time: float = 0.4
+# 战斗主控引用：拾取后把掉落物归还对象池（自检里创建的无主掉落物退化为 queue_free）
+var battle: Variant
 
 var _elapsed: float = 0.0
 var _fly_t: float = 0.0
@@ -23,12 +25,33 @@ func _ready() -> void:
 	_sprite.texture = ArtLibrary.drop_texture(material_id)
 	_sprite.light_mask = 1
 	add_child(_sprite)
+	queue_redraw()
 
 
-func setup(id: String, target: Vector2, magnet_level: int = 0) -> void:
+# --- 对象池回调 ---
+
+func on_pool_acquire() -> void:
+	_collected = false
+	_elapsed = 0.0
+	_fly_t = 0.0
+	_flying = false
+	_hop = 0.0
+	_spin = 0.0
+	visible = true
+	set_process(true)
+
+
+func on_pool_release() -> void:
+	_collected = true
+	visible = false
+	set_process(false)
+
+
+func setup(id: String, target: Vector2, magnet_level: int = 0, battle_ref: Variant = null) -> void:
 	material_id = id
 	target_position = target
 	pickup_level = magnet_level
+	battle = battle_ref
 	match pickup_level:
 		0:
 			delay = randf_range(0.22, 0.42)
@@ -40,6 +63,8 @@ func setup(id: String, target: Vector2, magnet_level: int = 0) -> void:
 			delay = 0.0
 			flight_time = 0.0
 	_start = position
+	if _sprite != null:
+		_sprite.texture = ArtLibrary.drop_texture(material_id)
 	queue_redraw()
 
 
@@ -76,7 +101,10 @@ func _collect() -> void:
 	_collected = true
 	InventoryManager.add_material(material_id, 1)
 	AudioManager.play_coin()
-	queue_free()
+	if battle != null:
+		battle.release_loot(self)
+	else:
+		queue_free()
 
 
 func _draw() -> void:

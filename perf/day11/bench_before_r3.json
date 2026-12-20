@@ -1,0 +1,53 @@
+{
+  "battle": {
+    "eggs": 5,
+    "enemies_alive": 199,
+    "heroes_alive": 41,
+    "kills": 345,
+    "loot_nodes": 26,
+    "spawned": 544,
+    "vfx_nodes": 82
+  },
+  "cpu_fps": 62.6,
+  "display": "headless",
+  "engine": "4.8-stable (official)",
+  "frame_budget_pct": 95.9,
+  "frame_ms": {
+    "avg": 15.987,
+    "max": 17.968,
+    "min": 15.316,
+    "p50": 15.95,
+    "p95": 16.507,
+    "p99": 16.975
+  },
+  "frames": 600,
+  "heroes": 40,
+  "jank": {
+    "over_16_7ms": 17,
+    "over_33_3ms": 0
+  },
+  "label": "before_r3",
+  "memory_static_mb": {
+    "delta": 0.17,
+    "end": 87.73,
+    "per_frame_kb": 0.29,
+    "start": 87.57
+  },
+  "objects": {
+    "delta": 15,
+    "end": 3034,
+    "orphan_end": 0,
+    "orphan_start": 0,
+    "peak": 3046,
+    "start": 3019
+  },
+  "sanity": {
+    "damaged_targets": 4,
+    "egg_hatched": true,
+    "hammer_hits": 3,
+    "hero_damage_taken": 23.0,
+    "splash_damage": 37.1
+  },
+  "units": 200,
+  "warmup": 120
+}
