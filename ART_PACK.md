@@ -1,31 +1,62 @@
-# 《魔法鸡舍骑士团》矢量占位资产包 v1
+# 《魔法鸡舍骑士团》矢量占位资产包
 
 分支：`art/vector-placeholders`（基于 `origin/main`，未改动 `main`，未修改任何玩法数值）
 
-- SVG 源文件：`art_src/`（含 `.gdignore`，Godot 不会导入源目录）
+**v1.1 高调白天 pass**：以参考图的高调白天为基准重做庭院底图与 UI 暖色；整体明亮，暗部只保留「压边暗角 + 局部投影」；黄昏 / 月夜改为三套参数预设，可随时切回。角色、蛋、掉落与科技图标的尺寸与命名保持不变。
+
+- SVG 源文件：`art_src/`（含 `.gdignore`，Godot 不导入源目录）
 - PNG 运行时贴图：`assets/art/`
-- UI 令牌：`assets/ui/theme_tokens.json`
+- UI 令牌：`assets/ui/theme_tokens.json`（v2，含三套预设与灯光预算）
 - 可选 Theme：`assets/ui/art_theme.tres`（不覆盖现有 `main_theme.tres`）
 - 音效清单：`assets/audio/sfx_manifest.json`
-- 生成脚本：`tools/art/`（`build.py` + `gen_*.py` + `rasterize.js`）
+- 生成脚本：`tools/art/`（`build.py` + `gen_*.py` + `presets.py` + `rasterize.js`）
 
 ---
 
-## 1. 风格规范
+## 1. 风格规范（白天基准）
 
 | 项目 | 规范 |
 | --- | --- |
-| 造型 | Q 版圆润，所有转角圆化，避免尖锐直角与细碎高光 |
+| 造型 | Q 版圆润，转角圆化；白天也不加锐利高光 |
 | 描边 | 深棕 `#33200F`；128/256 画布 4px，96 画布 3.5px，64 画布 3px |
-| 底衬 | 暖金径向发光（`#FFD98A` 系），不依赖 SVG filter，Godot 内表现一致 |
+| 明暗 | 主光来自右上（太阳），投影短而软；不再整体压暗 |
+| 底衬 | 角色保留弱暖金底衬（alpha 0.32~0.45），白天只做“阳光包裹”不做霓虹 |
+| 天空 | `#5FBEE8 → #9FD9F0 → #D6EEF7 → #FFEBC6`（顶部到地平线） |
+| 草地 | `#87C468 → #5A9542`；亮块 `#B6E08C`，暗块 `#4E8038` |
+| 泥地 | `#D6B37C → #B88F5C`；木台 `#C08A50 → #8F6234` |
 | 主色 | 奶油 `#F6EEDC`、金 `#F6C45B`、金亮 `#FFE49C`、深金 `#C88A2C` |
 | 点缀 | 赤焰 `#EF5E3C`、雷光 `#8AC6F6`、秘银 `#BDC9DC`、草绿 `#83C46C`、紫 `#A97BE0` |
-| 环境 | 夜空 `#0B0913`、草地 `#1B2621`、泥地 `#2B241B`、木 `#7A5130` |
-| 高光 | 纯白 20~35% 不透明度，仅出现在左上受光面 |
-| 阴影 | 黑色 18~26% 接地椭圆，不描边 |
-| 可读性 | 主体占画布 70~80%，64px 缩略时仍保留一个主剪影 + 一个识别色 |
+| 暗角 | 四角径向 `#3A2A14`，边缘 40%，中心完全透明；不压满全屏 |
+| 局部暗部 | 木台压条、泥地边缘、栅栏落影、道具与角色接地投影 |
 
-科技四分支色调与 `TechNodeButton.BRANCH_COLORS` 对齐：A 砸蛋橙、B 鸡舍金、C 炼金蓝、D 军团绿。
+科技四分支色调与 `TechNodeButton.BRANCH_COLORS` 对齐：A 砸蛋橙、B 鸡舍金、C 炼金蓝、D 军团绿。科技图标仍以 `0.10` 亮度的深色节点卡为背景，因此图标内的暖金底衬保留。
+
+### 1.1 光照与素材预算（P1）
+
+- **灯光预算**：1 盏平行光 + 3 盏点光，共 4 盏。
+  - 平行光 = 太阳主光，方向右上到左下（`keyDirection = [-0.45, -0.75]`，色 `#FFF2CF`）；
+  - 点光 1 = 鸡舍暖光（`#FFD98A`），点光 2 = 孵化区暖光，点光 3 = 刷怪侧冷补光（`#CFE6FF`）。
+- **法线**：只给角色（母鸡 / 英雄 / 敌人 / Boss）写法线，场景（草地、木台、泥地）用烘焙明暗，不加法线。
+- **当前占位包**：全部明暗已烘焙进 PNG，零实时灯光即可正确显示；P1 接入时只需给角色贴图补法线，场景贴图不必改。
+- **P0 兜底**：生图链路未通前，角色贴图按「参考图切片 + 重绘」产出；本包的 256/128 矢量造型即为重绘基线，命名与锚点已按接入规格固定。
+
+### 1.2 三套参数预设
+
+| 预设 | 天空 | 草地 | 暗角 | 用途 |
+| --- | --- | --- | --- | --- |
+| `daylight`（默认） | 亮蓝 → 暖白地平线 | `#87C468 → #5A9542` | 40% | 高调白天基准 |
+| `dusk` | 紫 → 橙粉 | `#7C8C55 → #4E5C3A` | 42% | 黄昏氛围 |
+| `night` | 深紫夜空 + 星星 | `#22302A → #121A17` | 72% | 原月夜版本 |
+
+预设只改生成参数，**输出文件名与尺寸不变**：
+
+```bash
+python3 tools/art/build.py --preset dusk
+python3 tools/art/build.py --preset night
+python3 tools/art/build.py                  # 回到 daylight
+```
+
+`assets/ui/theme_tokens.json` 的 `presets` 字段同时保存了三套 UI 配色，切换时 Theme 与底图一一对应。
 
 ---
 
@@ -47,61 +78,68 @@
 | 面板 / 按钮 | 5 | 96×96 / 96×48 | `ui/ui_panel_dark`、`ui/ui_button_<normal\|hover\|pressed\|disabled>` |
 | HUD 图标 | 8 | 64 / 48 | `ui/ui_icon_<feather\|clock\|nest\|hammer\|egg\|lock\|sound_on\|sound_off>` |
 
-> 规格写的是 18 个科技图标；仓库当前实际有 19 个可购买节点 + 1 个根节点（共 20 个），本包按真实数据全部覆盖，无缺口。
+> 规格写的是 18 个科技图标；仓库当前实际有 19 个可购买节点 + 1 个根节点（共 20 个），本包按真实数据全覆盖。
 
-蛋的 4 种形态与品质映射：`quality 0 → white`、`1 → gold`、`2 → rainbow`；`giant` 为巨蛋专用的大体型版本（代码中 `quality==2 && giant`）。
+蛋的形态映射：`quality 0 → white`、`1 → gold`、`2 → rainbow`；`giant` 为巨蛋专用体型（代码中 `quality==2 && giant`）。
 
 ---
 
 ## 3. 替换映射（`_draw` → 贴图）
 
+> 白天版本没有改路径与尺寸，原有替换位置全部有效。下表偏移量均按 1920×1080 世界坐标、`Sprite2D.centered = true` 计算，接入后可再微调 1~2px。
+
 | 源占位绘制 | 位置 | 替换资产 | 建议接入 |
 | --- | --- | --- | --- |
-| 庭院天空 / 地面 / 栅栏 | `scenes/battle/CourtyardBackdrop.gd` `_draw_sky` `_draw_ground` `_draw_fence` | `courtyard_bg_1920x1080.png` | 在 `Backdrop` 下加 `Sprite2D`，`centered=false`、`position=Vector2.ZERO`、`z_index=-10`；保留 `_draw_nests` / `_draw_hatch_zone` / `_draw_labels`（扩建状态、虚线框、中文标签仍需动态绘制） |
-| 母鸡 | `scenes/entities/Hen.gd` `_draw` | `hen_<skin>_<a\|b>.png` | 子 `Sprite2D`，居中，`offset=(14,-18)`；A/B 帧 0.45s 交替；`skin` 由 `data.hen_id` 决定 |
-| 蛋体 | `scenes/entities/Egg.gd` `_draw` | `egg_<white\|gold\|rainbow\|giant>.png` | 子 `Sprite2D`，`scale=(1.15,1.15)`，`offset=Vector2.ZERO`；`giant` 用 1.5 倍 |
+| 庭院天空 / 地面 / 栅栏 | `scenes/battle/CourtyardBackdrop.gd` `_draw_sky` `_draw_ground` `_draw_fence` | `courtyard_bg_1920x1080.png` | `Backdrop` 下加 `Sprite2D`，`centered=false`、`position=Vector2.ZERO`、`z_index=-10`；保留 `_draw_nests` / `_draw_hatch_zone` / `_draw_labels`（扩建状态、虚线框、中文标签仍需动态绘制） |
+| 母鸡 | `scenes/entities/Hen.gd` `_draw` | `hen_<skin>_<a\|b>.png` | 子 `Sprite2D` 居中，`offset=(14,-18)`；A/B 帧 0.45s 交替；`skin` 由 `data.hen_id` 决定。白天不需要额外调亮，投影已烘焙 |
+| 蛋体 | `scenes/entities/Egg.gd` `_draw` | `egg_<white\|gold\|rainbow\|giant>.png` | 子 `Sprite2D`，`scale=(1.15,1.15)`，`offset=Vector2.ZERO`；`giant` 1.5 倍 |
 | 裂纹 | `scenes/entities/Egg.gd` `_draw_cracks` | `egg_crack_<1\|2\|3>.png` | 与蛋体同 transform 的叠加 `Sprite2D`；按 `current_hits/max_hits` 映射 1~3 级 |
 | 英雄 | `scenes/entities/HeroUnit.gd` `_draw` | `hero_<kind>.png` | 子 `Sprite2D`，`offset=(6,-10)`；星级沿用现有 `size_scale` 缩放 + 头顶圆点 |
 | 敌人 | `scenes/entities/EnemyUnit.gd` `_draw` | `enemy_<kind>.png` | 子 `Sprite2D`，`offset=(2,-8)`；`elite` 用 `modulate` 偏红 + 1.22 倍缩放 |
-| Boss | `scenes/entities/EnemyUnit.gd` `_draw`（tier=boss） | `boss_bone_lord.png` | 子 `Sprite2D`，居中；与普通敌人共用节点，`tier=="boss"` 时切换纹理 |
-| 掉落物 | `scenes/entities/LootOrb.gd` `_draw` | `drop_<material>.png` | 子 `Sprite2D`，居中，保留现有 20px 光晕（或删掉，图内已带底衬） |
-| 材料槽 / 饲料卡 | `scenes/battle/BattleHUD.gd` 第 160 行 `letter`、第 483 行 `card` | `drop_*.png` / `feed_*.png` | 用 `TextureRect`（`expand_mode=IGNORE_SIZE`、`stretch_mode=KEEP_ASPECT_CENTERED`）替换“谷/焰/雷/铁”文字块 |
-| 科技节点图标 | `scenes/tech_tree/TechNodeButton.gd` 卡片左侧 | `tech/tech_<node_id>.png` + `ui/frame_<state>.png` | 96×96 `TextureRect` 放在标题左侧（需要把标题 x 从 16 调到 92，属 UI 布局改动）；边框叠在图标上，或把 frame 设为 9-slice 卡片底 |
-| 锤击特效 | `scenes/vfx/HammerHit.gd` | `ui/ui_icon_hammer.png` | 可选：把 `_draw` 的木锤换成旋转贴图 |
-| UI 面板 / 按钮 | `assets/ui/main_theme.tres` | `ui/ui_panel_dark.png`、`ui/ui_button_*.png` | 用 `assets/ui/art_theme.tres`（可整包替换，也可只拷贝 `StyleBoxTexture`） |
-| 音效 | `autoload/AudioManager.gd` | `assets/audio/sfx_manifest.json` | key 保持不变，替换 `_build_cache()` 内的合成音频为 `preload` 的 wav |
+| Boss | `scenes/entities/EnemyUnit.gd` `_draw`（tier=boss） | `boss_bone_lord.png` | 子 `Sprite2D` 居中；`tier=="boss"` 时切换纹理 |
+| 掉落物 | `scenes/entities/LootOrb.gd` `_draw` | `drop_<material>.png` | 子 `Sprite2D` 居中，保留现有 20px 光晕 |
+| 材料槽 / 饲料卡 | `scenes/battle/BattleHUD.gd` 第 160 行 `letter`、第 483 行 `card` | `drop_*.png` / `feed_*.png` | `TextureRect`（`expand_mode=IGNORE_SIZE`、`stretch_mode=KEEP_ASPECT_CENTERED`）替换“谷/焰/雷/铁”文字块 |
+| 科技节点图标 | `scenes/tech_tree/TechNodeButton.gd` 卡片左侧 | `tech/tech_<node_id>.png` + `ui/frame_<state>.png` | 96×96 `TextureRect` 放标题左侧（标题 x 16 → 92）；边框叠在图标上，或作为 9-slice 卡片底 |
+| 锤击特效 | `scenes/vfx/HammerHit.gd` | `ui/ui_icon_hammer.png` | 可选：把 `_draw` 木锤换成旋转贴图 |
+| UI 面板 / 按钮 | `assets/ui/main_theme.tres` | `ui/ui_panel_dark.png`、`ui/ui_button_*.png` | 用 `assets/ui/art_theme.tres`，或只拷贝其中的 `StyleBoxTexture` |
+| 音效 | `autoload/AudioManager.gd` | `assets/audio/sfx_manifest.json` | key 不变，替换 `_build_cache()` 的合成音频为 `preload` 的 wav |
 
-> 所有 PNG 均带透明通道；母鸡 / 英雄 / 敌人朝右或朝左已按现有逻辑固定，不需要代码里翻转。
+白天底图对比度更高，`elite / boss` 的 `modulate` 染色建议从 1.0 起步、避免二次压暗；角色投影已加宽加深（0.30~0.36），不需要代码再补阴影。
 
 ---
 
 ## 4. Godot 导入注意事项
 
-1. `art_src/` 内含 `.gdignore`：SVG 源文件不会进入导入队列，避免与 PNG 命名冲突；如需在编辑器内查看，临时删除该文件即可。
-2. 导入参数（选中 PNG → Import）：
+1. `art_src/` 内含 `.gdignore`：SVG 源文件不进入导入队列；需要在编辑器查看时临时删除该文件。
+2. 导入参数：
 
 | 类别 | Filter | Mipmaps | Compress | Fix Alpha Border |
 | --- | --- | --- | --- | --- |
-| 庭院底图 | Linear | 关 | Lossless | 开 |
+| 庭院底图（不透明） | Linear | 关 | Lossless | 开 |
 | 角色 / 蛋 / 掉落 / 饲料 | Linear | 关 | Lossless | 开 |
 | 科技图标（会缩到 48px） | Linear | **开** | Lossless | 开 |
 | UI 九宫格 | Linear | 关 | Lossless | 开 |
 
-3. 项目使用 `canvas_items` 拉伸（1920×1080 → 1280×720），以上贴图按 1:1 放置即可，不要额外设置 `scale`。
-4. 九宫格边距：面板 26px、按钮 20px（上下 16px）、科技边框 32px；Theme 已写好，直接复用 `art_theme.tres` 里的 `StyleBoxTexture` 即可。
-5. 若启用 `art_theme.tres`，把 `project.godot` 的 `gui/theme/custom` 指向它即可整包换皮；`main_theme.tres` 保持不动，便于回滚。
-6. 中文显示：Theme 的 `default_font` 仍使用 `NotoSansSC-Regular.otf`，PNG 内没有烘焙任何文字，`Label` / `draw_string` 的中文不受影响；文字描边统一 `outline_size=4`、颜色 `#0F0A14`。
+3. 底图已确认完全不透明（最小 alpha = 255），可直接当背景；`z_index=-10` 放在 `Backdrop` 下，避免与脚本绘制的鸡窝/栅栏抢层。
+4. 项目使用 `canvas_items` 拉伸（1920×1080 → 1280×720），贴图按 1:1 放置，不要额外 `scale`。
+5. 九宫格边距：面板 26px、按钮 20px（上下 16px）、科技边框 32px；`art_theme.tres` 已写好，可直接复用。
+6. 中文显示：`default_font` 仍为 `NotoSansSC-Regular.otf`，PNG 内没有烘焙任何文字；文字描边统一 `outline_size=4`、颜色 `#0F0A14`。白天底图偏亮，建议 HUD 面板继续保持 0.92~0.96 的不透明度。
+7. 白天版本不要开启 `premult_alpha`；若后续给角色补法线贴图，命名建议 `<name>_normal.png`，并在导入时把法线贴图的 `Compress` 设为 Lossless、关闭 sRGB。
 
 ---
 
 ## 5. UI Theme 令牌
 
-见 `assets/ui/theme_tokens.json`：
+`assets/ui/theme_tokens.json`（v2）关键字段：
 
-- 圆角：面板 24 / 按钮 15 / 节点 26 / 卡片 12
-- 字号：display 42、title 26、body 20、caption 15
-- 描边：`#33200F`，128 用 4px、96 用 3.5px、64 用 3px
-- 强调色、面板色、禁用色与现有 `UiKit.gd` 常量保持一致，方便代码与贴图混用
+- `activePreset`：`daylight`
+- `palette`：ink / cream / gold / ember / spark / iron / `panel` / `panelBorder` / `button` / `buttonHover` / `text`
+- `lighting`：`budget`（1 平行光 + 3 点光）、`keyDirection`、`keyColor`、`fillColor`、`rimColor`、`ambient`、`applyNormalsTo`
+- `presets`：`daylight / dusk / night` 的 sky、grass、vignetteAlpha 与完整 UI 色板
+- `radii`：面板 24 / 按钮 15 / 节点 26 / 卡片 12
+- `typography`：display 42、title 26、body 20、caption 15；描边 4px
+
+日间 UI 采用「暖木 + 奶油字」：面板 `#3A2A1C`、边框 `#C79A5B`、按钮 `#5A4026`、悬停 `#7C5A34`。这样现有 `UiKit.CREAM` 文字与代码里若干浅色按钮文字覆盖仍可读；若要改成浅色羊皮纸面板（深色文字），需要同步调整 `UiKit.gd` 的 `CREAM/MUTED` 与 HUD 中几处 `font_color` 覆盖，属于代码改动，未包含在本包内。
 
 ---
 
@@ -131,13 +169,14 @@ BGM 建议（未产出音频）：战斗 60s / 104BPM 轻快民谣拨弦；科�
 
 ## 7. 剩余缺口
 
-1. 母鸡只有呼吸 / 眨眼 2 帧，缺下蛋、啄食、受击动作。
-2. 英雄 / 敌人各 1 帧，缺攻击、受击、死亡帧；3 星英雄共用同一张图（靠缩放与描边区分）。
-3. Boss 仅骨冠鸡王 1 种；`elite` 是普通敌人的变色放大版。
-4. 裂纹按 3 级抽象，白蛋 3 下 / 巨蛋 8 下共用同一套三阶段。
-5. 庭院底图的闪烁星星、月亮辉光、刷怪脉冲、鸡窝、栅栏、虚线框仍由脚本绘制（有意保留状态表现）。
-6. 音效仍为程序合成，只有命名与听感清单，未提供 wav。
-7. 科技节点图标接入需要调整卡片内文字起始 x（当前 16px 处会与图标重叠）。
+1. 角色只有烘焙明暗，**尚未产出法线贴图**；P1 四盏灯接入时需要给母鸡 / 英雄 / 敌人 / Boss 补 `_normal`。
+2. 母鸡只有 2 帧呼吸 / 眨眼；英雄、敌人各 1 帧，缺攻击、受击、死亡帧。
+3. Boss 仅骨冠鸡王 1 种；`elite` 仍是普通敌人变色放大。
+4. 裂纹按 3 级抽象，白蛋 3 下与巨蛋 8 下共用同一套三阶段。
+5. 黄昏 / 月夜目前是生成预设（同名覆盖），没有额外的主题目录；需要同时保留两套底图时应改为双文件名方案。
+6. 浅色羊皮纸 UI 需要同步改 `UiKit.gd` 与 HUD 文字色，本包未动代码。
+7. 音效仍为程序合成，只有命名与听感清单，未提供 wav。
+8. 科技节点图标接入需要调整卡片内文字起始 x（当前 16px 会与图标重叠）。
 
 ---
 
@@ -150,8 +189,14 @@ npm init -y && npm i @resvg/resvg-js
 
 cd <repo>
 ART_NODE_PATH=/tmp/svgtool/node_modules python3 tools/art/build.py
+ART_NODE_PATH=/tmp/svgtool/node_modules python3 tools/art/build.py --preset dusk
 # 仅生成 SVG：
 python3 tools/art/build.py --svg-only
 ```
 
-脚本按 `gen_creatures.py` / `gen_items.py` / `gen_tech.py` / `gen_ui.py` / `gen_backdrop.py` 分模块，改色板只需改 `tools/art/style.py`，改数值不需要碰游戏代码。
+改色板：`tools/art/presets.py`（三套光照 / UI 预设）；改造型：`tools/art/gen_*.py`；所有尺寸与文件名固定，不需要碰游戏代码。
+
+## 9. 变更记录
+
+- **v1.1**：庭院底图改为高调白天（明亮天空 / 草地 / 木台，压边暗角 + 局部投影）；UI 面板与按钮改为日间暖木配色；角色与蛋的底衬减弱、接地投影加深；新增 `presets.py` 与 `theme_tokens.json` v2（三预设 + 灯光预算）；资产数量、尺寸、命名不变。
+- **v1.0**：首版 67 个 SVG + 67 个 PNG，暗色庭院 + 暖色蛋/金羽，替换映射与导入说明。

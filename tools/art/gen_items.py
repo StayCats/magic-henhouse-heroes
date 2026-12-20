@@ -24,11 +24,11 @@ def egg(kind: str = "white") -> str:
     doc.defs_add(glow_def("glow", skin["glow"], 0.4))
     doc.defs_add(linear_def("body", [(0, skin["top"], 1), (1, skin["bottom"], 1)],
                             x1=0.25, y1=0, x2=0.7, y2=1))
-    doc.add(ellipse(64, 118, 42, 9, "#000000", opacity=0.2))
-    doc.add(glow_ellipse(64, 96, 56, 34, "glow", 0.55))
+    doc.add(ellipse(64, 118, 44, 10, "#000000", opacity=0.26))
+    doc.add(glow_ellipse(64, 96, 56, 34, "glow", 0.4))
 
     if kind == "giant":
-        doc.add(ellipse(64, 68, 47, 55, "#000000", opacity=0.12))
+        doc.add(ellipse(64, 68, 47, 55, "#000000", opacity=0.16))
     doc.add(path(EGG_OUTLINE, "url(#body)", INK, 4))
     # 底部暗面
     doc.add(path("M30,84 C38,104 50,112 64,112 C78,112 90,104 98,84 "

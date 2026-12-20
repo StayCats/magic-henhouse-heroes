@@ -23,6 +23,7 @@ import gen_creatures  # noqa: E402
 import gen_items  # noqa: E402
 import gen_tech  # noqa: E402
 import gen_ui  # noqa: E402
+import presets  # noqa: E402
 
 SVG_ROOT = os.path.join(ROOT, "art_src")
 PNG_ROOT = os.path.join(ROOT, "assets", "art")
@@ -41,10 +42,10 @@ HEROES = ["knight", "archer", "mage"]
 ENEMIES = ["skeleton", "goblin", "runner"]
 
 
-def collect():
+def collect(preset: str = "daylight"):
     """返回 [(svg 相对路径, svg 内容, png 宽度)]。"""
     items = [
-        ("courtyard/courtyard_bg_1920x1080", gen_backdrop.backdrop(), 1920),
+        ("courtyard/courtyard_bg_1920x1080", gen_backdrop.backdrop(preset), 1920),
     ]
     for skin in HENS:
         for frame in ("a", "b"):
@@ -66,9 +67,9 @@ def collect():
         items.append((f"tech/tech_{node_id}", gen_tech.tech_icon(node_id), 96))
     for state in ("locked", "available", "maxed"):
         items.append((f"ui/frame_{state}", gen_tech.tech_frame(state), 128))
-    items.append(("ui/ui_panel_dark", gen_ui.panel_dark(), 96))
+    items.append(("ui/ui_panel_dark", gen_ui.panel_dark(preset), 96))
     for state in ("normal", "hover", "pressed", "disabled"):
-        items.append((f"ui/ui_button_{state}", gen_ui.button(state), 96))
+        items.append((f"ui/ui_button_{state}", gen_ui.button(state, preset), 96))
     for icon_name in ("feather", "clock", "nest", "hammer", "egg", "lock"):
         items.append((f"ui/ui_icon_{icon_name}", gen_ui.icon(icon_name), 64))
     for icon_name in ("sound_on", "sound_off"):
@@ -96,9 +97,12 @@ def write_json(rel_path, payload):
         handle.write("\n")
 
 
-def theme_tokens():
+def theme_tokens(preset: str = "daylight"):
+    pal = presets.get(preset)
+    ui = pal["ui"]
     return {
-        "version": 1,
+        "version": 2,
+        "activePreset": preset,
         "palette": {
             "ink": "#33200F",
             "inkSoft": "#4A2E1A",
@@ -110,20 +114,42 @@ def theme_tokens():
             "ember": "#EF5E3C",
             "spark": "#8AC6F6",
             "iron": "#BDC9DC",
-            "grass": "#1B2621",
-            "dirt": "#2B241B",
-            "nightSky": "#0B0913",
-            "panel": "#1F1826",
-            "panelBorder": "#5C4A5F",
-            "muted": "#9E958D",
+            "skyDaylight": "#5FBEE8",
+            "grassDaylight": "#7FBF63",
+            "dirtDaylight": "#C9A470",
+            "woodDaylight": "#B07A45",
+            "panel": ui["panelBg"],
+            "panelBorder": ui["panelBorder"],
+            "button": ui["button"],
+            "buttonHover": ui["buttonHover"],
+            "text": ui["text"],
+            "muted": "#A08C74",
         },
         "stroke": {"outlineColor": "#33200F", "width128": 4, "width96": 3.5, "width64": 3},
         "radii": {"panel": 24, "button": 15, "node": 26, "chip": 12},
-        "spacing": {"panelSlice": 24, "buttonSlice": 18, "nodeSlice": 32},
+        "spacing": {"panelSlice": 26, "buttonSlice": 20, "nodeSlice": 32},
         "typography": {
             "family": "Noto Sans SC",
             "sizes": {"display": 42, "title": 26, "body": 20, "caption": 15},
             "outline": 4,
+        },
+        "lighting": {
+            "budget": "1 平行光 + 3 点光，共 4 盏；仅角色写法线",
+            "keyDirection": [-0.45, -0.75],
+            "keyColor": "#FFF2CF",
+            "fillColor": "#CFE6FF",
+            "rimColor": "#FFD98A",
+            "ambient": "#B9D6C4",
+            "applyNormalsTo": ["hens", "heroes", "enemies", "boss"],
+        },
+        "presets": {
+            name: {
+                "sky": data["sky"][0][1],
+                "grass": data["grass_top"],
+                "vignetteAlpha": data["vignette_alpha"],
+                "ui": data["ui"],
+            }
+            for name, data in presets.PRESETS.items()
         },
         "import": {
             "filter": "linear",
@@ -180,13 +206,15 @@ def sfx_manifest():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--svg-only", action="store_true")
+    parser.add_argument("--preset", default="daylight", choices=["daylight", "dusk", "night"],
+                        help="光照参数预设；输出文件名保持不变")
     args = parser.parse_args()
 
-    items = collect()
+    items = collect(args.preset)
     write_svgs(items)
-    print(f"SVG: {len(items)} 个 -> art_src/")
+    print(f"SVG: {len(items)} 个 -> art_src/ (preset={args.preset})")
 
-    write_json("assets/ui/theme_tokens.json", theme_tokens())
+    write_json("assets/ui/theme_tokens.json", theme_tokens(args.preset))
     write_json("assets/audio/sfx_manifest.json", sfx_manifest())
 
     if args.svg_only:

@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "version": 2,
+  "activePreset": "daylight",
   "palette": {
     "ink": "#33200F",
     "inkSoft": "#4A2E1A",
@@ -11,12 +12,16 @@
     "ember": "#EF5E3C",
     "spark": "#8AC6F6",
     "iron": "#BDC9DC",
-    "grass": "#1B2621",
-    "dirt": "#2B241B",
-    "nightSky": "#0B0913",
-    "panel": "#1F1826",
-    "panelBorder": "#5C4A5F",
-    "muted": "#9E958D"
+    "skyDaylight": "#5FBEE8",
+    "grassDaylight": "#7FBF63",
+    "dirtDaylight": "#C9A470",
+    "woodDaylight": "#B07A45",
+    "panel": "#3A2A1C",
+    "panelBorder": "#C79A5B",
+    "button": "#5A4026",
+    "buttonHover": "#7C5A34",
+    "text": "#F6EEDC",
+    "muted": "#A08C74"
   },
   "stroke": {
     "outlineColor": "#33200F",
@@ -31,8 +36,8 @@
     "chip": 12
   },
   "spacing": {
-    "panelSlice": 24,
-    "buttonSlice": 18,
+    "panelSlice": 26,
+    "buttonSlice": 20,
     "nodeSlice": 32
   },
   "typography": {
@@ -44,6 +49,76 @@
       "caption": 15
     },
     "outline": 4
+  },
+  "lighting": {
+    "budget": "1 平行光 + 3 点光，共 4 盏；仅角色写法线",
+    "keyDirection": [
+      -0.45,
+      -0.75
+    ],
+    "keyColor": "#FFF2CF",
+    "fillColor": "#CFE6FF",
+    "rimColor": "#FFD98A",
+    "ambient": "#B9D6C4",
+    "applyNormalsTo": [
+      "hens",
+      "heroes",
+      "enemies",
+      "boss"
+    ]
+  },
+  "presets": {
+    "daylight": {
+      "sky": "#5FBEE8",
+      "grass": "#87C468",
+      "vignetteAlpha": 0.4,
+      "ui": {
+        "panelBg": "#3A2A1C",
+        "panelBorder": "#C79A5B",
+        "button": "#5A4026",
+        "buttonHover": "#7C5A34",
+        "buttonPressed": "#35240F",
+        "buttonDisabled": "#4A3B2C",
+        "buttonBorder": "#9A7440",
+        "buttonBorderHover": "#FFD88A",
+        "buttonBorderDisabled": "#6E5B45",
+        "text": "#F6EEDC"
+      }
+    },
+    "dusk": {
+      "sky": "#6B5A8E",
+      "grass": "#7C8C55",
+      "vignetteAlpha": 0.42,
+      "ui": {
+        "panelBg": "#3A2A38",
+        "panelBorder": "#B0815A",
+        "button": "#52384A",
+        "buttonHover": "#74506A",
+        "buttonPressed": "#301F2C",
+        "buttonDisabled": "#43343F",
+        "buttonBorder": "#8B6E4F",
+        "buttonBorderHover": "#F6C45B",
+        "buttonBorderDisabled": "#5E4E58",
+        "text": "#FFF0D8"
+      }
+    },
+    "night": {
+      "sky": "#0B0913",
+      "grass": "#22302A",
+      "vignetteAlpha": 0.72,
+      "ui": {
+        "panelBg": "#1F1826",
+        "panelBorder": "#5C4A5F",
+        "button": "#382C41",
+        "buttonHover": "#59415C",
+        "buttonPressed": "#281F2E",
+        "buttonDisabled": "#282431",
+        "buttonBorder": "#8B6E4F",
+        "buttonBorderHover": "#F6C45B",
+        "buttonBorderDisabled": "#49404F",
+        "text": "#F6EEDC"
+      }
+    }
   },
   "import": {
     "filter": "linear",

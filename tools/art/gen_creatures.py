@@ -43,8 +43,8 @@ def hen(variant: str = "normal", frame: str = "a") -> str:
     body, shade, wing = skin["body"], skin["shade"], skin["wing"]
     comb, beak, leg = skin["comb"], skin["beak"], skin["leg"]
 
-    doc.add(ground_shadow(120, 222, 82, 15, 0.24))
-    doc.add(glow_ellipse(118, 176, 112, 66, "glow", 0.6))
+    doc.add(ground_shadow(120, 222, 89, 16, 0.3))
+    doc.add(glow_ellipse(118, 176, 112, 66, "glow", 0.38))
 
     # 腿脚（两帧完全对齐，避免循环时抖动）
     legs = []
@@ -145,8 +145,8 @@ def _hero_legs(doc: Doc, tint: str = AMBER) -> None:
 def hero(kind: str) -> str:
     doc = Doc(128, 128)
     doc.defs_add(glow_def("glow", "#FFD98A", 0.34))
-    doc.add(ground_shadow(64, 116, 34, 8, 0.26))
-    doc.add(glow_ellipse(60, 96, 54, 30, "glow", 0.55))
+    doc.add(ground_shadow(64, 116, 36, 9, 0.3))
+    doc.add(glow_ellipse(60, 96, 54, 30, "glow", 0.4))
     _hero_legs(doc)
 
     if kind == "knight":
@@ -244,8 +244,8 @@ def hero(kind: str) -> str:
 def enemy(kind: str) -> str:
     doc = Doc(128, 128)
     doc.defs_add(glow_def("glow", "#F26B4E", 0.3))
-    doc.add(ground_shadow(66, 116, 32, 8, 0.26))
-    doc.add(glow_ellipse(66, 98, 50, 26, "glow", 0.45))
+    doc.add(ground_shadow(66, 116, 34, 9, 0.3))
+    doc.add(glow_ellipse(66, 98, 50, 26, "glow", 0.32))
 
     if kind == "skeleton":
         bone, bone_shade = "#EFE8D6", "#C9BFa6"
@@ -365,8 +365,8 @@ def enemy(kind: str) -> str:
 def boss() -> str:
     doc = Doc(256, 256)
     doc.defs_add(glow_def("glow", "#B98BEA", 0.46))
-    doc.add(ground_shadow(128, 228, 96, 18, 0.32))
-    doc.add(glow_ellipse(128, 186, 126, 82, "glow", 0.65))
+    doc.add(ground_shadow(128, 228, 104, 20, 0.36))
+    doc.add(glow_ellipse(128, 186, 126, 82, "glow", 0.45))
     doc.add(circle(128, 140, 110, "none", PURPLE, 3, 0.3))
     doc.add(circle(128, 140, 94, "none", PURPLE_DEEP, 2, 0.28))
 

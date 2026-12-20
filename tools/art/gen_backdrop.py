@@ -1,11 +1,14 @@
-"""庭院底图 1920x1080：夜空 / 远山 / 草地 / 鸡舍木台 / 孵化区 / 战场 / 边角压暗。
+"""庭院底图 1920×1080，支持 daylight / dusk / night 三套参数预设。
 
 底图不烘焙任何中文标签、鸡窝、栅栏与虚线框——这些仍由 CourtyardBackdrop.gd 动态绘制，
 保证未扩建提示、脉冲刷怪光等状态依旧生效。
+
+高调白天（默认）：整体明亮，只做「压边暗角 + 局部投影」，不再整体压暗。
 """
 
 import math
 
+import presets
 from style import (INK, CREAM, GOLD, GOLD_LIGHT, GOLD_DEEP, AMBER, EMBER,
                    IRON, PURPLE, PURPLE_DEEP, GREEN_DEEP, WOOD, WOOD_DARK,
                    Doc, path, circle, ellipse, poly, line, rect, glow_def, radial_def,
@@ -14,173 +17,250 @@ from style import (INK, CREAM, GOLD, GOLD_LIGHT, GOLD_DEEP, AMBER, EMBER,
 NEST_POSITIONS = [(238, 322), (238, 542), (238, 762)]
 
 
-def backdrop() -> str:
+def _scatter(i: int, left: int, top: int, width: int, height: int):
+    """确定性散点：用互质乘法打散，避免出现斜向点阵。"""
+    return left + ((i * 7919) % width), top + ((i * 104729) % height)
+
+
+def backdrop(preset: str = "daylight") -> str:
+    pal = presets.get(preset)
     doc = Doc(1920, 1080)
-    doc.defs_add(linear_def("sky", [(0, "#0B0913", 1), (0.13, "#151021", 1),
-                                    (0.34, "#291E35", 1), (0.62, "#33243C", 1)]))
-    doc.defs_add(radial_def("moon", [(0, "#FFF6D8", 0.95), (0.55, "#FFEFC0", 0.16),
-                                     (1, "#FFEFC0", 0)]))
-    doc.defs_add(radial_def("warm", [(0, "#FFC96A", 0.16), (0.6, "#FFB44E", 0.05),
-                                     (1, "#FFB44E", 0)]))
-    doc.defs_add(linear_def("grass", [(0, "#22302A", 1), (0.35, "#1B2621", 1),
-                                      (1, "#121A17", 1)]))
-    doc.defs_add(linear_def("dirt", [(0, "#3A3124", 1), (1, "#292218", 1)]))
-    doc.defs_add(linear_def("field", [(0, "#212D27", 1), (1, "#18211D", 1)]))
-    doc.defs_add(linear_def("floor", [(0, "#2E2618", 1), (0.6, "#241C12", 1),
-                                      (1, "#1A140C", 1)]))
-    doc.defs_add(radial_def("horizon", [(0, "#4A3560", 0.4), (1, "#4A3560", 0)]))
-    doc.defs_add(linear_def("tops", [(0, "#06040C", 0.6), (1, "#06040C", 0)]))
-    doc.defs_add(linear_def("bottom", [(0, "#0A0810", 0), (1, "#0A0810", 1)]))
-    doc.defs_add(linear_def("fence_shade", [(0, "#000000", 0.4), (1, "#000000", 0)],
+    doc.defs_add(linear_def("sky", pal["sky"]))
+    doc.defs_add(radial_def("sunglow", [(0, pal["sun_glow"], 0.55),
+                                        (0.45, pal["sun_glow"], 0.2),
+                                        (1, pal["sun_glow"], 0)]))
+    doc.defs_add(radial_def("warm", [(0, pal["warm"], 0.2),
+                                     (0.6, pal["warm"], pal["warm_alpha"] * 0.35),
+                                     (1, pal["warm"], 0)]))
+    doc.defs_add(linear_def("grass", [(0, pal["grass_top"], 1),
+                                      (0.45, pal["grass_top"], 1),
+                                      (1, pal["grass_bottom"], 1)]))
+    doc.defs_add(linear_def("dirt", [(0, pal["dirt_top"], 1), (1, pal["dirt_bottom"], 1)]))
+    doc.defs_add(linear_def("field", [(0, pal["field_top"], 1), (1, pal["field_bottom"], 1)]))
+    doc.defs_add(linear_def("floor", [(0, pal["floor_top"], 1),
+                                      (0.6, pal["floor_top"], 1),
+                                      (1, pal["floor_bottom"], 1)]))
+    doc.defs_add(radial_def("vignette", [(0, pal["vignette"], 0),
+                                        (0.68, pal["vignette"], 0),
+                                        (0.88, pal["vignette"], pal["vignette_alpha"] * 0.55),
+                                        (1, pal["vignette"], pal["vignette_alpha"])]))
+    doc.defs_add(radial_def("spawn", [(0, pal["spawn"], 0.32), (1, pal["spawn"], 0)]))
+    doc.defs_add(radial_def("hatch", [(0, "#FFF3C0", 0.22), (1, "#FFF3C0", 0)]))
+    doc.defs_add(linear_def("bottom", [(0, pal["vignette"], 0), (1, pal["vignette"], 0.55)]))
+    doc.defs_add(linear_def("fence_shade", [(0, "#000000", 0.22), (1, "#000000", 0)],
                             x1=0, y1=0, x2=1, y2=0))
-    doc.defs_add(radial_def("vignette", [(0, "#000000", 0), (0.62, "#000000", 0.05),
-                                        (0.86, "#050308", 0.42), (1, "#050308", 0.72)]))
-    doc.defs_add(radial_def("spawn", [(0, "#FF6A4A", 0.34), (1, "#FF6A4A", 0)]))
-    doc.defs_add(radial_def("hatch", [(0, "#FFD98A", 0.14), (1, "#FFD98A", 0)]))
+    doc.defs_add(linear_def("haze", [(0, "#FFFFFF", 0), (1, "#FFFFFF", 0.4)]))
+    doc.defs_add(linear_def("edge_ao", [(0, "#3A2A14", 0.35), (1, "#3A2A14", 0)],
+                            x1=0, y1=0, x2=1, y2=0))
 
-    # --- 夜空 ---
+    # --- 天空 ---
     doc.add(rect(0, 0, 1920, 340, 0, "url(#sky)"))
-    # 地平线薄雾（不做整条色带，避免出现矩形边缘）
-    doc.add(ellipse(960, 316, 980, 150, "url(#horizon)", opacity=0.55))
-    doc.add(path("M-40,208 C320,178 640,224 980,196 C1300,170 1580,214 1960,190",
-                 "none", "#8E6AB0", 6, 0.05))
-    doc.add(path("M-40,240 C340,214 660,252 1000,228 C1320,206 1600,244 1960,220",
-                 "none", "#5D8E96", 4, 0.045))
+    if pal["stars"]:
+        for i in range(96):
+            x = math.fmod(i * 197.3, 1920.0)
+            y = 34.0 + math.fmod(i * 71.7, 236.0)
+            r = 1.2 + (i % 4) * 0.35
+            alpha = 0.3 + ((i * 37) % 60) / 100.0
+            color = "#FFF6D8" if i % 5 == 0 else "#D9E4FF"
+            doc.add(circle(x, y, r, color, opacity=alpha))
+        for i in range(8):
+            doc.add(sparkle(120 + i * 218, 60 + (i % 3) * 56, 5 + (i % 3), "#FFF6D8", 0.6))
 
-    # 星点（固定伪随机，避免闪烁跳位）
-    for i in range(96):
-        x = math.fmod(i * 197.3, 1920.0)
-        y = 34.0 + math.fmod(i * 71.7, 236.0)
-        r = 1.2 + (i % 4) * 0.35
-        alpha = 0.3 + ((i * 37) % 60) / 100.0
-        color = "#FFF6D8" if i % 5 == 0 else "#D9E4FF"
-        doc.add(circle(x, y, r, color, opacity=alpha))
-    for i in range(8):
-        doc.add(sparkle(120 + i * 218, 60 + (i % 3) * 56, 5 + (i % 3), "#FFF6D8", 0.6))
+    # 太阳 / 月亮
+    sun_x, sun_y = 1608, pal["sun_y"]
+    doc.add(ellipse(sun_x, sun_y, pal["sun_r"] * 3.4, pal["sun_r"] * 3.4, "url(#sunglow)"))
+    if pal["rays"]:
+        for i in range(12):
+            angle = math.tau * i / 12.0
+            x1 = sun_x + math.cos(angle) * (pal["sun_r"] + 26)
+            y1 = sun_y + math.sin(angle) * (pal["sun_r"] + 26)
+            x2 = sun_x + math.cos(angle) * (pal["sun_r"] + 88)
+            y2 = sun_y + math.sin(angle) * (pal["sun_r"] + 88)
+            doc.add(line(x1, y1, x2, y2, pal["sun_glow"], 6, "round", 0.18))
+    doc.add(circle(sun_x, sun_y, pal["sun_r"], pal["sun"], opacity=pal["sun_alpha"]))
+    doc.add(circle(sun_x - 14, sun_y - 12, pal["sun_r"] * 0.26, "#FFFFFF", opacity=0.35))
 
-    # 月亮 + 光晕
-    doc.add(ellipse(1608, 168, 132, 132, "url(#moon)", opacity=0.55))
-    doc.add(circle(1608, 168, 82, "#FFF3C6", opacity=0.07))
-    doc.add(circle(1608, 168, 52, "#FFF7DF", opacity=0.95))
-    doc.add(circle(1592, 156, 12, "#EDE2BC", opacity=0.7))
-    doc.add(circle(1626, 182, 8, "#EDE2BC", opacity=0.6))
-    doc.add(circle(1614, 148, 5, "#EDE2BC", opacity=0.5))
+    # 云（仅白天 / 黄昏，用多层椭圆模拟柔边）
+    if pal["cloud_alpha"] > 0.2:
+        clouds = [
+            (300, 96, 1.0), (760, 148, 0.82), (1210, 74, 0.9), (1700, 210, 0.66),
+        ]
+        for cx, cy, scale in clouds:
+            a = pal["cloud_alpha"] * scale
+            for dx, dy, rx, ry in ((-56, 8, 58, 22), (0, -8, 76, 30), (62, 10, 54, 20),
+                                   (-16, 18, 90, 18)):
+                doc.add(ellipse(cx + dx, cy + dy, rx * scale, ry * scale, pal["cloud"],
+                                opacity=a * 0.55))
+            doc.add(ellipse(cx, cy, 66 * scale, 24 * scale, pal["cloud"], opacity=a))
 
     # 远山
     doc.add(poly([(0, 340), (0, 262), (170, 216), (352, 272), (534, 202),
                   (758, 264), (978, 220), (1218, 278), (1458, 226),
-                  (1698, 270), (1920, 234), (1920, 340)], "#1B1529"))
+                  (1698, 270), (1920, 234), (1920, 340)], pal["hill_far"]))
     doc.add(poly([(0, 342), (240, 288), (520, 306), (820, 278), (1120, 308),
                   (1460, 280), (1780, 306), (1920, 294), (1920, 348), (0, 348)],
-                 "#161122"))
+                 pal["hill_mid"]))
     doc.add(poly([(0, 344), (300, 320), (640, 334), (980, 318), (1320, 336),
-                  (1660, 320), (1920, 330), (1920, 352), (0, 352)], "#120E1B"))
-    doc.add(path("M0,214 L170,216 L352,272", "none", "#8F6FB8", 2, 0.18))
+                  (1660, 320), (1920, 330), (1920, 352), (0, 352)], pal["hill_near"]))
+    # 山脊树冠
+    for i in range(18):
+        x = 30 + i * 108
+        y = 322 + (i % 3) * 4
+        r = 10 + (i % 4) * 3
+        doc.add(circle(x, y, r, pal["hill_near"], opacity=0.9))
+        doc.add(circle(x + 8, y + 3, r * 0.8, pal["hill_near"], opacity=0.8))
 
-    # 远处村舍剪影
-    for x, y, w, h in ((286, 268, 54, 34), (352, 276, 40, 26), (1500, 286, 58, 30)):
-        doc.add(poly([(x - 8, y), (x + w * 0.5, y - 22), (x + w + 8, y)], "#0F0B18"))
-        doc.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#0F0B18"/>')
+    # 远处村舍
+    for x, y, w, h in ((286, 296, 54, 34), (352, 304, 40, 26), (1500, 310, 58, 30)):
+        roof = "#8A5E3C" if preset == "daylight" else "#2A2233"
+        wall = "#C9A574" if preset == "daylight" else "#1E1828"
+        doc.add(poly([(x - 8, y), (x + w * 0.5, y - 22), (x + w + 8, y)], roof))
+        doc.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{wall}"/>')
         doc.add(f'<rect x="{x + w * 0.42}" y="{y + 12}" width="9" height="9" '
-                'fill="#FFC96A" opacity="0.55"/>')
+                'fill="#FFE08A" opacity="0.75"/>')
 
     # --- 地面 ---
     doc.add(rect(0, 320, 1920, 580, 0, "url(#grass)"))
-    doc.add(rect(0, 320, 1920, 26, 0, "#2B3A31", opacity=0.85))
-    # 地平线草缘，打散天空与地面的直切线
-    for i in range(96):
-        x = i * 20.5
-        h = 6 + (i % 4) * 5
-        doc.add(path(f"M{x},323 C{x + 3},{323 - h} {x + 7},{323 - h} {x + 10},{323}",
-                     "none", "#33503F", 3, 0.45))
+    # 地平线薄雾 + 扇形草缘，打散直切线
+    doc.add(rect(0, 282, 1920, 40, 0, "url(#haze)", opacity=0.7))
+    for i in range(56):
+        x = i * 35 - 8
+        doc.add(ellipse(x, 323, 42, 13 + (i % 3) * 3, pal["grass_top"], opacity=0.9))
+    doc.add(rect(0, 320, 1920, 18, 0, pal["tuft_light"], opacity=0.28))
+    for i in range(120):
+        x = i * 16.2
+        h = 7 + (i % 4) * 6
+        doc.add(path(f"M{x},324 C{x + 3},{324 - h} {x + 7},{324 - h} {x + 10},{324}",
+                     "none", pal["tuft_dark"], 3, 0.3))
+
+    # 草地明暗块
+    for i in range(72):
+        x = math.fmod(i * 137.9, 1920.0)
+        y = 344 + math.fmod(i * 61.3, 540.0)
+        if 496 < x < 868:
+            continue
+        doc.add(ellipse(x, y, 24 + (i % 5) * 14, 9 + (i % 3) * 5,
+                        pal["tuft_light"], opacity=0.14))
+    for i in range(46):
+        x = math.fmod(i * 263.3, 1920.0)
+        y = 356 + math.fmod(i * 127.1, 520.0)
+        if 496 < x < 868:
+            continue
+        doc.add(ellipse(x, y, 30 + (i % 4) * 16, 12 + (i % 3) * 6,
+                        pal["tuft_dark"], opacity=0.1))
+    for i in range(90):
+        x, y = _scatter(i, 0, 334, 1920, 548)
+        if 496 < x < 868:
+            continue
+        doc.add(line(x, y, x + 4, y - 10, pal["tuft_dark"], 2.5, 0.3))
 
     # 鸡舍木台
     doc.add(rect(52, 316, 412, 584, 0, "url(#floor)"))
-    doc.add(rect(52, 316, 412, 10, 0, "#4C3A26"))
+    doc.add(rect(52, 316, 412, 10, 0, "#E0B478", opacity=0.85))
     for i in range(6):
         x = 52 + i * 70
-        doc.add(line(x, 326, x, 900, "#171009", 3, opacity=0.55))
-        doc.add(circle(x + 35, 334, 2.4, "#6B5232", opacity=0.6))
-    doc.add(rect(52, 316, 412, 584, 0, "#000000", opacity=0.12))
-    doc.add(rect(446, 316, 18, 584, 0, "#0D0A08", opacity=0.6))
+        doc.add(line(x, 326, x, 900, "#7A5228", 3, opacity=0.55))
+        doc.add(circle(x + 35, 334, 2.4, "#6B4A2A", opacity=0.6))
+    for i in range(6):
+        x = 52 + i * 70
+        if i % 2 == 0:
+            doc.add(rect(x, 326, 70, 574, 0, "#FFFFFF", opacity=0.03))
+        else:
+            doc.add(rect(x, 326, 70, 574, 0, "#000000", opacity=0.035))
+        doc.add(line(x + 6, 340, x + 6, 890, "#8A6136", 1.5, 0.35))
+    doc.add(rect(52, 316, 412, 584, 0, "#000000", opacity=0.04))
+    # 木台右侧收边（压条 + 落影），让分区边界成为有意设计
+    doc.add(rect(440, 316, 30, 584, 0, "#8A6136"))
+    doc.add(rect(440, 316, 30, 8, 0, "#C79A5B"))
+    doc.add(rect(440, 320, 30, 576, 0, "#000000", opacity=0.18))
+    for y in (360, 560, 760, 866):
+        doc.add(circle(455, y, 2.6, "#5C3E22", opacity=0.8))
+    doc.add(rect(470, 320, 26, 580, 0, "url(#edge_ao)"))
 
     # 孵化区泥地
     doc.add(rect(496, 320, 372, 580, 0, "url(#dirt)"))
-    doc.add(ellipse(664, 560, 210, 250, "url(#hatch)", opacity=0.85))
-    for i in range(26):
-        x = 508 + math.fmod(i * 61.7, 348.0)
-        y = 340 + math.fmod(i * 97.3, 540.0)
-        doc.add(circle(x, y, 1.6 + (i % 3) * 0.8, "#4A3C2B", opacity=0.5))
-    doc.add(rect(486, 320, 12, 580, 0, "#000000", opacity=0.22))
-    doc.add(rect(868, 320, 12, 580, 0, "#000000", opacity=0.26))
+    doc.add(ellipse(664, 560, 210, 250, "url(#hatch)", opacity=0.9))
+    for i in range(46):
+        x, y = _scatter(i + 3, 500, 338, 360, 548)
+        doc.add(circle(x, y, 1.2 + (i % 3) * 0.9, "#8A6A45", opacity=0.4))
+    for i in range(16):
+        x, y = _scatter(i + 11, 512, 352, 340, 520)
+        doc.add(ellipse(x, y, 9 + (i % 3) * 4, 5, "#B08F60", opacity=0.35))
+    doc.add(rect(486, 320, 16, 580, 0, "url(#edge_ao)"))
+    doc.add(rect(320, 316, 0, 0, 0, "#000000", opacity=0.0))
+    doc.add(rect(868, 320, 22, 580, 0, "url(#edge_ao)"))
+    # 泥地与战场之间的矮木缘石
+    doc.add(rect(858, 320, 16, 580, 0, "#9A7233"))
+    doc.add(rect(858, 320, 16, 6, 0, "#C79A5B"))
+    doc.add(rect(874, 320, 12, 580, 0, "#3A2A14", opacity=0.22))
 
     # 战场草地
     doc.add(rect(880, 320, 1040, 580, 0, "url(#field)"))
     for i in range(54):
         x = 890 + math.fmod(i * 97.7, 1020.0)
         y = 344 + math.fmod(i * 151.3, 528.0)
-        doc.add(ellipse(x, y, 26 + (i % 5) * 12, 9 + (i % 3) * 4, "#2E4238", opacity=0.1))
-    for i in range(22):
-        x = 910 + math.fmod(i * 137.1, 980.0)
-        y = 356 + math.fmod(i * 83.7, 500.0)
-        doc.add(ellipse(x, y, 30, 10, "#3A5245", opacity=0.05))
+        doc.add(ellipse(x, y, 26 + (i % 5) * 12, 9 + (i % 3) * 4,
+                        pal["tuft_light"], opacity=0.14))
+    for i in range(54):
+        x, y = _scatter(i, 890, 340, 1000, 540)
+        doc.add(line(x, y, x + 4, y - 11, pal["tuft_dark"], 2.5, 0.28))
     # 栅栏投影（栅栏本体由 CourtyardBackdrop.gd 绘制）
     doc.add(rect(786, 320, 34, 580, 0, "url(#fence_shade)", opacity=0.55))
-    doc.add(rect(830, 320, 14, 580, 0, "#000000", opacity=0.18))
-    for i in range(60):
-        x = 900 + math.fmod(i * 131.7, 1000.0)
-        y = 344 + math.fmod(i * 53.9, 540.0)
-        if math.fmod(i, 3) < 1:
-            continue
-        doc.add(line(x, y, x + 4, y - 10, "#2F4438", 2.5, 0.55))
-    doc.add(rect(1880, 320, 40, 580, 0, "url(#spawn)", opacity=0.8))
+    doc.add(rect(1880, 320, 40, 580, 0, "url(#spawn)", opacity=0.7))
 
-    # 地面颗粒与层次
-    for i in range(90):
-        x = math.fmod(i * 173.9, 1920.0)
-        y = 334 + math.fmod(i * 61.3, 548.0)
-        if 496 < x < 868:
-            continue
-        doc.add(ellipse(x, y, 10 + (i % 5) * 4, 3 + (i % 3), "#000000",
-                        opacity=0.03 + (i % 4) * 0.012))
-    doc.add(rect(0, 316, 1920, 10, 0, "#000000", opacity=0.18))
+    # 花朵 / 石子（只放在角色活动区之外的空隙）
+    if pal["flowers"]:
+        for i in range(52):
+            x, y = _scatter(i, 60, 352, 1860, 520)
+            if 496 < x < 868 or (200 < x < 300 and 340 < y < 800):
+                continue
+            color = "#FFF7E0" if i % 3 else "#FFE06A"
+            doc.add(circle(x, y, 2.6, color, opacity=0.85))
+            doc.add(circle(x + 4, y + 2, 1.8, color, opacity=0.7))
+    for i in range(22):
+        x, y = _scatter(i, 80, 470, 1800, 400)
+        doc.add(ellipse(x, y, 7 + (i % 3) * 3, 4 + (i % 2) * 2, "#B9AE96", opacity=0.45))
 
-    # 底部收暗（HUD 区域）
-    doc.add(rect(0, 844, 1920, 48, 0, "url(#bottom)"))
-    doc.add(rect(0, 892, 1920, 188, 0, "#0A0810"))
+    # 底部收边（HUD 遮挡区）
+    doc.add(rect(0, 826, 1920, 66, 0, "url(#bottom)"))
+    doc.add(rect(0, 892, 1920, 188, 0, "#5C4527"))
+    for y in (906, 946, 986, 1026):
+        doc.add(line(0, y, 1920, y, "#7A5C32", 2, 0.35))
+    for x in range(0, 1920, 240):
+        doc.add(line(x, 892, x, 1080, "#7A5C32", 2, 0.25))
 
-    # 三个鸡窝位置的干草垫（鸡窝本体仍由脚本绘制）
+    # 三个鸡窝位置的干草垫
     for cx, cy in NEST_POSITIONS:
         sx, sy = cx + 6, cy + 52
-        doc.add(ellipse(sx, sy, 98, 36, "#241B12", opacity=0.35))
-        doc.add(ellipse(sx, sy, 76, 24, "#332517", opacity=0.3))
+        doc.add(ellipse(sx, sy, 98, 36, "#B98A43", opacity=0.45))
+        doc.add(ellipse(sx, sy, 76, 24, "#D9B26A", opacity=0.5))
+        for k in range(14):
+            angle = math.tau * k / 14.0
+            x1 = sx + math.cos(angle) * 48
+            y1 = sy + math.sin(angle) * 18
+            x2 = sx + math.cos(angle) * 92
+            y2 = sy + math.sin(angle) * 32
+            doc.add(line(x1, y1, x2, y2, "#9A7233", 3, 0.32))
 
     # 暖光池
-    doc.add(ellipse(250, 520, 300, 420, "url(#warm)", opacity=0.45))
-    doc.add(ellipse(660, 560, 260, 330, "url(#warm)", opacity=0.38))
-    doc.add(ellipse(1080, 760, 380, 220, "url(#warm)", opacity=0.18))
+    doc.add(ellipse(250, 520, 300, 420, "url(#warm)", opacity=pal["warm_alpha"] * 2.4))
+    doc.add(ellipse(660, 560, 260, 330, "url(#warm)", opacity=pal["warm_alpha"] * 1.9))
+    doc.add(ellipse(1080, 760, 380, 220, "url(#warm)", opacity=pal["warm_alpha"]))
 
-    # 场景道具：干草捆 / 木桶（贴边放置，避免压住鸡窝与蛋槽）
-    doc.add(rect(78, 812, 102, 50, 10, "#6E5030", INK, 4))
-    doc.add(line(82, 826, 176, 826, "#8E6A3E", 3, 0.6))
-    doc.add(line(82, 842, 176, 842, "#8E6A3E", 3, 0.5))
-    doc.add(line(128, 814, 128, 860, "#4A3520", 3, 0.8))
-    doc.add(rect(390, 792, 56, 66, 8, "#5A3E24", INK, 4))
-    doc.add(ellipse(418, 792, 28, 9, "#7A5130", INK, 4))
-    doc.add(ellipse(418, 794, 21, 6, "#3E2A18"))
-    doc.add(line(392, 814, 444, 814, "#8A6234", 4, 0.55))
-    doc.add(line(392, 838, 444, 838, "#8A6234", 4, 0.4))
+    # 场景道具：干草捆 / 木桶（贴边，避免压住鸡窝与蛋槽）
+    doc.add(rect(78, 812, 102, 50, 10, "#C79A4E", INK, 4))
+    doc.add(line(82, 826, 176, 826, "#E6C275", 3, 0.7))
+    doc.add(line(82, 842, 176, 842, "#E6C275", 3, 0.55))
+    doc.add(line(128, 814, 128, 860, "#8A6136", 3, 0.8))
+    doc.add(rect(390, 792, 56, 66, 8, "#A9743C", INK, 4))
+    doc.add(ellipse(418, 792, 28, 9, "#C08A50", INK, 4))
+    doc.add(ellipse(418, 794, 21, 6, "#6B4A2A"))
+    doc.add(line(392, 814, 444, 814, "#E0B478", 4, 0.6))
+    doc.add(line(392, 838, 444, 838, "#E0B478", 4, 0.45))
 
-    # 飘尘
-    for i in range(18):
-        x = 520 + math.fmod(i * 79.1, 300.0)
-        y = 360 + math.fmod(i * 113.3, 460.0)
-        doc.add(circle(x, y, 1.8 + (i % 3) * 0.7, "#FFD98A", opacity=0.24))
-
-    # 顶部与四角压暗
-    doc.add(rect(0, 0, 1920, 190, 0, "url(#tops)"))
+    # 压边暗角（只压四边，不整体压暗）
     doc.add(ellipse(960, 540, 1240, 800, "url(#vignette)", opacity=0.95))
-    doc.add(rect(0, 0, 34, 1080, 0, "#08060E", opacity=0.35))
-    doc.add(rect(1886, 0, 34, 1080, 0, "#08060E", opacity=0.2))
+    doc.add(rect(0, 0, 1920, 150, 0, "#FFFFFF", opacity=0.05 if preset == "daylight" else 0.0))
 
     return doc.render()
+

@@ -1,4 +1,6 @@
-"""UI Theme 资产：九宫格面板 / 按钮四态 / HUD 小图标。"""
+"""UI Theme 资产：九宫格面板 / 按钮四态 / HUD 小图标（随光照预设换色）。"""
+
+import presets
 
 from style import (INK, CREAM, CREAM_SHADE, GOLD, GOLD_LIGHT, GOLD_DEEP,
                    AMBER, EMBER, SPARK, IRON, IRON_DEEP, GREEN, GREEN_DEEP,
@@ -7,25 +9,36 @@ from style import (INK, CREAM, CREAM_SHADE, GOLD, GOLD_LIGHT, GOLD_DEEP,
                    radial_def, glow_ellipse, sparkle, ground_shadow)
 
 
-def panel_dark() -> str:
+def _shade(color: str, factor: float) -> str:
+    value = color.lstrip("#")
+    r, g, b = (int(value[i:i + 2], 16) for i in (0, 2, 4))
+    return "#%02X%02X%02X" % (min(255, int(r * factor)), min(255, int(g * factor)),
+                              min(255, int(b * factor)))
+
+
+def panel_dark(preset: str = "daylight") -> str:
+    ui = presets.get(preset)["ui"]
     doc = Doc(96, 96)
-    doc.defs_add(linear_def("panel_fill", [(0, "#221A2A", 0.97), (1, "#151019", 0.97)]))
+    doc.defs_add(linear_def("panel_fill", [(0, _shade(ui["panelBg"], 1.12), 0.96),
+                                           (1, _shade(ui["panelBg"], 0.82), 0.96)]))
     doc.add(f'<rect x="3" y="3" width="90" height="90" rx="21" fill="url(#panel_fill)" '
-            f'stroke="#5C4A5F" stroke-width="3"/>')
-    doc.add(path("M12,26 C14,14 26,9 44,9 L64,9", "none", "#B79BBE", 2, 0.35))
-    doc.add(path("M12,70 C12,82 22,87 34,87", "none", "#000000", 3, 0.35))
+            f'stroke="{ui["panelBorder"]}" stroke-width="3"/>')
+    doc.add(path("M12,26 C14,14 26,9 44,9 L64,9", "none", ui["text"], 2, 0.32))
+    doc.add(path("M12,70 C12,82 22,87 34,87", "none", "#000000", 3, 0.3))
     return doc.render()
 
 
-def button(state: str) -> str:
+def button(state: str, preset: str = "daylight") -> str:
+    ui = presets.get(preset)["ui"]
     fill, border, gloss = {
-        "normal": ("#382C41", "#8B6E4F", 0.16),
-        "hover": ("#59415C", GOLD, 0.28),
-        "pressed": ("#281F2E", GOLD, 0.08),
-        "disabled": ("#282431", "#49404F", 0.05),
+        "normal": (ui["button"], ui["buttonBorder"], 0.18),
+        "hover": (ui["buttonHover"], ui["buttonBorderHover"], 0.3),
+        "pressed": (ui["buttonPressed"], ui["buttonBorderHover"], 0.1),
+        "disabled": (ui["buttonDisabled"], ui["buttonBorderDisabled"], 0.06),
     }[state]
     doc = Doc(96, 48)
-    doc.defs_add(linear_def("btn", [(0, fill, 1), (1, "#1B1521", 0.98)]))
+    doc.defs_add(linear_def("btn", [(0, _shade(fill, 1.14), 1),
+                                    (1, _shade(fill, 0.8), 0.98)]))
     doc.add(f'<rect x="2" y="2" width="92" height="44" rx="15" fill="url(#btn)" '
             f'stroke="{border}" stroke-width="3"/>')
     doc.add(path("M13,13 C17,8 27,7 40,7 L56,7", "none", "#FFFFFF", 2.5, gloss))
