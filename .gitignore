@@ -18,6 +18,10 @@ Thumbs.db
 .attachments/
 .uploads/
 
+# 美术生成脚本缓存
+__pycache__/
+*.pyc
+
 # 本地存档（位于 user://，此处兜底）
 magic_henhouse_save.json
 *.smoke_backup

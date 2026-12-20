@@ -15,6 +15,14 @@ var _flying: bool = false
 var _hop: float = 0.0
 var _spin: float = 0.0
 var _collected: bool = false
+var _sprite: Sprite2D
+
+
+func _ready() -> void:
+	_sprite = Sprite2D.new()
+	_sprite.texture = ArtLibrary.drop_texture(material_id)
+	_sprite.light_mask = 1
+	add_child(_sprite)
 
 
 func setup(id: String, target: Vector2, magnet_level: int = 0) -> void:
@@ -38,6 +46,9 @@ func setup(id: String, target: Vector2, magnet_level: int = 0) -> void:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	_spin += delta * 6.0
+	if _sprite != null:
+		_sprite.position = Vector2(0, -_hop)
+		_sprite.rotation = sin(_spin) * 0.12
 	if _elapsed < delay:
 		_hop = sin(clampf(_elapsed / maxf(delay, 0.001), 0.0, 1.0) * PI) * 22.0
 		queue_redraw()
@@ -71,15 +82,10 @@ func _collect() -> void:
 func _draw() -> void:
 	if _collected:
 		return
+	# 掉落物贴图由 Sprite2D 承载，这里保留 20px 彩色光晕
 	var info: Dictionary = InventoryManager.MATERIAL_INFO.get(material_id, {})
 	var color: Color = info.get("color", Color.WHITE)
-	var short: String = String(info.get("short", "?"))
 	var center := Vector2(0, -_hop)
-
-	# 光晕
-	draw_circle(center, 20.0, Color(color.r, color.g, color.b, 0.18))
-	draw_circle(center, 13.0, color)
-	draw_circle(center + Vector2(-3, -4), 5.0, color.lightened(0.35))
-	draw_arc(center, 15.0, 0.0, TAU, 20, Color(1, 1, 1, 0.45), 1.5)
-	draw_string(UiKit.FONT, center + Vector2(-6, 6), short, HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
-		Color(0.12, 0.09, 0.13))
+	var pulse := 0.16 + 0.06 * absf(sin(_elapsed * 4.0))
+	draw_circle(center, 22.0, Color(color.r, color.g, color.b, pulse))
+	draw_arc(center, 15.0, 0.0, TAU, 20, Color(1, 1, 1, 0.35), 1.5)

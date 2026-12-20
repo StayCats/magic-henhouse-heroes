@@ -17,6 +17,7 @@ var _retreat_button: Button
 var _material_chips: Dictionary = {}
 var _slot_panels: Array[Panel] = []
 var _slot_labels: Array[Label] = []
+var _slot_icons: Array[TextureRect] = []
 var _craft_result: Label
 var _craft_button: Button
 var _clear_button: Button
@@ -32,6 +33,7 @@ var _drag_origin: Vector2 = Vector2.ZERO
 var _drag_distance: float = 0.0
 var _ghost: Panel
 var _ghost_label: Label
+var _ghost_icon: TextureRect
 var _ghost_active: bool = false
 
 var _toast: Label
@@ -80,7 +82,7 @@ func bind(battle_ref: Variant) -> void:
 # --- 顶部栏 ---
 
 func _build_top_bar() -> void:
-	var bar := UiKit.panel(Color(0.09, 0.07, 0.11, 0.92), UiKit.GOLD_DIM.darkened(0.3), 14)
+	var bar := UiKit.panel(Color(0.227, 0.165, 0.11, 0.94), Color(0.78, 0.6, 0.36), 14)
 	bar.position = TOP_BAR.position
 	bar.size = TOP_BAR.size
 	add_child(bar)
@@ -114,6 +116,10 @@ func _build_top_bar() -> void:
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar.add_child(_time_label)
 
+	var clock_icon := ArtLibrary.texture_rect(ArtLibrary.icon("clock"), Vector2(26, 26))
+	clock_icon.position = Vector2(704, 12)
+	bar.add_child(clock_icon)
+
 	_wave_label = UiKit.label("第 1 波", 18, UiKit.MUTED)
 	_wave_label.position = Vector2(726, 54)
 	_wave_label.size = Vector2(420, 24)
@@ -125,6 +131,10 @@ func _build_top_bar() -> void:
 	_feather_label.size = Vector2(230, 32)
 	bar.add_child(_feather_label)
 
+	var feather_icon := ArtLibrary.texture_rect(ArtLibrary.icon("feather"), Vector2(26, 26))
+	feather_icon.position = Vector2(1118, 24)
+	bar.add_child(feather_icon)
+
 	_kill_label = UiKit.label("击杀 0", 20, UiKit.CREAM)
 	_kill_label.position = Vector2(1380, 24)
 	_kill_label.size = Vector2(160, 30)
@@ -133,6 +143,8 @@ func _build_top_bar() -> void:
 	_mute_button = UiKit.button("音效：开", 17)
 	_mute_button.position = Vector2(1580, 18)
 	_mute_button.size = Vector2(120, 44)
+	_mute_button.icon = ArtLibrary.icon("sound_on")
+	_mute_button.add_theme_constant_override("icon_max_width", 22)
 	_mute_button.pressed.connect(_on_mute_pressed)
 	bar.add_child(_mute_button)
 
@@ -240,7 +252,7 @@ func _on_boss_defeated() -> void:
 # --- 底部合成 / 投喂栏 ---
 
 func _build_bottom_bar() -> void:
-	var bar := UiKit.panel(Color(0.09, 0.07, 0.11, 0.95), UiKit.GOLD_DIM.darkened(0.3), 14)
+	var bar := UiKit.panel(Color(0.227, 0.165, 0.11, 0.95), Color(0.78, 0.6, 0.36), 14)
 	bar.position = BOTTOM_BAR.position
 	bar.size = BOTTOM_BAR.size
 	add_child(bar)
@@ -254,20 +266,18 @@ func _build_bottom_bar() -> void:
 		var material_id: String = InventoryManager.MATERIAL_ORDER[i]
 		var info: Dictionary = InventoryManager.MATERIAL_INFO[material_id]
 		var color: Color = info["color"]
-		var chip := UiKit.panel(Color(0.13, 0.11, 0.16), color.darkened(0.35), 12)
+		var chip := UiKit.panel(Color(0.2, 0.15, 0.1), color.darkened(0.35), 12)
 		chip.position = Vector2(16 + i * 120, 40)
 		chip.size = Vector2(108, 116)
 		chip.tooltip_text = "%s\n%s" % [info["name"], info["desc"]]
 		bar.add_child(chip)
 
-		var letter := UiKit.label(String(info["short"]), 40, color)
-		letter.position = Vector2(10, 8)
-		letter.size = Vector2(52, 52)
-		letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		chip.add_child(letter)
+		var icon := ArtLibrary.texture_rect(ArtLibrary.drop_texture(material_id), Vector2(56, 56))
+		icon.position = Vector2(8, 6)
+		chip.add_child(icon)
 
 		var count := UiKit.label("0", 24, UiKit.CREAM)
-		count.position = Vector2(60, 16)
+		count.position = Vector2(62, 16)
 		count.size = Vector2(40, 34)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		chip.add_child(count)
@@ -286,10 +296,13 @@ func _build_bottom_bar() -> void:
 	bar.add_child(slot_title)
 
 	for i in 2:
-		var slot := UiKit.panel(Color(0.13, 0.11, 0.16), Color(0.35, 0.3, 0.35), 12)
+		var slot := UiKit.panel(Color(0.2, 0.15, 0.1), Color(0.55, 0.45, 0.32), 12)
 		slot.position = Vector2(528 + i * 100, 44)
 		slot.size = Vector2(86, 86)
 		bar.add_child(slot)
+		var slot_icon := ArtLibrary.texture_rect(null, Vector2(64, 64))
+		slot_icon.position = Vector2(11, 11)
+		slot.add_child(slot_icon)
 		var inner := UiKit.label("空", 30, Color(0.4, 0.37, 0.4))
 		inner.position = Vector2(0, 0)
 		inner.size = Vector2(86, 86)
@@ -298,6 +311,7 @@ func _build_bottom_bar() -> void:
 		slot.add_child(inner)
 		_slot_panels.append(slot)
 		_slot_labels.append(inner)
+		_slot_icons.append(slot_icon)
 
 	_craft_result = UiKit.label("放入 2 份材料", 16, UiKit.MUTED)
 	_craft_result.position = Vector2(724, 46)
@@ -352,16 +366,24 @@ func _build_bottom_bar() -> void:
 
 
 func _build_hint() -> void:
-	var hint := UiKit.label("① 点击孵化区的蛋砸开　② 把材料 / 饲料拖到左侧母鸡身上投喂　③ 底部合成槽 2 合 1 合成魔法饲料", 18, Color(0.85, 0.82, 0.76, 0.9))
-	hint.position = Vector2(40, 852)
-	hint.size = Vector2(1500, 30)
-	add_child(hint)
+	# 亮底上一行浅色小字会发糊：加半透明深棕底条，字用暖白
+	var strip := UiKit.panel(Color(0.17, 0.12, 0.08, 0.7), Color(0.45, 0.33, 0.18, 0.6), 10)
+	strip.position = Vector2(28, 846)
+	strip.size = Vector2(1580, 38)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(strip)
+
+	var hint := UiKit.label("① 点击孵化区的蛋砸开　② 把材料 / 饲料拖到左侧母鸡身上投喂　③ 底部合成槽 2 合 1 合成魔法饲料", 18, Color(1.0, 0.96, 0.87, 0.96))
+	hint.position = Vector2(14, 7)
+	hint.size = Vector2(1552, 26)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(hint)
 
 
 # --- 配方表 ---
 
 func _build_recipe_panel() -> void:
-	_recipe_panel = UiKit.panel(Color(0.08, 0.06, 0.1, 0.98), UiKit.GOLD_DIM, 16)
+	_recipe_panel = UiKit.panel(Color(0.16, 0.12, 0.08, 0.98), Color(0.78, 0.6, 0.36), 16)
 	_recipe_panel.position = Vector2(600, 150)
 	_recipe_panel.size = Vector2(760, 620)
 	_recipe_panel.visible = false
@@ -380,14 +402,18 @@ func _build_recipe_panel() -> void:
 
 	var y := 66.0
 	for recipe in InventoryManager.recipes:
-		var row := UiKit.panel(Color(0.13, 0.11, 0.17), recipe.color.darkened(0.4), 10)
+		var row := UiKit.panel(Color(0.23, 0.17, 0.11), recipe.color.darkened(0.4), 10)
 		row.position = Vector2(20, y)
 		row.size = Vector2(720, 82)
 		_recipe_panel.add_child(row)
 
+		var feed_icon := ArtLibrary.texture_rect(ArtLibrary.feed_texture(recipe.recipe_id), Vector2(48, 48))
+		feed_icon.position = Vector2(16, 17)
+		row.add_child(feed_icon)
+
 		var name_label := UiKit.label(recipe.display_name, 20, recipe.color)
-		name_label.position = Vector2(16, 8)
-		name_label.size = Vector2(220, 28)
+		name_label.position = Vector2(72, 8)
+		name_label.size = Vector2(200, 28)
 		row.add_child(name_label)
 
 		var input_text := "%s + %s" % [
@@ -395,8 +421,8 @@ func _build_recipe_panel() -> void:
 			InventoryManager.material_name(recipe.input_b),
 		]
 		var input_label := UiKit.label(input_text, 15, UiKit.MUTED)
-		input_label.position = Vector2(16, 40)
-		input_label.size = Vector2(260, 24)
+		input_label.position = Vector2(72, 40)
+		input_label.size = Vector2(240, 24)
 		row.add_child(input_label)
 
 		var desc_label := UiKit.label(recipe.description, 15, UiKit.CREAM)
@@ -435,7 +461,7 @@ func _on_pick_auto_recipe(recipe_id: String) -> void:
 # --- 拖拽投喂 ---
 
 func _build_ghost() -> void:
-	_ghost = UiKit.panel(Color(0.16, 0.13, 0.2, 0.92), UiKit.GOLD, 12)
+	_ghost = UiKit.panel(Color(0.24, 0.18, 0.12, 0.95), UiKit.GOLD, 12)
 	_ghost.size = Vector2(120, 120)
 	_ghost.z_index = 150
 	_ghost.visible = false
@@ -445,7 +471,21 @@ func _build_ghost() -> void:
 	_ghost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ghost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_ghost.add_child(_ghost_label)
+	_ghost_icon = ArtLibrary.texture_rect(null, Vector2(84, 84))
+	_ghost_icon.position = Vector2(18, 18)
+	_ghost.add_child(_ghost_icon)
 	add_child(_ghost)
+
+
+func _payload_texture(payload: Dictionary) -> Texture2D:
+	if String(payload.get("type", "")) == "material":
+		return ArtLibrary.drop_texture(String(payload.get("id", "grain")))
+	if String(payload.get("type", "")) == "feed":
+		var feeds := InventoryManager.get_feeds()
+		var index := int(payload.get("index", -1))
+		if index >= 0 and index < feeds.size():
+			return ArtLibrary.feed_texture(String(feeds[index]["recipe_id"]))
+	return null
 
 
 func _input(event: InputEvent) -> void:
@@ -460,6 +500,8 @@ func _input(event: InputEvent) -> void:
 				_drag_distance = 0.0
 				_ghost_label.text = String(payload.get("glyph", "?"))
 				_ghost_label.add_theme_color_override("font_color", payload.get("color", UiKit.GOLD))
+				_ghost_icon.texture = _payload_texture(payload)
+				_ghost_label.visible = _ghost_icon.texture == null
 				_ghost.position = event.position - Vector2(60, 60)
 				_ghost.visible = true
 				_ghost_active = true
@@ -546,15 +588,16 @@ func _refresh_inventory() -> void:
 		if i < InventoryManager.craft_slots.size():
 			var material_id: String = InventoryManager.craft_slots[i]
 			var info: Dictionary = InventoryManager.MATERIAL_INFO[material_id]
-			label.text = String(info["short"])
-			label.add_theme_color_override("font_color", info["color"])
+			label.text = ""
+			_slot_icons[i].texture = ArtLibrary.drop_texture(material_id)
 			_slot_panels[i].add_theme_stylebox_override("panel",
-				UiKit.style(Color(0.16, 0.13, 0.19), info["color"].darkened(0.2), 12))
+				UiKit.style(Color(0.26, 0.2, 0.13), info["color"].darkened(0.2), 12))
 		else:
 			label.text = "空"
 			label.add_theme_color_override("font_color", Color(0.4, 0.37, 0.4))
+			_slot_icons[i].texture = null
 			_slot_panels[i].add_theme_stylebox_override("panel",
-				UiKit.style(Color(0.13, 0.11, 0.16), Color(0.35, 0.3, 0.35), 12))
+				UiKit.style(Color(0.2, 0.15, 0.1), Color(0.55, 0.45, 0.32), 12))
 
 	var recipe := InventoryManager.matched_recipe()
 	_craft_button.disabled = recipe == null
@@ -583,7 +626,7 @@ func _refresh_feeds() -> void:
 	var feeds := InventoryManager.get_feeds()
 	for i in feeds.size():
 		var feed: Dictionary = feeds[i]
-		var card := UiKit.panel(Color(0.14, 0.12, 0.18), feed["color"].darkened(0.25), 10)
+		var card := UiKit.panel(Color(0.24, 0.18, 0.12), feed["color"].darkened(0.25), 10)
 		card.size = Vector2(124, 92)
 		card.tooltip_text = "%s\n%s" % [feed["name"], feed["desc"]]
 		card.set_meta("feed_index", i)
@@ -593,15 +636,19 @@ func _refresh_feeds() -> void:
 		_feed_row.add_child(card)
 		_feed_cards.append(card)
 
-		var title := UiKit.label(String(feed["name"]), 15, feed["color"])
-		title.position = Vector2(8, 8)
-		title.size = Vector2(108, 44)
+		var feed_icon := ArtLibrary.texture_rect(ArtLibrary.feed_texture(String(feed["recipe_id"])), Vector2(52, 52))
+		feed_icon.position = Vector2(6, 6)
+		card.add_child(feed_icon)
+
+		var title := UiKit.label(String(feed["name"]), 13, feed["color"])
+		title.position = Vector2(60, 6)
+		title.size = Vector2(58, 46)
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		card.add_child(title)
 
-		var count := UiKit.label("x%d" % int(feed["count"]), 18, UiKit.CREAM)
-		count.position = Vector2(8, 58)
-		count.size = Vector2(60, 24)
+		var count := UiKit.label("x%d" % int(feed["count"]), 17, UiKit.CREAM)
+		count.position = Vector2(60, 56)
+		count.size = Vector2(58, 24)
 		card.add_child(count)
 
 	var auto_unlocked := MetaProgress.has_stat("auto_craft_unlocked")
@@ -701,7 +748,7 @@ func _build_settlement() -> void:
 	dim.size = Vector2(1920, 1080)
 	_settlement.add_child(dim)
 
-	var card := UiKit.panel(Color(0.10, 0.08, 0.13, 0.99), UiKit.GOLD, 18)
+	var card := UiKit.panel(Color(0.15, 0.11, 0.07, 0.99), UiKit.GOLD, 18)
 	card.position = Vector2(520, 220)
 	card.size = Vector2(880, 620)
 	_settlement.add_child(card)
@@ -802,6 +849,7 @@ func _on_auto_craft_pressed() -> void:
 func _on_mute_pressed() -> void:
 	AudioManager.set_muted(not AudioManager.muted)
 	_mute_button.text = "音效：关" if AudioManager.muted else "音效：开"
+	_mute_button.icon = ArtLibrary.icon("sound_off" if AudioManager.muted else "sound_on")
 
 
 func _on_retreat_pressed() -> void:
