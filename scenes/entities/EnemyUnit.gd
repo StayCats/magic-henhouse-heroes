@@ -19,8 +19,10 @@ var _time: float = 0.0
 var _flash: float = 0.0
 var _dead: bool = false
 var _flash_material: ShaderMaterial
+var _sprite: Sprite2D
 
 const NEST_LINE_X := 872.0
+const SPRITE_OFFSET := Vector2(2, -8)
 
 
 func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Variant,
@@ -59,7 +61,28 @@ func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Va
 			attack_interval *= 1.25
 			move_speed *= 0.9
 	hp = max_hp
+	if _sprite != null:
+		_apply_texture()
 	queue_redraw()
+
+
+func _apply_texture() -> void:
+	if _sprite == null:
+		return
+	_sprite.texture = ArtLibrary.enemy_texture(kind, tier)
+	# Boss 贴图为 256 画布，天然是普通敌人 2 倍体型
+	var scale_mul := 1.0
+	match tier:
+		"elite":
+			scale_mul = 1.22
+		"boss":
+			scale_mul = 1.0
+	if kind == "runner":
+		scale_mul *= 0.92
+	_sprite.scale = Vector2(scale_mul, scale_mul)
+	# 白天底图对比度更高：精英只轻微偏红，不再二次压暗
+	_sprite.modulate = Color(1.0, 0.82, 0.86) if tier == "elite" else Color.WHITE
+	_sprite.offset = SPRITE_OFFSET
 
 
 func is_alive() -> bool:
@@ -72,6 +95,11 @@ func _ready() -> void:
 	_flash_material.set_shader_parameter("flash_amount", 0.0)
 	material = _flash_material
 
+	_sprite = Sprite2D.new()
+	_sprite.light_mask = 1
+	add_child(_sprite)
+	_apply_texture()
+
 
 func _process(delta: float) -> void:
 	if _dead or battle == null:
@@ -81,6 +109,7 @@ func _process(delta: float) -> void:
 	if _flash_material != null:
 		_flash_material.set_shader_parameter("flash_amount", _flash)
 	_attack_cd -= delta
+	_update_sprite_pose()
 
 	var target := _find_hero()
 	if target != null:
@@ -160,72 +189,14 @@ func _die() -> void:
 
 
 func _draw() -> void:
-	var size_scale := 1.0
-	var bob := sin(_time * 7.0) * 2.0
-	var body_color := Color(0.90, 0.89, 0.84)
-	var accent := Color(0.45, 0.42, 0.45)
-	match kind:
-		"goblin":
-			body_color = Color(0.45, 0.72, 0.36)
-			accent = Color(0.30, 0.47, 0.24)
-		"runner":
-			body_color = Color(0.78, 0.80, 0.36)
-			accent = Color(0.50, 0.50, 0.22)
-			size_scale = 0.9
-	# 精英 / Boss 体型变大、配色偏紫红，方便一眼分辨掉落档位
-	match tier:
-		"elite":
-			size_scale *= 1.22
-			body_color = body_color.lerp(Color(0.85, 0.45, 0.5), 0.35)
-			accent = accent.lerp(Color(0.6, 0.2, 0.3), 0.4)
-		"boss":
-			size_scale *= 2.1
-			body_color = body_color.lerp(Color(0.55, 0.35, 0.75), 0.45)
-			accent = Color(0.35, 0.18, 0.45)
-
-	draw_set_transform(Vector2(0, 26 * size_scale), 0.0, Vector2(1.0, 0.32))
-	draw_circle(Vector2.ZERO, 22.0 * size_scale, Color(0.0, 0.0, 0.0, 0.24))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	draw_set_transform(Vector2(0, bob), 0.0, Vector2(size_scale, size_scale))
-	draw_circle(Vector2(0, 2), 19, body_color)
-	draw_circle(Vector2(0, -12), 14, body_color.lightened(0.05))
-	# 精英 / Boss 头顶皇冠
-	if tier != "normal":
-		var crown_color := Color(1.0, 0.84, 0.36) if tier == "boss" else Color(0.86, 0.56, 0.5)
-		draw_colored_polygon(PackedVector2Array([
-			Vector2(-13, -24), Vector2(-13, -34), Vector2(-6.5, -28),
-			Vector2(0, -37), Vector2(6.5, -28), Vector2(13, -34), Vector2(13, -24),
-		]), crown_color)
-	# 眼睛：骷髅是空洞眼窝，哥布林是亮眼
-	if kind == "skeleton":
-		draw_circle(Vector2(5, -13), 3.4, Color(0.15, 0.12, 0.16))
-		draw_circle(Vector2(-5, -13), 3.4, Color(0.15, 0.12, 0.16))
-		draw_line(Vector2(-8, -2), Vector2(8, -2), accent, 2.0)
-		draw_line(Vector2(-6, 4), Vector2(6, 4), accent, 2.0)
-		draw_line(Vector2(12, 2), Vector2(24, -12), Color(0.72, 0.7, 0.66), 3.0)
-	else:
-		draw_circle(Vector2(5, -13), 3.0, Color(1.0, 0.9, 0.4))
-		draw_circle(Vector2(-5, -13), 3.0, Color(1.0, 0.9, 0.4))
-		# 尖耳
-		draw_colored_polygon(PackedVector2Array([Vector2(-12, -16), Vector2(-24, -22), Vector2(-13, -8)]), accent)
-		draw_colored_polygon(PackedVector2Array([Vector2(12, -16), Vector2(24, -22), Vector2(13, -8)]), accent)
-		if kind == "goblin":
-			if tier == "boss":
-				# 巨型哥布林王：肩扛狼牙棒
-				draw_line(Vector2(18, 2), Vector2(32, -18), Color(0.42, 0.28, 0.18), 5.0)
-				draw_circle(Vector2(34, -22), 8.5, Color(0.36, 0.24, 0.16))
-				for j in 5:
-					var angle := TAU * float(j) / 5.0
-					draw_circle(Vector2(34, -22) + Vector2(cos(angle), sin(angle)) * 8.5, 2.5,
-						Color(0.78, 0.7, 0.58))
-			else:
-				draw_circle(Vector2(16, 4), 6.0, Color(0.85, 0.55, 0.25))
-		else:
-			draw_line(Vector2(-16, 4), Vector2(-26, 10), accent, 3.0)
-			draw_line(Vector2(14, 4), Vector2(24, 10), accent, 3.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	var bar_w := 44.0 * size_scale
-	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -38 * size_scale, bar_w, 6), hp / max_hp,
+	# 敌人本体由 Sprite2D 承载，这里只保留血条
+	var top := -142.0 if tier == "boss" else -66.0
+	var bar_w := 44.0 if tier != "boss" else 96.0
+	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, top, bar_w, 6), hp / max_hp,
 		Color(0.93, 0.36, 0.29))
+
+
+func _update_sprite_pose() -> void:
+	if _sprite == null:
+		return
+	_sprite.position = Vector2(0, sin(_time * 7.0) * 2.0)

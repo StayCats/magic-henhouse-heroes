@@ -26,6 +26,7 @@ func _ready() -> void:
 	_test_feathers_and_nest()
 	_test_loot_magnet()
 	await _test_juice_vfx()
+	await _test_art_pack()
 	await _test_boss_wave()
 	await _test_nest_breach()
 	_test_tech_tree()
@@ -199,6 +200,78 @@ func _test_juice_vfx() -> void:
 	_check(battle._shake >= 8.0, "摄像机震动接收震屏强度")
 	hero.queue_free()
 	battle.queue_free()
+	await get_tree().process_frame
+
+
+# 美术资产包接入：贴图映射、角色 Sprite、微视差、辉光与灯光预算
+func _test_art_pack() -> void:
+	_check(ArtLibrary.COURTYARD != null and ArtLibrary.COURTYARD.get_width() == 1920,
+		"高调白天庭院底图 1920×1080 可加载")
+	_check(ArtLibrary.TECH_TEXTURES.size() == 20, "20 个科技节点图标全覆盖")
+	_check(ArtLibrary.FEED_TEXTURES.size() == 6, "6 种饲料图标全覆盖")
+	_check(ArtLibrary.DROP_TEXTURES.size() == 4, "4 种材料图标全覆盖")
+	_check(ArtLibrary.HEN_FRAMES.size() == 3, "3 种母鸡 × 2 帧贴图齐全")
+	_check(ArtLibrary.crack_texture(3) != null, "蛋壳 3 级裂纹贴图可加载")
+
+	var hen: Variant = HenScene.instantiate()
+	hen.setup(HEN_NORMAL, null, 0)
+	add_child(hen)
+	await get_tree().process_frame
+	_check(hen._sprite_a != null and hen._sprite_a.texture != null, "母鸡改用 Sprite2D 贴图")
+	_check(hen._sprite_a.light_mask == 1, "母鸡接收 2D 光照")
+	hen.queue_free()
+
+	var hero: Variant = HeroScene.instantiate()
+	hero.setup(UNIT_KNIGHT, 2, {}, null)
+	add_child(hero)
+	await get_tree().process_frame
+	_check(hero._sprite != null and hero._sprite.texture == ArtLibrary.hero_texture("knight"),
+		"英雄按职业挂载贴图")
+	hero.queue_free()
+
+	var egg: Variant = load("res://scenes/entities/Egg.tscn").instantiate()
+	egg.setup({"quality": 2, "max_hits": 8, "giant": true}, 0)
+	add_child(egg)
+	await get_tree().process_frame
+	_check(egg._body_sprite.texture == ArtLibrary.EGG_TEXTURES["giant"], "巨蛋使用专属体型贴图")
+	egg.take_hammer_hit(3)
+	_check(egg._crack_sprite.texture != null, "砸击后叠加裂纹贴图")
+	egg.queue_free()
+
+	var boss: Variant = load("res://scenes/entities/EnemyUnit.tscn").instantiate()
+	boss.setup("goblin", 1.0, 1.0, null, "boss")
+	add_child(boss)
+	await get_tree().process_frame
+	_check(boss._sprite.texture == ArtLibrary.BOSS_TEXTURE, "Boss 切换为骨冠鸡王贴图")
+	boss.queue_free()
+
+	var lighting: Node2D = load("res://scenes/battle/ArtLighting.gd").new()
+	add_child(lighting)
+	await get_tree().process_frame
+	_check(lighting.light_count() == 4, "灯光预算 = 1 平行光 + 3 点光")
+	_check(lighting.glow_count() == 3, "加法光斑三层")
+	var lit_count := 0
+	for child in lighting.get_children():
+		if child is Light2D and child.light_mask == 1:
+			lit_count += 1
+	_check(lit_count == 4, "四盏灯只照角色层（light_mask = 1）")
+	_check(lighting.apply_preset("dusk") and lighting.active_preset == "dusk", "黄昏预设可切换")
+	_check(lighting.apply_preset("night") and lighting.active_preset == "night", "月夜预设可切换")
+	_check(not lighting.apply_preset("noon"), "未知预设被拒绝")
+	lighting.apply_preset("daylight")
+
+	var battle: Node = load("res://scenes/battle/BattleScene.tscn").instantiate()
+	add_child(battle)
+	await get_tree().process_frame
+	_check(battle.get_node_or_null("Lighting") != null and battle.get_node_or_null("Foreground") != null,
+		"战斗场景挂载光照层与预模糊前景层")
+	_check(battle._backdrop._bg != null and battle._backdrop._bg.light_mask == 0,
+		"庭院底图不吃实时灯光")
+	battle._update_camera(0.016)
+	_check(battle._world.position.length() <= 11.5, "微视差位移不超过呼吸 3px + 鼠标 8px 上限")
+	_check(battle._foreground._sprite.material is ShaderMaterial, "前景使用预模糊着色器")
+	battle.queue_free()
+	lighting.queue_free()
 	await get_tree().process_frame
 
 
