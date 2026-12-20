@@ -18,6 +18,15 @@ var squash: float = 0.0
 
 var _time: float = 0.0
 var _nameplate: Label
+var _sprite_a: Sprite2D
+var _sprite_b: Sprite2D
+var _frame_timer: float = 0.0
+var _frame_index: int = 0
+
+# 母鸡贴图：256 画布，脚底约在 +113；缩到 0.8 后让脚踩在草窝中心，且不顶到顶部 HUD
+const SPRITE_OFFSET := Vector2(6, -38)
+const SPRITE_SCALE := 0.8
+const FRAME_INTERVAL := 0.45
 
 
 func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:
@@ -28,6 +37,7 @@ func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:
 	lay_cooldown = 0.6
 	if _nameplate != null:
 		_nameplate.text = data.display_name
+	_refresh_sprite_textures()
 	queue_redraw()
 
 
@@ -35,9 +45,29 @@ func _ready() -> void:
 	_nameplate = UiKit.label(data.display_name if data != null else "", 18, Color(1.0, 0.94, 0.82))
 	_nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nameplate.size = Vector2(190, 26)
-	_nameplate.position = Vector2(-95, -158)
+	_nameplate.position = Vector2(-95, -210)
 	add_child(_nameplate)
+
+	_sprite_a = _make_sprite()
+	_sprite_b = _make_sprite()
+	_sprite_b.visible = false
+	_refresh_sprite_textures()
 	queue_redraw()
+
+
+func _make_sprite() -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.offset = SPRITE_OFFSET
+	sprite.light_mask = 1
+	add_child(sprite)
+	return sprite
+
+
+func _refresh_sprite_textures() -> void:
+	if _sprite_a == null or data == null:
+		return
+	_sprite_a.texture = ArtLibrary.hen_frame(data.hen_id, 0)
+	_sprite_b.texture = ArtLibrary.hen_frame(data.hen_id, 1)
 
 
 func _process(delta: float) -> void:
@@ -47,6 +77,13 @@ func _process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta * 3.0)
 	squash = maxf(0.0, squash - delta * 4.5)
 	lay_cooldown -= delta
+
+	# 两帧呼吸 / 眨眼交替
+	_frame_timer += delta
+	if _frame_timer >= FRAME_INTERVAL:
+		_frame_timer = 0.0
+		_frame_index = 1 - _frame_index
+	_update_sprite_pose()
 
 	if charge_timer > 0.0:
 		charge_timer -= delta
@@ -65,8 +102,20 @@ func _process(delta: float) -> void:
 			rage_charge = 0.0
 
 	if _nameplate != null:
-		_nameplate.position = Vector2(-95, -158 + sin(_time * 2.0) * 1.5)
+		_nameplate.position = Vector2(-95, -210 + sin(_time * 2.0) * 1.5)
 	queue_redraw()
+
+
+func _update_sprite_pose() -> void:
+	if _sprite_a == null:
+		return
+	var bob := sin(_time * 2.2) * 2.5
+	var stretch := Vector2(1.0 + squash * 0.08, 1.0 - squash * 0.06 + flash * 0.03)
+	for sprite in [_sprite_a, _sprite_b]:
+		sprite.position = Vector2(0, bob)
+		sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE) * stretch
+	_sprite_a.visible = _frame_index == 0
+	_sprite_b.visible = _frame_index == 1
 
 
 func lay_interval() -> float:
@@ -211,83 +260,47 @@ func _pick_kind() -> String:
 	return "knight" if randf() < 0.6 else "archer"
 
 
-# --- 占位绘制 ---
+# --- 动态叠层绘制（母鸡本体已由 Sprite2D 贴图承载） ---
 
 func _draw() -> void:
 	if data == null:
 		return
 	var bob := sin(_time * 2.2) * 2.5
-	var body_scale := Vector2(1.0 + squash * 0.10, 1.0 - squash * 0.08 + flash * 0.04)
-
-	# 影子
-	draw_set_transform(Vector2(4, 46), 0.0, Vector2(1.0, 0.34))
-	draw_circle(Vector2.ZERO, 46, Color(0.0, 0.0, 0.0, 0.2))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	# 身体
-	draw_set_transform(Vector2(0, bob), 0.0, body_scale)
-	draw_circle(Vector2.ZERO, 44, data.body_color)
-	draw_circle(Vector2(-4, 10), 26, data.body_color.darkened(0.06))
-	# 翅膀
-	draw_circle(Vector2(-12, 4), 18, data.body_color.darkened(0.12))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	# 头
-	var head := Vector2(30, -36 + bob)
-	draw_circle(head, 24, data.body_color)
-	# 鸡冠
-	draw_circle(head + Vector2(-10, -20), 8, data.accent_color)
-	draw_circle(head + Vector2(2, -25), 9, data.accent_color)
-	draw_circle(head + Vector2(13, -19), 7, data.accent_color)
-	# 肉垂
-	draw_circle(head + Vector2(12, 16), 6, data.accent_color)
-	# 喙
-	draw_colored_polygon(PackedVector2Array([
-		head + Vector2(20, -2), head + Vector2(42, 5), head + Vector2(20, 12)
-	]), Color(0.965, 0.706, 0.302))
-	# 眼睛
-	draw_circle(head + Vector2(7, -6), 4.6, Color(0.145, 0.106, 0.125))
-	draw_circle(head + Vector2(8.6, -7.6), 1.6, Color(1, 1, 1))
-	# 爪
-	draw_line(Vector2(-12, 40 + bob), Vector2(-17, 52 + bob), Color(0.937, 0.627, 0.290), 4.0)
-	draw_line(Vector2(12, 40 + bob), Vector2(17, 52 + bob), Color(0.937, 0.627, 0.290), 4.0)
-	draw_line(Vector2(-17, 52 + bob), Vector2(-24, 54 + bob), Color(0.937, 0.627, 0.290), 3.0)
-	draw_line(Vector2(17, 52 + bob), Vector2(24, 54 + bob), Color(0.937, 0.627, 0.290), 3.0)
 
 	# 饱腹度条：达到下一颗蛋需求时变金色
 	var bar_w := 108.0
 	var need := maxf(1.0, data.lay_satiety)
 	var ratio := satiety / need
 	var fill := Color(0.969, 0.784, 0.361) if satiety >= need else Color(0.878, 0.706, 0.353)
-	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -110, bar_w, 14), ratio, fill)
+	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -172, bar_w, 14), ratio, fill)
 
 	# 饱腹度数字
-	draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -118), "%d / %d" % [int(satiety), int(need)],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.85))
+	draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -180), "%d / %d" % [int(satiety), int(need)],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.9))
 
 	# 狂暴槽（辣椒丸充能进度）
 	if rage_charge > 0.0 and rage_timer <= 0.0:
-		UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -94, bar_w, 8), rage_charge, Color(1.0, 0.44, 0.18))
-		draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -72), "狂暴槽 %d%%" % int(round(rage_charge * 100.0)),
+		UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -154, bar_w, 8), rage_charge, Color(1.0, 0.44, 0.18))
+		draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -132), "狂暴槽 %d%%" % int(round(rage_charge * 100.0)),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.72, 0.4, 0.95))
 
 	# 狂暴光环 + 金羽特效
 	if rage_timer > 0.0:
-		draw_arc(Vector2(0, bob), 66, 0.0, TAU, 40, Color(1.0, 0.44, 0.18, 0.85), 4.0)
-		draw_arc(Vector2(0, bob), 76, 0.0, TAU, 40, Color(1.0, 0.72, 0.28, 0.35), 8.0)
+		draw_arc(Vector2(0, bob), 96, 0.0, TAU, 48, Color(1.0, 0.44, 0.18, 0.85), 4.0)
+		draw_arc(Vector2(0, bob), 108, 0.0, TAU, 48, Color(1.0, 0.72, 0.28, 0.35), 8.0)
 		_draw_gold_feathers(bob)
 
 	# 蓄力巨蛋
 	if charge_timer > 0.0:
 		var charge_ratio := 1.0 - charge_timer / 2.0
-		draw_arc(Vector2(0, bob), 70, -PI * 0.5, -PI * 0.5 + TAU * charge_ratio, 40,
+		draw_arc(Vector2(0, bob), 100, -PI * 0.5, -PI * 0.5 + TAU * charge_ratio, 48,
 			Color(0.86, 0.66, 1.0, 0.95), 6.0)
-		draw_string(UiKit.FONT, Vector2(-42, -128), "蓄力巨蛋", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
-			Color(0.9, 0.78, 1.0))
+		draw_string(UiKit.FONT, Vector2(-42, -196), "蓄力巨蛋", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+			Color(0.9, 0.78, 1.0, 0.95))
 
 	# 饥饿提示
 	if is_hungry() and fmod(_time, 1.6) < 0.8:
-		draw_string(UiKit.FONT, Vector2(-58, -132), "饿了…喂我", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+		draw_string(UiKit.FONT, Vector2(-58, -196), "饿了…喂我", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 			Color(1.0, 0.85, 0.55, 0.9))
 
 
@@ -300,7 +313,7 @@ func _draw_gold_feathers(bob: float) -> void:
 	var feather_count := 12
 	for i in feather_count:
 		var angle := _time * 4.4 + TAU * float(i) / float(feather_count)
-		var radius := 62.0 + sin(_time * 7.0 + float(i) * 1.7) * 10.0
+		var radius := 84.0 + sin(_time * 7.0 + float(i) * 1.7) * 10.0
 		var point := Vector2(cos(angle), sin(angle)) * radius + Vector2(0, bob)
 		var tangent := Vector2(-sin(angle), cos(angle)) * 8.0
 		var radial := Vector2(cos(angle), sin(angle)) * 4.0

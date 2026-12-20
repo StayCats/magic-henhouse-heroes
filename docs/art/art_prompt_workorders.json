@@ -1,0 +1,1914 @@
+{
+  "version": "1.0",
+  "project": "Magic Henhouse Heroes / 魔法鸡舍骑士团",
+  "generated_for": "通用文生图 / 图生图 AI（自包含，无需访问工程）",
+  "style_reference_note": "风格锚图：Gemini_Generated_Image_c33b1e7f0f45a4d0.jpeg（细腻故事书插画、高调白天、暖金奶油色）。本工单已把风格写成文字，可直接投喂；参考图只用于人工比对，不作为模型输入依赖。在其基础上加粗描边、减少纹理，以适配 128~256px 游戏内尺寸。",
+  "style": {
+    "name": "High-key daylight storybook chibi",
+    "proportions": "大头小身，头身比约 1:1.4，体块圆润，无尖角",
+    "outline": {
+      "color": "#33200F",
+      "width_master": 8,
+      "width_ratio": "1.5%~1.7% 角色高度",
+      "style": "连续实线，圆角连接与圆头线帽"
+    },
+    "shading": "2~3 色阶平面赛璐璐，右上暖色轮廓光，无噪点纹理",
+    "lighting": "高调白天，右上主光；暗部仅压边暗角与局部投影",
+    "palette": {
+      "ink": "#33200F",
+      "cream": "#F6EEDC",
+      "creamShade": "#DCCCAE",
+      "gold": "#F6C45B",
+      "goldLight": "#FFE49C",
+      "goldDeep": "#C88A2C",
+      "ember": "#EF5E3C",
+      "emberDeep": "#B93A25",
+      "spark": "#8AC6F6",
+      "iron": "#BDC9DC",
+      "ironDeep": "#7C8BA3",
+      "green": "#83C46C",
+      "greenDeep": "#4E8C3F",
+      "violet": "#A97BE0",
+      "violetDeep": "#6B47A6",
+      "apricot": "#F3C089",
+      "bone": "#EFE8D6",
+      "boneShade": "#C9BFA6",
+      "goblin": "#8FD060",
+      "goblinDeep": "#5A9436",
+      "runner": "#CFD66C",
+      "runnerDeep": "#96A044",
+      "red": "#D9483B"
+    },
+    "camera": "正交/轻微透视，3/4 侧视；母鸡与英雄面朝右，敌人面朝左",
+    "background": "透明；若模型不支持 alpha，用纯洋红 #FF00FF 平涂并标注"
+  },
+  "global_prompt": "Chibi 2D storybook game art with a large head and a compact rounded body; hand-drawn vector-like edges; every outer silhouette and inner shape carries a thick dark-brown outline #33200F, about 1.5-1.7% of the character height (8px at a 512px cell), rounded joins and caps; flat cel shading with 2-3 tones per material plus a soft warm rim light from the upper right; high-key daylight, bright and friendly, short soft contact shadow only; warm golden palette: cream #F6EEDC, shade #DCCCAE, gold #F6C45B, light gold #FFE49C, deep gold #C88A2C, ember #EF5E3C, sky #8AC6F6, iron #BDC9DC, leaf green #83C46C, violet #A97BE0; simple readable shapes, no texture noise, no painterly blur; one isolated character per cell on a fully transparent background; no text, no letters, no logo, no watermark, no UI.",
+  "negative_prompt": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta",
+  "delivery": {
+    "format": "PNG RGBA, sRGB, 8bit",
+    "layout": "优先横向 sheet（cell 512），其次单帧 PNG",
+    "naming": "<asset_id>_sheet.png 或 <asset_id>_f1.png, _f2.png ...",
+    "downscale": {
+      "hens": "512 -> 256",
+      "heroes": "512 -> 128",
+      "enemies": "512 -> 128",
+      "boss": "512 -> 256"
+    },
+    "transparency_fallback": "模型无 alpha 时输出 #FF00FF 背景，交付时在文件名后加 _chroma",
+    "normal_maps": "不由生图 AI 产出；成品图后续用 Laigter 生成 <name>_normal.png",
+    "batch_tip": "同一角色的一条动作线一次生成，保持比例/配色；不同角色分开生成"
+  },
+  "assets": [
+    {
+      "id": "hen_normal_lay_2f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "土鸡·母鸡下蛋动作（2 帧循环）；蛋体与鸡窝由游戏内独立贴图叠加",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "crouched low with tail lifted, wings half open, head forward and focused",
+        "body relaxing with a small upward bounce, eyes squeezed shut, wings settling, tail lowering"
+      ],
+      "pose_summary": "下蹲蓄力 → 放松回弹（不画蛋、不画鸡窝）",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby cream-white cartoon hen chick with a round body, three pointed tail feathers, a small leaf-shaped wing, a bright red scalloped comb and wattle, a golden triangular beak, a round black bead eye with a white catchlight, and warm amber legs with three toes, facing right, three-quarter side view.\nframe 1: crouched low with tail lifted, wings half open, head forward and focused\nframe 2: body relaxing with a small upward bounce, eyes squeezed shut, wings settling, tail lowering\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, egg, nest, straw, ground plane",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F6EEDC",
+          "shade #DCCCAE",
+          "comb #D9483B",
+          "beak #F6C45B",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hen_normal_peck_2f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "土鸡·母鸡啄食动作（2 帧循环）；地面与饲料由游戏内其他图层绘制",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "leans forward with head lowered, beak close to the ground, tail raised, wings tucked",
+        "beak tapping the ground, body compressed, eye focused downward, one foot slightly lifted"
+      ],
+      "pose_summary": "前倾低头 → 啄地",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby cream-white cartoon hen chick with a round body, three pointed tail feathers, a small leaf-shaped wing, a bright red scalloped comb and wattle, a golden triangular beak, a round black bead eye with a white catchlight, and warm amber legs with three toes, facing right, three-quarter side view.\nframe 1: leans forward with head lowered, beak close to the ground, tail raised, wings tucked\nframe 2: beak tapping the ground, body compressed, eye focused downward, one foot slightly lifted\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, ground, grass, feed, seeds, shadow under the beak",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F6EEDC",
+          "shade #DCCCAE",
+          "comb #D9483B",
+          "beak #F6C45B",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hen_normal_hurt_1f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "土鸡·母鸡受击反馈（1 帧，配合闪白/击退）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "recoils backward, head tilted up, eyes squeezed shut, wings flared, feathers ruffled, one foot lifted"
+      ],
+      "pose_summary": "后仰受击、闭眼炸毛",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby cream-white cartoon hen chick with a round body, three pointed tail feathers, a small leaf-shaped wing, a bright red scalloped comb and wattle, a golden triangular beak, a round black bead eye with a white catchlight, and warm amber legs with three toes, facing right, three-quarter side view.\nrecoils backward, head tilted up, eyes squeezed shut, wings flared, feathers ruffled, one foot lifted\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, red flash, impact lines, dust",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F6EEDC",
+          "shade #DCCCAE",
+          "comb #D9483B",
+          "beak #F6C45B",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hen_fire_lay_2f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "火鸡·母鸡下蛋动作（2 帧循环）；蛋体与鸡窝由游戏内独立贴图叠加",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "crouched low with tail lifted, wings half open, head forward and focused",
+        "body relaxing with a small upward bounce, eyes squeezed shut, wings settling, tail lowering"
+      ],
+      "pose_summary": "下蹲蓄力 → 放松回弹（不画蛋、不画鸡窝）",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby flame-orange cartoon hen chick with ember-tipped feathers, a flame-shaped crest and tail, a deep red comb, a golden beak, a round black bead eye, and amber legs, facing right, three-quarter side view.\nframe 1: crouched low with tail lifted, wings half open, head forward and focused\nframe 2: body relaxing with a small upward bounce, eyes squeezed shut, wings settling, tail lowering\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, egg, nest, straw, ground plane",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F2914C",
+          "shade #CE6A2E",
+          "comb #C9301F",
+          "flame tips #EF5E3C",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hen_fire_peck_2f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "火鸡·母鸡啄食动作（2 帧循环）；地面与饲料由游戏内其他图层绘制",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "leans forward with head lowered, beak close to the ground, tail raised, wings tucked",
+        "beak tapping the ground, body compressed, eye focused downward, one foot slightly lifted"
+      ],
+      "pose_summary": "前倾低头 → 啄地",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby flame-orange cartoon hen chick with ember-tipped feathers, a flame-shaped crest and tail, a deep red comb, a golden beak, a round black bead eye, and amber legs, facing right, three-quarter side view.\nframe 1: leans forward with head lowered, beak close to the ground, tail raised, wings tucked\nframe 2: beak tapping the ground, body compressed, eye focused downward, one foot slightly lifted\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, ground, grass, feed, seeds, shadow under the beak",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F2914C",
+          "shade #CE6A2E",
+          "comb #C9301F",
+          "flame tips #EF5E3C",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hen_fire_hurt_1f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "火鸡·母鸡受击反馈（1 帧，配合闪白/击退）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "recoils backward, head tilted up, eyes squeezed shut, wings flared, feathers ruffled, one foot lifted"
+      ],
+      "pose_summary": "后仰受击、闭眼炸毛",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby flame-orange cartoon hen chick with ember-tipped feathers, a flame-shaped crest and tail, a deep red comb, a golden beak, a round black bead eye, and amber legs, facing right, three-quarter side view.\nrecoils backward, head tilted up, eyes squeezed shut, wings flared, feathers ruffled, one foot lifted\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, red flash, impact lines, dust",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F2914C",
+          "shade #CE6A2E",
+          "comb #C9301F",
+          "flame tips #EF5E3C",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hen_gold_lay_2f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "金冠鸡·母鸡下蛋动作（2 帧循环）；蛋体与鸡窝由游戏内独立贴图叠加",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "crouched low with tail lifted, wings half open, head forward and focused",
+        "body relaxing with a small upward bounce, eyes squeezed shut, wings settling, tail lowering"
+      ],
+      "pose_summary": "下蹲蓄力 → 放松回弹（不画蛋、不画鸡窝）",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby golden cartoon hen chick with metallic warm-gold feathers, a small three-point gold crown, an amber comb, a cream beak, a round black bead eye, and amber legs, facing right, three-quarter side view.\nframe 1: crouched low with tail lifted, wings half open, head forward and focused\nframe 2: body relaxing with a small upward bounce, eyes squeezed shut, wings settling, tail lowering\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, egg, nest, straw, ground plane",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F7CF63",
+          "shade #D9A63B",
+          "comb #C97A1E",
+          "crown #FFE49C",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hen_gold_peck_2f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "金冠鸡·母鸡啄食动作（2 帧循环）；地面与饲料由游戏内其他图层绘制",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "leans forward with head lowered, beak close to the ground, tail raised, wings tucked",
+        "beak tapping the ground, body compressed, eye focused downward, one foot slightly lifted"
+      ],
+      "pose_summary": "前倾低头 → 啄地",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby golden cartoon hen chick with metallic warm-gold feathers, a small three-point gold crown, an amber comb, a cream beak, a round black bead eye, and amber legs, facing right, three-quarter side view.\nframe 1: leans forward with head lowered, beak close to the ground, tail raised, wings tucked\nframe 2: beak tapping the ground, body compressed, eye focused downward, one foot slightly lifted\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, ground, grass, feed, seeds, shadow under the beak",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F7CF63",
+          "shade #D9A63B",
+          "comb #C97A1E",
+          "crown #FFE49C",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hen_gold_hurt_1f",
+      "priority": "P0",
+      "category": "hen",
+      "use": "金冠鸡·母鸡受击反馈（1 帧，配合闪白/击退）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "recoils backward, head tilted up, eyes squeezed shut, wings flared, feathers ruffled, one foot lifted"
+      ],
+      "pose_summary": "后仰受击、闭眼炸毛",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby golden cartoon hen chick with metallic warm-gold feathers, a small three-point gold crown, an amber comb, a cream beak, a round black bead eye, and amber legs, facing right, three-quarter side view.\nrecoils backward, head tilted up, eyes squeezed shut, wings flared, feathers ruffled, one foot lifted\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, red flash, impact lines, dust",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F7CF63",
+          "shade #D9A63B",
+          "comb #C97A1E",
+          "crown #FFE49C",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "pose": "动作可读性：不看上一帧也能判断动作语义",
+        "consistency": "与同角色 idle 帧同一比例、同一配色，不得改变冠/尾/翅膀结构"
+      }
+    },
+    {
+      "id": "hero_knight_attack_2f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "骑士·英雄普通攻击（2 帧，前后摇各 1 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "winds up with the short sword raised overhead, shield braced forward, weight on the back foot",
+        "lunges forward with a downward sword slash, shield leading, blue plume trailing"
+      ],
+      "pose_summary": "起手蓄力 → 前冲挥击",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick knight with a brushed-steel helmet and a blue plume, a navy-blue tabard with gold trim, a round blue shield with a gold boss, a short sword with a gold crossguard, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nframe 1: winds up with the short sword raised overhead, shield braced forward, weight on the back foot\nframe 2: lunges forward with a downward sword slash, shield leading, blue plume trailing\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, projectile, impact effects, dust, second character",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "steel #BDC9DC",
+          "steel shade #7C8BA3",
+          "tabard #3F63AE",
+          "shield #5D82BC",
+          "gold #F6C45B",
+          "face #F6EEDC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "hero_knight_hit_1f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "骑士·英雄受击（1 帧）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "staggers backward, arms raised defensively, eyes shut, weapon lowered"
+      ],
+      "pose_summary": "后仰硬直、武器下垂",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick knight with a brushed-steel helmet and a blue plume, a navy-blue tabard with gold trim, a round blue shield with a gold boss, a short sword with a gold crossguard, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nstaggers backward, arms raised defensively, eyes shut, weapon lowered\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, impact lines, screen shake lines",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "steel #BDC9DC",
+          "steel shade #7C8BA3",
+          "tabard #3F63AE",
+          "shield #5D82BC",
+          "gold #F6C45B",
+          "face #F6EEDC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "hero_knight_death_2f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "骑士·英雄阵亡（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "drops to one knee, weapon point resting on the ground, head bowed, eyes closed",
+        "collapses sideways onto the ground, limbs relaxed, eyes closed, no gore"
+      ],
+      "pose_summary": "踉跄跪地 → 侧倒躺平",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick knight with a brushed-steel helmet and a blue plume, a navy-blue tabard with gold trim, a round blue shield with a gold boss, a short sword with a gold crossguard, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nframe 1: drops to one knee, weapon point resting on the ground, head bowed, eyes closed\nframe 2: collapses sideways onto the ground, limbs relaxed, eyes closed, no gore\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, gore, dismemberment, soul, grayscale",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "steel #BDC9DC",
+          "steel shade #7C8BA3",
+          "tabard #3F63AE",
+          "shield #5D82BC",
+          "gold #F6C45B",
+          "face #F6EEDC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "hero_archer_attack_2f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "弓手·英雄普通攻击（2 帧，前后摇各 1 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "draws the bowstring back with a nocked arrow, leaning back, aiming forward",
+        "releases the arrow: string snaps forward, bow arm extended, empty string, body follows through"
+      ],
+      "pose_summary": "起手蓄力 → 前冲挥击",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick archer with a leaf-green hood and cloak, a leather quiver holding three red-fletched arrows, a wooden recurve bow with a cream string, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nframe 1: draws the bowstring back with a nocked arrow, leaning back, aiming forward\nframe 2: releases the arrow: string snaps forward, bow arm extended, empty string, body follows through\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, projectile, impact effects, dust, second character",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "green #83C46C",
+          "green shade #4E8C3F",
+          "wood #7A5130",
+          "fletching #EF5E3C",
+          "face #F6EEDC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "hero_archer_hit_1f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "弓手·英雄受击（1 帧）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "staggers backward, arms raised defensively, eyes shut, weapon lowered"
+      ],
+      "pose_summary": "后仰硬直、武器下垂",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick archer with a leaf-green hood and cloak, a leather quiver holding three red-fletched arrows, a wooden recurve bow with a cream string, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nstaggers backward, arms raised defensively, eyes shut, weapon lowered\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, impact lines, screen shake lines",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "green #83C46C",
+          "green shade #4E8C3F",
+          "wood #7A5130",
+          "fletching #EF5E3C",
+          "face #F6EEDC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "hero_archer_death_2f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "弓手·英雄阵亡（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "drops to one knee, weapon point resting on the ground, head bowed, eyes closed",
+        "collapses sideways onto the ground, limbs relaxed, eyes closed, no gore"
+      ],
+      "pose_summary": "踉跄跪地 → 侧倒躺平",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick archer with a leaf-green hood and cloak, a leather quiver holding three red-fletched arrows, a wooden recurve bow with a cream string, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nframe 1: drops to one knee, weapon point resting on the ground, head bowed, eyes closed\nframe 2: collapses sideways onto the ground, limbs relaxed, eyes closed, no gore\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, gore, dismemberment, soul, grayscale",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "green #83C46C",
+          "green shade #4E8C3F",
+          "wood #7A5130",
+          "fletching #EF5E3C",
+          "face #F6EEDC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "hero_mage_attack_2f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "法师·英雄普通攻击（2 帧，前后摇各 1 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "raises the staff high, flame orb flaring, robe hem lifting, eyes focused",
+        "thrusts the staff forward, flame orb bursting, free hand extended, robe swirling"
+      ],
+      "pose_summary": "起手蓄力 → 前冲挥击",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick mage with a violet pointed hat with a gold band and a small star, an apricot robe with a brown belt, a wooden staff topped with an ember-orange flame orb, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nframe 1: raises the staff high, flame orb flaring, robe hem lifting, eyes focused\nframe 2: thrusts the staff forward, flame orb bursting, free hand extended, robe swirling\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, projectile, impact effects, dust, second character",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "violet #A97BE0",
+          "violet shade #6B47A6",
+          "robe #F3C089",
+          "flame #EF5E3C",
+          "gold #F6C45B"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "hero_mage_hit_1f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "法师·英雄受击（1 帧）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "staggers backward, arms raised defensively, eyes shut, weapon lowered"
+      ],
+      "pose_summary": "后仰硬直、武器下垂",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick mage with a violet pointed hat with a gold band and a small star, an apricot robe with a brown belt, a wooden staff topped with an ember-orange flame orb, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nstaggers backward, arms raised defensively, eyes shut, weapon lowered\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, impact lines, screen shake lines",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "violet #A97BE0",
+          "violet shade #6B47A6",
+          "robe #F3C089",
+          "flame #EF5E3C",
+          "gold #F6C45B"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "hero_mage_death_2f",
+      "priority": "P0",
+      "category": "hero",
+      "use": "法师·英雄阵亡（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "drops to one knee, weapon point resting on the ground, head bowed, eyes closed",
+        "collapses sideways onto the ground, limbs relaxed, eyes closed, no gore"
+      ],
+      "pose_summary": "踉跄跪地 → 侧倒躺平",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chibi cream chick mage with a violet pointed hat with a gold band and a small star, an apricot robe with a brown belt, a wooden staff topped with an ember-orange flame orb, a cream face, a black bead eye, and amber feet, facing right, three-quarter side view.\nframe 1: drops to one knee, weapon point resting on the ground, head bowed, eyes closed\nframe 2: collapses sideways onto the ground, limbs relaxed, eyes closed, no gore\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, gore, dismemberment, soul, grayscale",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "violet #A97BE0",
+          "violet shade #6B47A6",
+          "robe #F3C089",
+          "flame #EF5E3C",
+          "gold #F6C45B"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "武器/法杖结构完整、不穿模、不出格；握持手与道具接触自然",
+        "consistency": "三帧同一身高与配色；披风/围巾飘动方向一致"
+      }
+    },
+    {
+      "id": "enemy_skeleton_attack_2f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "骷髅兵·敌人普通攻击（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "raises the bone club overhead with both wings, jaw open, ribs rattling",
+        "slams the club down, body bent forward, feet planted"
+      ],
+      "pose_summary": "起手蓄力 → 前冲挥击",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A small cartoon skeleton chick with a bone-white skull, hollow black eye sockets with purple pinpoints, an exposed ribcage, a bone club with a wooden grip, and bony legs, facing left, three-quarter side view.\nframe 1: raises the bone club overhead with both wings, jaw open, ribs rattling\nframe 2: slams the club down, body bent forward, feet planted\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, projectile trail, impact effects, dust cloud",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "bone #EFE8D6",
+          "bone shade #C9BFA6",
+          "wood #7A5130",
+          "eye glow #A97BE0"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "enemy_skeleton_hit_1f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "骷髅兵·敌人受击（1 帧）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "flinches backward, arms up, eyes wide, weapon loose"
+      ],
+      "pose_summary": "后仰硬直、武器下垂",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A small cartoon skeleton chick with a bone-white skull, hollow black eye sockets with purple pinpoints, an exposed ribcage, a bone club with a wooden grip, and bony legs, facing left, three-quarter side view.\nflinches backward, arms up, eyes wide, weapon loose\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, impact lines",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "bone #EFE8D6",
+          "bone shade #C9BFA6",
+          "wood #7A5130",
+          "eye glow #A97BE0"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "enemy_skeleton_death_2f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "骷髅兵·敌人阵亡（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "buckles forward, skull tilting, club dropping from its grip",
+        "collapses into a seated heap of bones, skull resting on the ground, no gore"
+      ],
+      "pose_summary": "踉跄跪地 → 侧倒躺平",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A small cartoon skeleton chick with a bone-white skull, hollow black eye sockets with purple pinpoints, an exposed ribcage, a bone club with a wooden grip, and bony legs, facing left, three-quarter side view.\nframe 1: buckles forward, skull tilting, club dropping from its grip\nframe 2: collapses into a seated heap of bones, skull resting on the ground, no gore\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, gore, bones scattered outside the silhouette",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "bone #EFE8D6",
+          "bone shade #C9BFA6",
+          "wood #7A5130",
+          "eye glow #A97BE0"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "enemy_goblin_attack_2f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "哥布林·敌人普通攻击（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "winds up the sling with a stone, body twisted back, tongue out",
+        "releases the sling forward, stone gone, arm extended, body rotated"
+      ],
+      "pose_summary": "起手蓄力 → 前冲挥击",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby bright-green goblin chick with long pointed ears, cream sclera with orange pupils, a small fang, a leather pouch, and a sling holding a grey stone, facing left, three-quarter side view.\nframe 1: winds up the sling with a stone, body twisted back, tongue out\nframe 2: releases the sling forward, stone gone, arm extended, body rotated\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, projectile trail, impact effects, dust cloud",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "skin #8FD060",
+          "skin shade #5A9436",
+          "leather #7A5130",
+          "stone #BDC9DC",
+          "pupil #F0A93C"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "enemy_goblin_hit_1f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "哥布林·敌人受击（1 帧）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "flinches backward, arms up, eyes wide, weapon loose"
+      ],
+      "pose_summary": "后仰硬直、武器下垂",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby bright-green goblin chick with long pointed ears, cream sclera with orange pupils, a small fang, a leather pouch, and a sling holding a grey stone, facing left, three-quarter side view.\nflinches backward, arms up, eyes wide, weapon loose\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, impact lines",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "skin #8FD060",
+          "skin shade #5A9436",
+          "leather #7A5130",
+          "stone #BDC9DC",
+          "pupil #F0A93C"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "enemy_goblin_death_2f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "哥布林·敌人阵亡（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "falls backward, legs up, eyes crossed, stone dropping from the sling",
+        "lies flat on its back, limbs spread, tongue out, dizzy"
+      ],
+      "pose_summary": "踉跄跪地 → 侧倒躺平",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby bright-green goblin chick with long pointed ears, cream sclera with orange pupils, a small fang, a leather pouch, and a sling holding a grey stone, facing left, three-quarter side view.\nframe 1: falls backward, legs up, eyes crossed, stone dropping from the sling\nframe 2: lies flat on its back, limbs spread, tongue out, dizzy\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, gore, bones scattered outside the silhouette",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "skin #8FD060",
+          "skin shade #5A9436",
+          "leather #7A5130",
+          "stone #BDC9DC",
+          "pupil #F0A93C"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "enemy_runner_attack_2f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "疾行鬼·敌人普通攻击（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "crouches low, scarf trailing, ready to dash, eyes narrowed",
+        "lunges forward shoulder-first, legs stretched, scarf streaming"
+      ],
+      "pose_summary": "起手蓄力 → 前冲挥击",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A slim yellow-green goblin chick runner leaning forward, with a red scarf streaming behind, wide eyes, long thin legs, and small dust puffs, facing left, three-quarter side view.\nframe 1: crouches low, scarf trailing, ready to dash, eyes narrowed\nframe 2: lunges forward shoulder-first, legs stretched, scarf streaming\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, projectile trail, impact effects, dust cloud",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #CFD66C",
+          "shade #96A044",
+          "scarf #EF5E3C",
+          "beak #F6C45B"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "enemy_runner_hit_1f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "疾行鬼·敌人受击（1 帧）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "flinches backward, arms up, eyes wide, weapon loose"
+      ],
+      "pose_summary": "后仰硬直、武器下垂",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A slim yellow-green goblin chick runner leaning forward, with a red scarf streaming behind, wide eyes, long thin legs, and small dust puffs, facing left, three-quarter side view.\nflinches backward, arms up, eyes wide, weapon loose\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, wound, impact lines",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #CFD66C",
+          "shade #96A044",
+          "scarf #EF5E3C",
+          "beak #F6C45B"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "enemy_runner_death_2f",
+      "priority": "P0",
+      "category": "enemy",
+      "use": "疾行鬼·敌人阵亡（2 帧）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "trips forward, scarf tangled, arms flailing",
+        "sprawls face-down on the ground, legs tangled, scarf draped over its head"
+      ],
+      "pose_summary": "踉跄跪地 → 侧倒躺平",
+      "facing": "facing left, three-quarter side view",
+      "facing_cn": "朝左，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A slim yellow-green goblin chick runner leaning forward, with a red scarf streaming behind, wide eyes, long thin legs, and small dust puffs, facing left, three-quarter side view.\nframe 1: trips forward, scarf tangled, arms flailing\nframe 2: sprawls face-down on the ground, legs tangled, scarf draped over its head\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, gore, bones scattered outside the silhouette",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #CFD66C",
+          "shade #96A044",
+          "scarf #EF5E3C",
+          "beak #F6C45B"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "weapon": "骨棒/投石索/围巾结构完整，不穿模；投石索释放帧不再出现石块",
+        "consistency": "与同角色 idle 同一比例与配色"
+      }
+    },
+    {
+      "id": "boss_goblin_king_idle_2f",
+      "priority": "P0",
+      "category": "boss",
+      "use": "哥布林王·Boss 待机呼吸（2 帧循环）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "stands heavy with the giant bone club resting on one shoulder, chest rising, cape swaying",
+        "settles lower with a slow exhale, club tapping the ground, crown glinting"
+      ],
+      "pose_summary": "站立呼吸 → 重心/羽毛微动",
+      "facing": "facing left, three-quarter front view, low camera angle to feel huge",
+      "facing_cn": "朝左，3/4 前视，低机位强调巨大",
+      "background": "transparent",
+      "prompt": "A giant goblin king chick, about 2.2x the size of a normal goblin, deep leaf-green skin, a heavy round body, long pointed ears with gold hoop earrings, a three-point gold crown with a red gem, a leather chest strap, bone shoulder pauldrons, a bone necklace, a tattered violet cape, orange-red eyes, small tusks, and a giant bone club with a wooden handle and iron studs, facing left, three-quarter front view, low camera angle to feel huge.\nframe 1: stands heavy with the giant bone club resting on one shoulder, chest rising, cape swaying\nframe 2: settles lower with a slow exhale, club tapping the ground, crown glinting\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, minions, background, ground",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "skin #6FAE4E",
+          "skin shade #4E8C3F",
+          "crown #F6C45B",
+          "cape #6B47A6",
+          "leather #8A5A32",
+          "bone #EFE8D6",
+          "club wood #7A5130",
+          "iron #BDC9DC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "scale": "同一 sheet 内体型恒定；比普通哥布林高约 2.2 倍（靠体块与镜头表现，不靠拉长腿）",
+        "weapon": "巨骨棒始终由手握住，起手/砸地/收招三帧运动轨迹连贯",
+        "crown": "王冠在受击与死亡帧可倾斜但不脱落，除非死亡最后一帧明确滚落"
+      }
+    },
+    {
+      "id": "boss_goblin_king_attack_3f",
+      "priority": "P0",
+      "category": "boss",
+      "use": "哥布林王·Boss 重击（3 帧：起手 / 砸地 / 收招）",
+      "size": [
+        1536,
+        512
+      ],
+      "cell": 512,
+      "frames": 3,
+      "poses": [
+        "raises the giant bone club overhead with both hands, leaning back, mouth open in a roar",
+        "smashes the club into the ground, body bent forward, dust burst at the impact point",
+        "recovers with the club dragging, shoulders heaving, cape settling"
+      ],
+      "pose_summary": "高举蓄力 → 砸地 → 收招",
+      "facing": "facing left, three-quarter front view, low camera angle to feel huge",
+      "facing_cn": "朝左，3/4 前视，低机位强调巨大",
+      "background": "transparent",
+      "prompt": "A giant goblin king chick, about 2.2x the size of a normal goblin, deep leaf-green skin, a heavy round body, long pointed ears with gold hoop earrings, a three-point gold crown with a red gem, a leather chest strap, bone shoulder pauldrons, a bone necklace, a tattered violet cape, orange-red eyes, small tusks, and a giant bone club with a wooden handle and iron studs, facing left, three-quarter front view, low camera angle to feel huge.\nframe 1: raises the giant bone club overhead with both hands, leaning back, mouth open in a roar\nframe 2: smashes the club into the ground, body bent forward, dust burst at the impact point\nframe 3: recovers with the club dragging, shoulders heaving, cape settling\nexactly 3 equal 512x512 cells laid out left to right in one horizontal strip of 1536x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, screen-wide shockwave, debris outside the sprite, minions",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "skin #6FAE4E",
+          "skin shade #4E8C3F",
+          "crown #F6C45B",
+          "cape #6B47A6",
+          "leather #8A5A32",
+          "bone #EFE8D6",
+          "club wood #7A5130",
+          "iron #BDC9DC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "scale": "同一 sheet 内体型恒定；比普通哥布林高约 2.2 倍（靠体块与镜头表现，不靠拉长腿）",
+        "weapon": "巨骨棒始终由手握住，起手/砸地/收招三帧运动轨迹连贯",
+        "crown": "王冠在受击与死亡帧可倾斜但不脱落，除非死亡最后一帧明确滚落"
+      }
+    },
+    {
+      "id": "boss_goblin_king_hit_1f",
+      "priority": "P0",
+      "category": "boss",
+      "use": "哥布林王·Boss 受击（1 帧）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "staggers back, crown slipping, one knee bent, club swinging wide, eyes shut"
+      ],
+      "pose_summary": "后仰踉跄、王冠歪斜",
+      "facing": "facing left, three-quarter front view, low camera angle to feel huge",
+      "facing_cn": "朝左，3/4 前视，低机位强调巨大",
+      "background": "transparent",
+      "prompt": "A giant goblin king chick, about 2.2x the size of a normal goblin, deep leaf-green skin, a heavy round body, long pointed ears with gold hoop earrings, a three-point gold crown with a red gem, a leather chest strap, bone shoulder pauldrons, a bone necklace, a tattered violet cape, orange-red eyes, small tusks, and a giant bone club with a wooden handle and iron studs, facing left, three-quarter front view, low camera angle to feel huge.\nstaggers back, crown slipping, one knee bent, club swinging wide, eyes shut\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, cracked crown, impact lines",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "skin #6FAE4E",
+          "skin shade #4E8C3F",
+          "crown #F6C45B",
+          "cape #6B47A6",
+          "leather #8A5A32",
+          "bone #EFE8D6",
+          "club wood #7A5130",
+          "iron #BDC9DC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "scale": "同一 sheet 内体型恒定；比普通哥布林高约 2.2 倍（靠体块与镜头表现，不靠拉长腿）",
+        "weapon": "巨骨棒始终由手握住，起手/砸地/收招三帧运动轨迹连贯",
+        "crown": "王冠在受击与死亡帧可倾斜但不脱落，除非死亡最后一帧明确滚落"
+      }
+    },
+    {
+      "id": "boss_goblin_king_death_3f",
+      "priority": "P0",
+      "category": "boss",
+      "use": "哥布林王·Boss 阵亡（3 帧）",
+      "size": [
+        1536,
+        512
+      ],
+      "cell": 512,
+      "frames": 3,
+      "poses": [
+        "drops to one knee, club falling from its grip, crown tilting forward",
+        "falls backward, arms spread, club rolling away, crown off-center",
+        "lies still on its back, eyes closed, cape spread, no gore"
+      ],
+      "pose_summary": "跪地 → 后倒 → 躺平静止",
+      "facing": "facing left, three-quarter front view, low camera angle to feel huge",
+      "facing_cn": "朝左，3/4 前视，低机位强调巨大",
+      "background": "transparent",
+      "prompt": "A giant goblin king chick, about 2.2x the size of a normal goblin, deep leaf-green skin, a heavy round body, long pointed ears with gold hoop earrings, a three-point gold crown with a red gem, a leather chest strap, bone shoulder pauldrons, a bone necklace, a tattered violet cape, orange-red eyes, small tusks, and a giant bone club with a wooden handle and iron studs, facing left, three-quarter front view, low camera angle to feel huge.\nframe 1: drops to one knee, club falling from its grip, crown tilting forward\nframe 2: falls backward, arms spread, club rolling away, crown off-center\nframe 3: lies still on its back, eyes closed, cape spread, no gore\nexactly 3 equal 512x512 cells laid out left to right in one horizontal strip of 1536x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, no blood, no gore, no dismemberment, no grayscale",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "skin #6FAE4E",
+          "skin shade #4E8C3F",
+          "crown #F6C45B",
+          "cape #6B47A6",
+          "leather #8A5A32",
+          "bone #EFE8D6",
+          "club wood #7A5130",
+          "iron #BDC9DC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "scale": "同一 sheet 内体型恒定；比普通哥布林高约 2.2 倍（靠体块与镜头表现，不靠拉长腿）",
+        "weapon": "巨骨棒始终由手握住，起手/砸地/收招三帧运动轨迹连贯",
+        "crown": "王冠在受击与死亡帧可倾斜但不脱落，除非死亡最后一帧明确滚落"
+      }
+    },
+    {
+      "id": "keyart_shop_1920x1080",
+      "priority": "P1",
+      "category": "keyart",
+      "use": "商店界面主视觉底图（1920×1080，左侧留 UI 文案区）",
+      "size": [
+        1920,
+        1080
+      ],
+      "cell": null,
+      "frames": 1,
+      "poses": [
+        "single wide illustration, no frame sequence"
+      ],
+      "facing": "characters face right/front, clustered right of center",
+      "facing_cn": "角色朝右/正面，聚集在画面偏右",
+      "background": "opaque",
+      "prompt": "Wide 1920x1080 key art for a cozy incremental game shop. A sunny storybook courtyard with a wooden henhouse shop at right of center: a counter with wicker baskets of cream, gold and rainbow eggs, bundles of golden feathers, feed sacks, potion bottles and a small brass scale. Three chibi chick heroes pose proudly in front of the counter: a cream knight in a steel helmet with a blue plume and a round blue shield, a cream archer in a green hood with a wooden bow, and a cream mage in a violet pointed hat with a flame staff. Three hens (cream-white, flame-orange, golden with a small crown) wander around straw nests at the left of the counter. High-key daylight, warm gold palette (#F6C45B, #FFE49C, #C88A2C, #F6EEDC), soft cel shading, thick dark-brown outlines on characters, storybook charm, gentle green hills and a stone wall in the distance. Keep the left 38% calm and low-detail (grass, stone wall, soft sky) as negative space for UI copy; keep the bottom 12% free of important detail. No text, no logo, no watermark, no UI elements.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, texture noise, painterly blur, soft focus, depth of field, cropped characters, cut-off heads, extra limbs, deformed beaks, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, UI, HUD, buttons, price tags, speech bubbles, gore, blood, motion blur, lens flare, neon glow, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, duplicate characters, wrong character designs, crowded composition, dark lighting, night scene, rain, realistic humans, anime human faces, detailed boss face, boss fully in frame",
+      "acceptance": {
+        "composition": "左 38% 为干净留白（可放中文标题/价格），主体在右侧 62%；底部 12% 无关键信息",
+        "palette": [
+          "#F6C45B",
+          "#FFE49C",
+          "#C88A2C",
+          "#F6EEDC",
+          "#87C468",
+          "#BDC9DC"
+        ],
+        "outline": "角色描边 4~6px（1920 宽），场景描边更细；角色与背景必须能分层区分",
+        "characters": "三名英雄与三只母鸡的配色、装备、体型与工单角色设定一致，不得增删角色",
+        "lighting": "高调白天，右上主光；暗部只用压边暗角与局部投影，不整体压暗",
+        "no_text": "无文字、无 logo、无水印、无按钮/价格牌/对话气泡",
+        "resolution": "1920×1080，sRGB；如需 2x 可出 3840×2160"
+      },
+      "pose_summary": "单幅插画"
+    },
+    {
+      "id": "promo_16x9_1920x1080",
+      "priority": "P1",
+      "category": "promo",
+      "use": "16:9 宣传图（商店页头图 / 视频封面）",
+      "size": [
+        1920,
+        1080
+      ],
+      "cell": null,
+      "frames": 1,
+      "poses": [
+        "single action illustration"
+      ],
+      "facing": "heroes moving right, boss silhouette at the right edge",
+      "facing_cn": "英雄向右推进，Boss 剪影压右边缘",
+      "background": "opaque",
+      "prompt": "16:9 promotional illustration, 1920x1080. Three chibi chick heroes (cream knight with steel helmet and blue plume, cream archer in a green hood with a wooden bow, cream mage in a violet hat with a flame staff) charge alongside three hens (cream-white, flame-orange, golden with a small crown) toward a huge goblin king silhouette on the right, cracked eggs and golden feathers flying, high-key daylight, warm gold palette, thick dark-brown outlines, soft cel shading, storybook charm. Composition: diagonal action line from lower-left to upper-right, the goblin king kept as a dark-green silhouette with gold crown and glowing orange eyes at the right edge (never fully detailed), the heroes at left-center. Keep the top-left 30% as title-safe negative space with sky and soft clouds. No text, no logo, no watermark.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, texture noise, painterly blur, soft focus, depth of field, cropped characters, cut-off heads, extra limbs, deformed beaks, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, UI, HUD, buttons, price tags, speech bubbles, gore, blood, motion blur, lens flare, neon glow, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, duplicate characters, wrong character designs, crowded composition, dark lighting, night scene, rain, realistic humans, anime human faces, detailed boss face, boss fully in frame",
+      "acceptance": {
+        "composition": "左上 30% 标题安全区无角色；右下保留动作张力；Boss 只做剪影/半剪影",
+        "palette": [
+          "#F6C45B",
+          "#FFE49C",
+          "#F6EEDC",
+          "#EF5E3C",
+          "#6FAE4E",
+          "#6B47A6"
+        ],
+        "outline": "角色描边 4~6px；Boss 剪影可无边线但需保持深绿压暗",
+        "characters": "三名英雄 + 三只母鸡的装备与配色与角色设定一致",
+        "lighting": "高调白天，右上主光，尘埃/羽毛高光克制",
+        "no_text": "无文字、无 logo、无水印",
+        "resolution": "1920×1080，sRGB"
+      },
+      "pose_summary": "单幅插画"
+    },
+    {
+      "id": "promo_1x1_1080x1080",
+      "priority": "P1",
+      "category": "promo",
+      "use": "1:1 宣传图（社媒头像 / 方形投放）",
+      "size": [
+        1080,
+        1080
+      ],
+      "cell": null,
+      "frames": 1,
+      "poses": [
+        "single group illustration, square safe crop"
+      ],
+      "facing": "trio facing viewer / slightly right",
+      "facing_cn": "三人面向观众、略微朝右",
+      "background": "opaque",
+      "prompt": "Square 1:1 promotional illustration, 1080x1080. Three chibi chick heroes (steel knight with blue plume, green archer, violet mage) stand in a tight heroic trio at the center, the archer and mage slightly behind the knight, with a cream-white hen perched on the knight's helmet and a golden crowned hen at their feet; cracked golden eggs and floating feathers around them; high-key daylight sky with soft clouds, warm gold palette, thick dark-brown outlines, soft cel shading, storybook charm. Keep a 10% safe margin on all sides, no text, no logo, no watermark.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, texture noise, painterly blur, soft focus, depth of field, cropped characters, cut-off heads, extra limbs, deformed beaks, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, UI, HUD, buttons, price tags, speech bubbles, gore, blood, motion blur, lens flare, neon glow, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, duplicate characters, wrong character designs, crowded composition, dark lighting, night scene, rain, realistic humans, anime human faces, detailed boss face, boss fully in frame",
+      "acceptance": {
+        "composition": "三人紧凑居中，裁剪成圆形头像时头部不被切；四周 10% 安全边",
+        "palette": [
+          "#F6C45B",
+          "#FFE49C",
+          "#F6EEDC",
+          "#3F63AE",
+          "#83C46C",
+          "#A97BE0"
+        ],
+        "outline": "角色描边 4~5px（1080 边长）",
+        "characters": "与角色设定一致；母鸡站在头盔上时比例不超过头盔宽度 1.5 倍",
+        "lighting": "高调白天，柔光，无强投影",
+        "no_text": "无文字、无 logo、无水印",
+        "resolution": "1080×1080，sRGB"
+      },
+      "pose_summary": "单幅插画"
+    },
+    {
+      "id": "hen_normal_idle_hd_2f",
+      "priority": "P2",
+      "category": "hen_hd",
+      "use": "土鸡·高精度待机（替换 256 矢量版）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "stands relaxed with a slow breath, chest rising, tail feathers settling",
+        "blinks and tilts the head slightly, weight shifting to the other foot"
+      ],
+      "pose_summary": "站立呼吸 → 眨眼换重心",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby cream-white cartoon hen chick with a round body, three pointed tail feathers, a small leaf-shaped wing, a bright red scalloped comb and wattle, a golden triangular beak, a round black bead eye with a white catchlight, and warm amber legs with three toes, facing right, three-quarter side view.\nframe 1: stands relaxed with a slow breath, chest rising, tail feathers settling\nframe 2: blinks and tilts the head slightly, weight shifting to the other foot\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, egg, nest",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F6EEDC",
+          "shade #DCCCAE",
+          "comb #D9483B",
+          "beak #F6C45B",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "resolution": "512×512 单元；缩小到 256 后描边仍为 4px（1.5%）",
+        "detail": "允许比 P0 多一层羽毛分组与次表面暖色，但不得改变剪影",
+        "consistency": "与 P0 动作帧同一结构，可直接混用"
+      }
+    },
+    {
+      "id": "hen_fire_idle_hd_2f",
+      "priority": "P2",
+      "category": "hen_hd",
+      "use": "火鸡·高精度待机（替换 256 矢量版）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "stands relaxed with a slow breath, chest rising, tail feathers settling",
+        "blinks and tilts the head slightly, weight shifting to the other foot"
+      ],
+      "pose_summary": "站立呼吸 → 眨眼换重心",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby flame-orange cartoon hen chick with ember-tipped feathers, a flame-shaped crest and tail, a deep red comb, a golden beak, a round black bead eye, and amber legs, facing right, three-quarter side view.\nframe 1: stands relaxed with a slow breath, chest rising, tail feathers settling\nframe 2: blinks and tilts the head slightly, weight shifting to the other foot\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, egg, nest",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F2914C",
+          "shade #CE6A2E",
+          "comb #C9301F",
+          "flame tips #EF5E3C",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "resolution": "512×512 单元；缩小到 256 后描边仍为 4px（1.5%）",
+        "detail": "允许比 P0 多一层羽毛分组与次表面暖色，但不得改变剪影",
+        "consistency": "与 P0 动作帧同一结构，可直接混用"
+      }
+    },
+    {
+      "id": "hen_gold_idle_hd_2f",
+      "priority": "P2",
+      "category": "hen_hd",
+      "use": "金冠鸡·高精度待机（替换 256 矢量版）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "stands relaxed with a slow breath, chest rising, tail feathers settling",
+        "blinks and tilts the head slightly, weight shifting to the other foot"
+      ],
+      "pose_summary": "站立呼吸 → 眨眼换重心",
+      "facing": "facing right, three-quarter side view",
+      "facing_cn": "朝右，3/4 侧视",
+      "background": "transparent",
+      "prompt": "A chubby golden cartoon hen chick with metallic warm-gold feathers, a small three-point gold crown, an amber comb, a cream beak, a round black bead eye, and amber legs, facing right, three-quarter side view.\nframe 1: stands relaxed with a slow breath, chest rising, tail feathers settling\nframe 2: blinks and tilts the head slightly, weight shifting to the other foot\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, egg, nest",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "body #F7CF63",
+          "shade #D9A63B",
+          "comb #C97A1E",
+          "crown #FFE49C",
+          "legs #E8A445"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "resolution": "512×512 单元；缩小到 256 后描边仍为 4px（1.5%）",
+        "detail": "允许比 P0 多一层羽毛分组与次表面暖色，但不得改变剪影",
+        "consistency": "与 P0 动作帧同一结构，可直接混用"
+      }
+    },
+    {
+      "id": "hero_knight_portrait_512",
+      "priority": "P2",
+      "category": "portrait",
+      "use": "骑士·商店半身像",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "three-quarter bust portrait, confident smile, weapon visible at the edge of frame"
+      ],
+      "pose_summary": "半身像，自信微笑",
+      "facing": "facing right, chest-up composition",
+      "facing_cn": "朝右，胸部以上半身构图",
+      "background": "transparent",
+      "prompt": "A chibi cream chick knight with a brushed-steel helmet and a blue plume, a navy-blue tabard with gold trim, a round blue shield with a gold boss, a short sword with a gold crossguard, a cream face, a black bead eye, and amber feet, facing right, chest-up composition.\nthree-quarter bust portrait, confident smile, weapon visible at the edge of frame\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, full body, legs, background",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "steel #BDC9DC",
+          "steel shade #7C8BA3",
+          "tabard #3F63AE",
+          "shield #5D82BC",
+          "gold #F6C45B",
+          "face #F6EEDC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "resolution": "512×512；半身像肩部不出格",
+        "framing": "头顶留 24~40px，胸口在画面底部 15% 处裁切",
+        "expression": "友好自信，不凶恶；眼睛高光统一"
+      }
+    },
+    {
+      "id": "hero_archer_portrait_512",
+      "priority": "P2",
+      "category": "portrait",
+      "use": "弓手·商店半身像",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "three-quarter bust portrait, confident smile, weapon visible at the edge of frame"
+      ],
+      "pose_summary": "半身像，自信微笑",
+      "facing": "facing right, chest-up composition",
+      "facing_cn": "朝右，胸部以上半身构图",
+      "background": "transparent",
+      "prompt": "A chibi cream chick archer with a leaf-green hood and cloak, a leather quiver holding three red-fletched arrows, a wooden recurve bow with a cream string, a cream face, a black bead eye, and amber feet, facing right, chest-up composition.\nthree-quarter bust portrait, confident smile, weapon visible at the edge of frame\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, full body, legs, background",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "green #83C46C",
+          "green shade #4E8C3F",
+          "wood #7A5130",
+          "fletching #EF5E3C",
+          "face #F6EEDC"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "resolution": "512×512；半身像肩部不出格",
+        "framing": "头顶留 24~40px，胸口在画面底部 15% 处裁切",
+        "expression": "友好自信，不凶恶；眼睛高光统一"
+      }
+    },
+    {
+      "id": "hero_mage_portrait_512",
+      "priority": "P2",
+      "category": "portrait",
+      "use": "法师·商店半身像",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "three-quarter bust portrait, confident smile, weapon visible at the edge of frame"
+      ],
+      "pose_summary": "半身像，自信微笑",
+      "facing": "facing right, chest-up composition",
+      "facing_cn": "朝右，胸部以上半身构图",
+      "background": "transparent",
+      "prompt": "A chibi cream chick mage with a violet pointed hat with a gold band and a small star, an apricot robe with a brown belt, a wooden staff topped with an ember-orange flame orb, a cream face, a black bead eye, and amber feet, facing right, chest-up composition.\nthree-quarter bust portrait, confident smile, weapon visible at the edge of frame\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, full body, legs, background",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "violet #A97BE0",
+          "violet shade #6B47A6",
+          "robe #F3C089",
+          "flame #EF5E3C",
+          "gold #F6C45B"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "resolution": "512×512；半身像肩部不出格",
+        "framing": "头顶留 24~40px，胸口在画面底部 15% 处裁切",
+        "expression": "友好自信，不凶恶；眼睛高光统一"
+      }
+    },
+    {
+      "id": "boss_bone_lord_idle_2f",
+      "priority": "P2",
+      "category": "boss",
+      "use": "骨冠鸡王待机（备选 Boss）",
+      "size": [
+        1024,
+        512
+      ],
+      "cell": 512,
+      "frames": 2,
+      "poses": [
+        "stands tall with the bone hammer resting on the ground, violet cape swaying",
+        "shifts weight, skull tilting, eye pinpoints flaring"
+      ],
+      "pose_summary": "站立呼吸 → 重心/羽毛微动",
+      "facing": "facing left, three-quarter front view",
+      "facing_cn": "朝左，3/4 前视",
+      "background": "transparent",
+      "prompt": "A giant skeleton rooster king with a bone-white skull head, hollow eye sockets with violet pinpoints, a five-point gold crown, bone shoulder pauldrons, a violet cape, and a huge bone hammer, facing left, three-quarter front view.\nframe 1: stands tall with the bone hammer resting on the ground, violet cape swaying\nframe 2: shifts weight, skull tilting, eye pinpoints flaring\nexactly 2 equal 512x512 cells laid out left to right in one horizontal strip of 1024x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, minions",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "bone #EFE8D6",
+          "bone shade #C9BFA6",
+          "crown #F6C45B",
+          "cape #6B47A6",
+          "iron #BDC9DC",
+          "wood #7A5130"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "role": "作为哥布林王的备选 Boss，体型与镜头一致（512 单元，占高 78%）",
+        "consistency": "与现有 256 矢量版骨冠鸡王结构一致：五尖冠、紫披风、巨骨锤",
+        "weapon": "骨锤始终被握住，运动连贯"
+      }
+    },
+    {
+      "id": "boss_bone_lord_attack_3f",
+      "priority": "P2",
+      "category": "boss",
+      "use": "骨冠鸡王重击（备选 Boss）",
+      "size": [
+        1536,
+        512
+      ],
+      "cell": 512,
+      "frames": 3,
+      "poses": [
+        "raises the bone hammer overhead, crown glinting, cape spread",
+        "slams the hammer down, bone dust bursting at the impact point",
+        "recovers, hammer dragging, shoulders heaving"
+      ],
+      "pose_summary": "高举蓄力 → 砸地 → 收招",
+      "facing": "facing left, three-quarter front view",
+      "facing_cn": "朝左，3/4 前视",
+      "background": "transparent",
+      "prompt": "A giant skeleton rooster king with a bone-white skull head, hollow eye sockets with violet pinpoints, a five-point gold crown, bone shoulder pauldrons, a violet cape, and a huge bone hammer, facing left, three-quarter front view.\nframe 1: raises the bone hammer overhead, crown glinting, cape spread\nframe 2: slams the hammer down, bone dust bursting at the impact point\nframe 3: recovers, hammer dragging, shoulders heaving\nexactly 3 equal 512x512 cells laid out left to right in one horizontal strip of 1536x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, screen shockwave, bones outside the sprite",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "bone #EFE8D6",
+          "bone shade #C9BFA6",
+          "crown #F6C45B",
+          "cape #6B47A6",
+          "iron #BDC9DC",
+          "wood #7A5130"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "role": "作为哥布林王的备选 Boss，体型与镜头一致（512 单元，占高 78%）",
+        "consistency": "与现有 256 矢量版骨冠鸡王结构一致：五尖冠、紫披风、巨骨锤",
+        "weapon": "骨锤始终被握住，运动连贯"
+      }
+    },
+    {
+      "id": "boss_bone_lord_hit_1f",
+      "priority": "P2",
+      "category": "boss",
+      "use": "骨冠鸡王受击（备选 Boss）",
+      "size": [
+        512,
+        512
+      ],
+      "cell": 512,
+      "frames": 1,
+      "poses": [
+        "staggers back, crown tilting, one knee bent, hammer swinging wide"
+      ],
+      "pose_summary": "后仰硬直、武器下垂",
+      "facing": "facing left, three-quarter front view",
+      "facing_cn": "朝左，3/4 前视",
+      "background": "transparent",
+      "prompt": "A giant skeleton rooster king with a bone-white skull head, hollow eye sockets with violet pinpoints, a five-point gold crown, bone shoulder pauldrons, a violet cape, and a huge bone hammer, facing left, three-quarter front view.\nstaggers back, crown tilting, one knee bent, hammer swinging wide\nsingle pose, one 512x512 cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, blood, cracked skull",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "bone #EFE8D6",
+          "bone shade #C9BFA6",
+          "crown #F6C45B",
+          "cape #6B47A6",
+          "iron #BDC9DC",
+          "wood #7A5130"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "role": "作为哥布林王的备选 Boss，体型与镜头一致（512 单元，占高 78%）",
+        "consistency": "与现有 256 矢量版骨冠鸡王结构一致：五尖冠、紫披风、巨骨锤",
+        "weapon": "骨锤始终被握住，运动连贯"
+      }
+    },
+    {
+      "id": "boss_bone_lord_death_3f",
+      "priority": "P2",
+      "category": "boss",
+      "use": "骨冠鸡王阵亡（备选 Boss）",
+      "size": [
+        1536,
+        512
+      ],
+      "cell": 512,
+      "frames": 3,
+      "poses": [
+        "drops to one knee, hammer slipping from its grip",
+        "falls backward, cape spreading, crown off-center",
+        "lies still, eye lights out, no gore"
+      ],
+      "pose_summary": "跪地 → 后倒 → 躺平静止",
+      "facing": "facing left, three-quarter front view",
+      "facing_cn": "朝左，3/4 前视",
+      "background": "transparent",
+      "prompt": "A giant skeleton rooster king with a bone-white skull head, hollow eye sockets with violet pinpoints, a five-point gold crown, bone shoulder pauldrons, a violet cape, and a huge bone hammer, facing left, three-quarter front view.\nframe 1: drops to one knee, hammer slipping from its grip\nframe 2: falls backward, cape spreading, crown off-center\nframe 3: lies still, eye lights out, no gore\nexactly 3 equal 512x512 cells laid out left to right in one horizontal strip of 1536x512px, identical character scale and anchor in every cell. Thick dark-brown outline #33200F (8px at 512px height), flat cel shading with a soft warm rim light from the upper right, high-key daylight, warm gold palette (#F6EEDC, #F6C45B, #FFE49C, #C88A2C, #EF5E3C), short soft contact shadow under the feet, fully transparent background, no text, no watermark, no UI.",
+      "negative": "photorealistic, 3d render, glossy plastic, anime moe face, human anatomy, realistic feathers or fur, fabric texture noise, painterly blur, soft focus, depth of field, background scenery, ground plane, multiple characters, cropped feet, cut-off body, extra limbs, extra wings, extra toes, deformed beak, asymmetrical eyes, white halo, jpeg artifacts, text, letters, numbers, watermark, signature, logo, frame, border, UI, HUD, icons in corners, gore, blood, wounds, motion blur, lens flare, neon glow, rim light on the whole body, underexposed, night lighting, teal-orange color grade, oversaturated cyan or magenta, no blood, no gore, no dismemberment",
+      "acceptance": {
+        "outline": "深棕 #33200F，8px @512 单元（占角色高度 1.5~1.7%），圆角连接；缩小到 128px 后仍为连续实线，无断线/毛边",
+        "palette": [
+          "bone #EFE8D6",
+          "bone shade #C9BFA6",
+          "crown #F6C45B",
+          "cape #6B47A6",
+          "iron #BDC9DC",
+          "wood #7A5130"
+        ],
+        "shading": "每材质 2~3 个色阶，右上暖色轮廓光；不允许噪点纹理、照片级羽纹或大面积渐变",
+        "silhouette": "缩到 25%（128px）仍能凭剪影识别；单一主剪影 + 一个识别色",
+        "baseline": "脚底/最低点位于每格 y=436±1（约 85% 高度）；同 sheet 各帧基线误差 ≤1px",
+        "margins": "四周留白 ≥24px；武器、尾羽、披风不得出格",
+        "alignment": "各帧水平中心误差 ≤4px，角色高度占 cell 72~82%，禁止镜头漂移或缩放变化",
+        "alpha": "RGBA 透明背景；边缘无白边、无半透明灰边；若模型只能出背景，请用纯洋红 #FF00FF 平涂并标注，便于抠图",
+        "no_text": "画面内无文字、数字、水印、签名、边框、UI 元素",
+        "shadow": "接地柔和椭圆阴影，黑色 22~28% 不透明度，不描边，所有帧位置一致",
+        "role": "作为哥布林王的备选 Boss，体型与镜头一致（512 单元，占高 78%）",
+        "consistency": "与现有 256 矢量版骨冠鸡王结构一致：五尖冠、紫披风、巨骨锤",
+        "weapon": "骨锤始终被握住，运动连贯"
+      }
+    }
+  ]
+}

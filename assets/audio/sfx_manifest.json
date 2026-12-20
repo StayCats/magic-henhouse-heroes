@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "note": "当前全部由 AudioManager.gd 实时合成。替换为音频文件时保持同名 key，建议放到 assets/audio/sfx/<id>.wav 并在 AudioManager._build_cache 改为 preload。",
+  "common": {
+    "bus": "Master",
+    "loop": false,
+    "format": "wav_16bit_44k"
+  },
+  "sfx": [
+    {
+      "id": "crack_1",
+      "trigger": "砸蛋第 1 段（裂纹）",
+      "style": "短促木质「咔」+ 低频撞击",
+      "duration_ms": 180,
+      "layers": [
+        "wood_tick",
+        "stone_hit"
+      ],
+      "target_path": "res://assets/audio/sfx/crack_1.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "crack_2",
+      "trigger": "砸蛋第 2 段（裂纹加深）",
+      "style": "同源升调，混入碎壳",
+      "duration_ms": 200,
+      "layers": [
+        "wood_tick",
+        "shell_crack"
+      ],
+      "target_path": "res://assets/audio/sfx/crack_2.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "crack_3",
+      "trigger": "砸蛋第 3 段（破壳）",
+      "style": "明亮的碎壳爆点 + 金色余韵",
+      "duration_ms": 320,
+      "layers": [
+        "shell_break",
+        "sparkle"
+      ],
+      "target_path": "res://assets/audio/sfx/crack_3.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "hatch",
+      "trigger": "破壳出生 / 英雄登场",
+      "style": "上行琶音 + 羽毛扑扇",
+      "duration_ms": 420,
+      "layers": [
+        "chick_chirp",
+        "harp_up"
+      ],
+      "target_path": "res://assets/audio/sfx/hatch.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.06
+    },
+    {
+      "id": "coin",
+      "trigger": "掉落物入袋",
+      "style": "短促金币叮声，随机微调音高",
+      "duration_ms": 160,
+      "layers": [
+        "coin_ting"
+      ],
+      "target_path": "res://assets/audio/sfx/coin.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.06
+    },
+    {
+      "id": "craft",
+      "trigger": "合成魔法饲料",
+      "style": "锅具气泡 + 上行三音",
+      "duration_ms": 380,
+      "layers": [
+        "bubble",
+        "marimba"
+      ],
+      "target_path": "res://assets/audio/sfx/craft.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "tech",
+      "trigger": "科技节点点亮",
+      "style": "水晶共鸣长音 + 高频闪光",
+      "duration_ms": 520,
+      "layers": [
+        "crystal",
+        "shimmer"
+      ],
+      "target_path": "res://assets/audio/sfx/tech.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "error",
+      "trigger": "操作失败 / 耐久告警",
+      "style": "下行钝音，不刺耳",
+      "duration_ms": 220,
+      "layers": [
+        "low_thud"
+      ],
+      "target_path": "res://assets/audio/sfx/error.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "feed",
+      "trigger": "投喂母鸡",
+      "style": "满足的咯咯声 + 咀嚼",
+      "duration_ms": 260,
+      "layers": [
+        "cluck_soft",
+        "chew"
+      ],
+      "target_path": "res://assets/audio/sfx/feed.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "lay",
+      "trigger": "母鸡下蛋",
+      "style": "短促「咕」+ 蛋壳轻碰",
+      "duration_ms": 220,
+      "layers": [
+        "cluck_low",
+        "egg_tap"
+      ],
+      "target_path": "res://assets/audio/sfx/lay.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "click",
+      "trigger": "按钮点击",
+      "style": "干脆的 UI 点击",
+      "duration_ms": 90,
+      "layers": [
+        "ui_tick"
+      ],
+      "target_path": "res://assets/audio/sfx/click.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    },
+    {
+      "id": "hit",
+      "trigger": "近战命中",
+      "style": "钝击 + 轻微碎裂",
+      "duration_ms": 110,
+      "layers": [
+        "punch",
+        "debris"
+      ],
+      "target_path": "res://assets/audio/sfx/hit.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.06
+    },
+    {
+      "id": "merge",
+      "trigger": "3 合 1 升星 / 狂暴触发",
+      "style": "上行和声 + 火焰呼啸",
+      "duration_ms": 480,
+      "layers": [
+        "chord_up",
+        "fire_whoosh"
+      ],
+      "target_path": "res://assets/audio/sfx/merge.wav",
+      "volume_db": -6,
+      "pitch_jitter": 0.0
+    }
+  ],
+  "music": {
+    "battle_loop": {
+      "length_s": 60,
+      "bpm": 104,
+      "style": "轻快民谣 + 拨弦 + 木琴，暗色但不压抑"
+    },
+    "tech_loop": {
+      "length_s": 45,
+      "bpm": 84,
+      "style": "温暖合成器铺底 + 竖琴，成长感"
+    }
+  }
+}

@@ -14,6 +14,12 @@ var _wobble: float = 0.0
 var _spawn_scale: float = 0.2
 var _hatched: bool = false
 var _rolling: bool = false
+var _body_sprite: Sprite2D
+var _crack_sprite: Sprite2D
+
+# 蛋贴图 128 画布，内容约 110×116；按 12 格 94px 间距取 1.0，避免相邻蛋互相遮挡
+const BODY_SCALE := 1.0
+const GIANT_SCALE := 1.5
 
 
 func setup(egg_spec: Dictionary, slot: int) -> void:
@@ -24,7 +30,47 @@ func setup(egg_spec: Dictionary, slot: int) -> void:
 	slot_index = slot
 	var giant := bool(spec.get("giant", false))
 	hit_radius = 64.0 * (1.4 if giant else 1.0)
+	if _body_sprite != null:
+		_apply_textures()
 	queue_redraw()
+
+
+func _ready() -> void:
+	_body_sprite = Sprite2D.new()
+	_body_sprite.light_mask = 1
+	# 蛋体压到信息层（剩余敲击 pips）之下，避免巨蛋 1.5 倍体型遮住 pips
+	_body_sprite.z_index = -2
+	add_child(_body_sprite)
+	_crack_sprite = Sprite2D.new()
+	_crack_sprite.light_mask = 1
+	# 裂纹要盖住蛋体，但仍位于 pips 之下
+	_crack_sprite.z_index = -1
+	add_child(_crack_sprite)
+	_apply_textures()
+	queue_redraw()
+
+
+func _apply_textures() -> void:
+	if _body_sprite == null:
+		return
+	var giant := bool(spec.get("giant", false))
+	var sprite_scale := GIANT_SCALE if giant else BODY_SCALE
+	_body_sprite.texture = ArtLibrary.egg_texture(quality, giant)
+	_body_sprite.scale = Vector2(sprite_scale, sprite_scale)
+	_crack_sprite.texture = null
+	_crack_sprite.scale = Vector2(sprite_scale * 1.02, sprite_scale * 1.02)
+	_update_crack()
+
+
+# 裂纹按 current_hits / max_hits 映射到 1~3 级叠加图
+func _update_crack() -> void:
+	if _crack_sprite == null:
+		return
+	if current_hits <= 0 or _hatched:
+		_crack_sprite.texture = null
+		return
+	var stage := clampi(int(ceil(float(current_hits) / float(max_hits) * 3.0)), 1, 3)
+	_crack_sprite.texture = ArtLibrary.crack_texture(stage)
 
 
 func roll_to(target: Vector2, duration: float = 0.42) -> void:
@@ -39,7 +85,25 @@ func _process(delta: float) -> void:
 	_time += delta
 	_wobble = maxf(0.0, _wobble - delta * 3.4)
 	_spawn_scale = minf(1.0, _spawn_scale + delta * 6.0)
+	_update_sprite_pose()
 	queue_redraw()
+
+
+func _update_sprite_pose() -> void:
+	if _body_sprite == null:
+		return
+	var shake := sin(_time * 60.0) * _wobble * 3.0
+	var rot := sin(_time * 34.0) * _wobble * 0.06
+	var bob := sin(_time * 2.6 + float(slot_index)) * 2.0
+	var grow := maxf(0.2, _spawn_scale)
+	var giant := bool(spec.get("giant", false))
+	var base_scale := (GIANT_SCALE if giant else BODY_SCALE) * grow
+	_body_sprite.position = Vector2(shake, bob)
+	_body_sprite.rotation = rot
+	_body_sprite.scale = Vector2(base_scale, base_scale)
+	_crack_sprite.position = Vector2(shake, bob)
+	_crack_sprite.rotation = rot
+	_crack_sprite.scale = Vector2(base_scale * 1.02, base_scale * 1.02)
 
 
 func take_hammer_hit(damage: int, is_splash: bool = false) -> void:
@@ -48,6 +112,7 @@ func take_hammer_hit(damage: int, is_splash: bool = false) -> void:
 	current_hits += damage
 	_wobble = 1.0
 	AudioManager.play_crack_sfx(current_hits)
+	_update_crack()
 
 	# 锤击溅射：仅玩家主动砸击时向周围蛋扩散冲击波
 	if not is_splash:
@@ -79,44 +144,10 @@ func contains_point(world_pos: Vector2) -> bool:
 	return global_position.distance_to(world_pos) <= hit_radius
 
 
-func _egg_color() -> Color:
-	match quality:
-		1:
-			return Color(0.976, 0.808, 0.353)
-		2:
-			return Color(0.792, 0.647, 0.965)
-		_:
-			return Color(0.973, 0.949, 0.878)
-
-
 func _draw() -> void:
+	# 蛋体与裂纹已由子 Sprite2D 承载，这里只保留动态信息层
 	var giant := bool(spec.get("giant", false))
 	var base_r := 50.0 if not giant else 70.0
-	var radius := base_r * _spawn_scale
-	var shake := sin(_time * 60.0) * _wobble * 3.0
-	var rot := sin(_time * 34.0) * _wobble * 0.06
-	var bob := sin(_time * 2.6 + float(slot_index)) * 2.0
-
-	# 影子
-	draw_set_transform(Vector2(2, base_r + 8), 0.0, Vector2(1.0, 0.32))
-	draw_circle(Vector2.ZERO, base_r * 0.95, Color(0.0, 0.0, 0.0, 0.22))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	var center := Vector2(shake, bob)
-	draw_set_transform(center, rot, Vector2(1.0, 1.18))
-	var body := _egg_color()
-	draw_circle(Vector2.ZERO, radius, body)
-	draw_circle(Vector2(-radius * 0.22, -radius * 0.26), radius * 0.5, body.lightened(0.16))
-	# 高光
-	draw_circle(Vector2(-radius * 0.34, -radius * 0.42), radius * 0.15, Color(1, 1, 1, 0.55))
-	if quality == 1:
-		draw_arc(Vector2.ZERO, radius * 0.86, 0.0, TAU, 32, Color(1.0, 0.93, 0.62, 0.9), 3.0)
-	if quality == 2:
-		draw_arc(Vector2.ZERO, radius * 0.9, 0.0, TAU, 32, Color(1.0, 0.86, 1.0, 0.9), 4.0)
-		draw_arc(Vector2.ZERO, radius * 0.72, 0.0, TAU, 32, Color(0.72, 0.52, 1.0, 0.55), 3.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-	_draw_cracks(center, radius, rot)
 
 	# 剩余敲击次数：小圆点
 	var stage := clampi(int(ceil(float(max_hits - current_hits))), 0, 8)
@@ -125,7 +156,7 @@ func _draw() -> void:
 	for i in pips_total:
 		var filled := i < stage
 		draw_circle(Vector2(start_x + float(i) * 14.0, base_r + 22.0), 4.0,
-			Color(1.0, 0.85, 0.4, 0.95) if filled else Color(1, 1, 1, 0.18))
+			Color(1.0, 0.85, 0.4, 0.95) if filled else Color(1, 1, 1, 0.3))
 
 	if bool(spec.get("double_yolk", false)):
 		draw_string(UiKit.FONT, Vector2(-30, -base_r - 24), "双黄", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
@@ -133,26 +164,3 @@ func _draw() -> void:
 	if giant:
 		draw_string(UiKit.FONT, Vector2(-38, -base_r - 22), "巨无霸", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
 			Color(0.9, 0.8, 1.0))
-
-
-func _draw_cracks(center: Vector2, radius: float, rot: float) -> void:
-	if current_hits <= 0:
-		return
-	var ratio := clampf(float(current_hits) / float(max_hits), 0.0, 1.0)
-	var crack_color := Color(0.24, 0.18, 0.20, 0.9)
-	if current_hits * 2 >= max_hits:
-		crack_color = Color(1.0, 0.82, 0.36, 0.95)
-	var patterns := [
-		[Vector2(-0.1, -0.9), Vector2(0.15, -0.35), Vector2(-0.18, 0.1)],
-		[Vector2(0.55, -0.75), Vector2(0.28, -0.28), Vector2(0.62, 0.12), Vector2(0.34, 0.55)],
-		[Vector2(-0.72, -0.35), Vector2(-0.42, 0.02), Vector2(-0.62, 0.45)],
-	]
-	var stages := clampi(int(ceil(ratio * 3.0)), 1, 3)
-	draw_set_transform(center, rot, Vector2(1.0, 1.18))
-	for s in stages:
-		var pattern: Array = patterns[s]
-		var points := PackedVector2Array()
-		for p in pattern:
-			points.append(Vector2(p.x, p.y) * radius)
-		draw_polyline(points, crack_color, 3.0, true)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

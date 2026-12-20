@@ -22,7 +22,7 @@ const UNIT_ARCHER: Resource = preload("res://resources/units/archer.tres")
 const UNIT_MAGE: Resource = preload("res://resources/units/mage.tres")
 
 const NEST_SLOTS: Array[Vector2] = [
-	Vector2(238, 322), Vector2(238, 542), Vector2(238, 762),
+	Vector2(254, 322), Vector2(254, 542), Vector2(254, 762),
 ]
 
 const EGG_SLOTS: Array[Vector2] = [
@@ -69,6 +69,10 @@ var enemies: Array = []
 
 var _hud: Variant
 var _world: Node2D
+var _backdrop: Node2D
+var _lighting: Node2D
+var _foreground: Node2D
+var _camera_time: float = 0.0
 var _egg_slot_used: Array[bool] = []
 var _spawn_timer: float = 2.2
 var _auto_hammer_timer: float = 0.0
@@ -87,7 +91,12 @@ var _hitstop_base_scale: float = 1.0
 
 func _ready() -> void:
 	_world = $World
+	_backdrop = $Backdrop
+	_lighting = $Lighting
+	_foreground = $Foreground
 	_hud = $UI/BattleHUD
+	if _lighting.has_method("set_backdrop"):
+		_lighting.set_backdrop(_backdrop)
 	for i in EGG_SLOTS.size():
 		_egg_slot_used.append(false)
 	_init_text_pool()
@@ -159,14 +168,34 @@ func _process(delta: float) -> void:
 	_update_merging(delta)
 	InventoryManager.try_auto_craft()
 
-	if _shake > 0.0:
-		_shake = maxf(0.0, _shake - delta * 26.0)
-		_world.position = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
-	elif _world.position != Vector2.ZERO:
-		_world.position = Vector2.ZERO
+	_update_camera(delta)
 
 	if time_left <= 0.0:
 		end_battle("时间到")
+
+
+# 微视差：镜头呼吸 ±3px + 鼠标偏移 ±8px；震动按 0.35 / 1.0 / 1.6 分层
+func _update_camera(delta: float) -> void:
+	if _shake > 0.0:
+		_shake = maxf(0.0, _shake - delta * 26.0)
+	var shake_vec := Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
+	_camera_time += delta
+	var breath := Vector2(sin(_camera_time * 1.1), sin(_camera_time * 0.73 + 1.7)) * 3.0
+	var center := get_viewport_rect().size * 0.5
+	var mouse := Vector2.ZERO
+	if center.x > 0.0 and center.y > 0.0:
+		mouse = get_viewport().get_mouse_position() - center
+		mouse = Vector2(clampf(mouse.x / center.x, -1.0, 1.0), clampf(mouse.y / center.y, -1.0, 1.0)) * 8.0
+	var shift := breath + mouse
+
+	# 战斗层只吃呼吸与震屏，保持鼠标点击/拖拽的判定与画面一致
+	_world.position = shake_vec + breath * 0.4
+	if _backdrop != null:
+		_backdrop.position = shake_vec * 0.35 - mouse * 0.35 - breath * 0.25
+	if _foreground != null and _foreground.has_method("apply_camera_shift"):
+		_foreground.apply_camera_shift(shake_vec + mouse + breath * 0.5)
+	if _lighting != null and _lighting.has_method("apply_camera_shift"):
+		_lighting.apply_camera_shift(shift + shake_vec)
 
 
 # 波次按 12 秒推进；第 5 波进入 Boss 预警
@@ -774,6 +803,10 @@ func end_battle(reason: String) -> void:
 	boss = null
 	_shake = 0.0
 	_world.position = Vector2.ZERO
+	if _backdrop != null:
+		_backdrop.position = Vector2.ZERO
+	if _foreground != null and _foreground.has_method("apply_camera_shift"):
+		_foreground.apply_camera_shift(Vector2.ZERO)
 	_world.process_mode = Node.PROCESS_MODE_DISABLED
 
 	var leftover := InventoryManager.total_materials()

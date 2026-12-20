@@ -18,6 +18,8 @@ var _title: Label
 var _level: Label
 var _cost: Label
 var _stripe: ColorRect
+var _icon: TextureRect
+var _frame: TextureRect
 var _state: String = "locked"
 var _pulse: float = 0.0
 var _hover: bool = false
@@ -48,26 +50,35 @@ func _ready() -> void:
 	_stripe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_stripe)
 
-	_title = UiKit.label(data.title, 19, UiKit.CREAM)
-	_title.position = Vector2(16, 8)
-	_title.size = Vector2(size.x - 28, 50)
+	# 科技图标 + 三态边框（96×96 原图，卡内缩到 44）
+	_icon = ArtLibrary.texture_rect(ArtLibrary.tech_texture(data.node_id), Vector2(44, 44))
+	_icon.position = Vector2(12, 16)
+	add_child(_icon)
+
+	_frame = ArtLibrary.texture_rect(ArtLibrary.frame_texture("locked"), Vector2(50, 50))
+	_frame.position = Vector2(9, 13)
+	add_child(_frame)
+
+	_title = UiKit.label(data.title, 18, UiKit.CREAM)
+	_title.position = Vector2(64, 8)
+	_title.size = Vector2(size.x - 74, 44)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.resize_font_to_fit = true
-	_title.minimum_font_size = 12
-	_title.maximum_font_size = 19
-	_title.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_title.minimum_font_size = 11
+	_title.maximum_font_size = 18
+	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_title)
 
 	_level = UiKit.label("Lv 0/1", 14, UiKit.MUTED)
-	_level.position = Vector2(16, 62)
-	_level.size = Vector2(size.x - 28, 20)
+	_level.position = Vector2(64, 54)
+	_level.size = Vector2(size.x - 74, 20)
 	_level.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_level)
 
-	_cost = UiKit.label("", 15, UiKit.GOLD)
-	_cost.position = Vector2(16, 82)
-	_cost.size = Vector2(size.x - 28, 22)
+	_cost = UiKit.label("", 14, UiKit.GOLD)
+	_cost.position = Vector2(12, 66)
+	_cost.size = Vector2(size.x - 22, 20)
 	_cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cost)
 
@@ -136,6 +147,16 @@ func refresh() -> void:
 		_cost.text = "%d 金羽毛 · 不足" % MetaProgress.cost_for(data.node_id)
 	_cost.add_theme_color_override("font_color",
 		UiKit.GOLD if affordable else Color(0.62, 0.59, 0.62))
+
+	# 三态边框 + 图标亮度：未解锁压暗，已点亮/可点亮正常，满级描金
+	var frame_state := "locked"
+	if _state == "maxed":
+		frame_state = "maxed"
+	elif _state == "available" or _state == "owned":
+		frame_state = "available"
+	_frame.texture = ArtLibrary.frame_texture(frame_state)
+	_frame.modulate = Color(1, 1, 1, 0.7 if _state == "locked" else 1.0)
+	_icon.modulate = Color(1, 1, 1, 0.6) if _state == "locked" else Color.WHITE
 
 	modulate.a = 1.0
 	pivot_offset = size * 0.5
