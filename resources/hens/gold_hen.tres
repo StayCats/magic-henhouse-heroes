@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HenData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/HenData.gd" id="1_mwcku"]
+
+[resource]
+script = ExtResource("1_mwcku")
+hen_id = "gold_hen"
+display_name = "黄金王冠鸡"
+body_color = Color(0.98, 0.82, 0.34, 1)
+accent_color = Color(0.86, 0.6, 0.16, 1)
+lay_satiety = 22.0
+base_lay_interval = 1.4
+gold_egg_chance = 0.3
+default_unit_kind = "random"
+requires_tech = "gold_hen_unlocked"
+description = "金蛋率大幅提升，稳定产出高星英雄"

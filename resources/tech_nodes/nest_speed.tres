@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_muttf"]
+
+[resource]
+script = ExtResource("1_muttf")
+node_id = "nest_speed"
+title = "营养鸡窝"
+description = "母鸡下蛋速度 +30%"
+base_cost = 20
+prerequisite_ids = Array[String](["root_hen"])
+stat_key = "lay_speed_mult"
+value_per_level = 0.3
+grid_pos = Vector2(0, -300)
+branch = "b_henhouse"

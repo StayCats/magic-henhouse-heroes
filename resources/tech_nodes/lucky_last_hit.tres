@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_jf35l"]
+
+[resource]
+script = ExtResource("1_jf35l")
+node_id = "lucky_last_hit"
+title = "幸运最后一击"
+description = "破壳时 20% 概率让破壳英雄额外提升 1 星"
+max_level = 1
+base_cost = 100
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["hammer_dmg_2"])
+stat_key = "lucky_gold_chance"
+value_per_level = 0.2
+grid_pos = Vector2(-1080, 0)
+branch = "a_hammer"

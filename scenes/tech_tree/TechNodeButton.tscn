@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/tech_tree/TechNodeButton.gd" id="1_node"]
+
+[node name="TechNodeButton" type="Control"]
+custom_minimum_size = Vector2(212, 108)
+offset_right = 212.0
+offset_bottom = 108.0
+mouse_filter = 0
+script = ExtResource("1_node")

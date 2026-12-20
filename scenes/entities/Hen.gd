@@ -1,0 +1,259 @@
+extends Node2D
+# 母鸡：吃饲料积累饱腹度 → 下蛋；支持狂暴连环下蛋与蓄力巨蛋
+# 视觉全部由 _draw 占位绘制，后续替换为 Dev B 的 2 帧贴图即可
+
+var data: HenData
+var battle: Variant
+var nest_index: int = 0
+
+var satiety: float = 0.0
+var lay_cooldown: float = 0.6
+var mods: Array[Dictionary] = []
+var rage_timer: float = 0.0
+var charge_timer: float = 0.0
+var flash: float = 0.0
+var squash: float = 0.0
+
+var _time: float = 0.0
+var _nameplate: Label
+
+
+func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:
+	data = hen_data
+	battle = battle_ref
+	nest_index = index
+	satiety = data.lay_satiety * 0.5
+	lay_cooldown = 0.6
+	if _nameplate != null:
+		_nameplate.text = data.display_name
+	queue_redraw()
+
+
+func _ready() -> void:
+	_nameplate = UiKit.label(data.display_name if data != null else "", 18, Color(1.0, 0.94, 0.82))
+	_nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_nameplate.size = Vector2(190, 26)
+	_nameplate.position = Vector2(-95, -158)
+	add_child(_nameplate)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if data == null:
+		return
+	_time += delta
+	flash = maxf(0.0, flash - delta * 3.0)
+	squash = maxf(0.0, squash - delta * 4.5)
+	lay_cooldown -= delta
+
+	if charge_timer > 0.0:
+		charge_timer -= delta
+		if charge_timer <= 0.0:
+			_lay_egg(true)
+	elif rage_timer > 0.0:
+		rage_timer = maxf(0.0, rage_timer - delta)
+		if lay_cooldown <= 0.0:
+			_lay_egg(false)
+	elif lay_cooldown <= 0.0 and satiety >= data.lay_satiety:
+		_lay_egg(false)
+
+	if _nameplate != null:
+		_nameplate.position = Vector2(-95, -158 + sin(_time * 2.0) * 1.5)
+	queue_redraw()
+
+
+func lay_interval() -> float:
+	var speed_mult := 1.0 + MetaProgress.get_stat("lay_speed_mult")
+	return data.base_lay_interval / maxf(0.4, speed_mult)
+
+
+func is_hungry() -> bool:
+	return satiety < data.lay_satiety and charge_timer <= 0.0 and rage_timer <= 0.0
+
+
+# --- 投喂 ---
+
+func feed_material(material_id: String) -> bool:
+	if data == null:
+		return false
+	if not InventoryManager.consume_material(material_id, 1):
+		return false
+	var info: Dictionary = InventoryManager.MATERIAL_INFO.get(material_id, {})
+	satiety = minf(data.max_satiety, satiety + float(info.get("satiety", 8.0)))
+	var mod: Dictionary = info.get("egg_mod", {}).duplicate()
+	if not mod.is_empty():
+		mods.append(mod)
+	AudioManager.play_feed()
+	flash = 1.0
+	squash = 1.0
+	_after_feed()
+	queue_redraw()
+	return true
+
+
+func feed_special(feed: Dictionary) -> void:
+	if data == null:
+		return
+	match String(feed.get("effect", "")):
+		"gold_corn":
+			satiety = minf(data.max_satiety, satiety + 30.0)
+			mods.append({"quality_bonus": 1})
+		"armor_knight":
+			satiety = minf(data.max_satiety, satiety + 10.0)
+			mods.append({"unit_kind": "knight", "shield": true, "hp_mult": 1.6})
+		"fire_mage":
+			satiety = minf(data.max_satiety, satiety + 10.0)
+			mods.append({"unit_kind": "mage", "splash": true})
+		"double_yolk":
+			satiety = minf(data.max_satiety, satiety + 10.0)
+			mods.append({"double_yolk": true, "atk_speed_bonus": 0.25})
+		"giant_egg":
+			charge_timer = 2.0
+		"rage_charge":
+			rage_timer = maxf(rage_timer, 3.0)
+	flash = 1.0
+	squash = 1.0
+	AudioManager.play_feed()
+	EventBus.hen_fed.emit(self, String(feed.get("name", "饲料")))
+	EventBus.toast_requested.emit("%s 吃下了 %s" % [data.display_name, String(feed.get("name", "饲料"))])
+	_after_feed()
+	queue_redraw()
+
+
+func _after_feed() -> void:
+	# 狂暴下蛋：吃满 50 饲料触发 6 秒机关枪吐蛋
+	if MetaProgress.has_stat("rage_enabled") and satiety >= data.max_satiety and rage_timer <= 0.0 and charge_timer <= 0.0:
+		rage_timer = 6.0
+		satiety = 0.0
+		AudioManager.play_merge()
+		EventBus.toast_requested.emit("%s 进入狂暴！6 秒连环下蛋" % data.display_name)
+
+
+# --- 下蛋 ---
+
+func _lay_egg(giant: bool) -> void:
+	var interval := lay_interval()
+	lay_cooldown = 0.34 if rage_timer > 0.0 else interval
+	if not giant and rage_timer <= 0.0:
+		satiety = maxf(0.0, satiety - data.lay_satiety)
+	var spec := _build_spec(giant)
+	squash = 1.0
+	AudioManager.play_lay()
+	if battle != null:
+		battle.lay_egg(self, spec)
+
+
+func _build_spec(giant: bool) -> Dictionary:
+	var mod: Dictionary = {}
+	if not mods.is_empty():
+		mod = mods.pop_front()
+
+	var quality := 0
+	if randf() < data.gold_egg_chance:
+		quality = 1
+	quality += int(mod.get("quality_bonus", 0))
+	if giant:
+		quality = 2
+	quality = clampi(quality, 0, 2)
+
+	var hits_table := [3, 5, 8]
+	var star_table := [1, 2, 3]
+	var spec := {
+		"quality": quality,
+		"max_hits": hits_table[quality],
+		"star": star_table[quality],
+		"unit_kind": String(mod.get("unit_kind", _pick_kind())),
+		"double_yolk": bool(mod.get("double_yolk", false)),
+		"shield": bool(mod.get("shield", false)),
+		"splash": bool(mod.get("splash", false)),
+		"hp_mult": float(mod.get("hp_mult", 1.0)),
+		"atk_speed_bonus": float(mod.get("atk_speed_bonus", 0.0)),
+		"giant": giant,
+		"hen_name": data.display_name,
+	}
+	if giant:
+		spec["star"] = 2
+	return spec
+
+
+func _pick_kind() -> String:
+	if data.default_unit_kind != "random":
+		return data.default_unit_kind
+	return "knight" if randf() < 0.6 else "archer"
+
+
+# --- 占位绘制 ---
+
+func _draw() -> void:
+	if data == null:
+		return
+	var bob := sin(_time * 2.2) * 2.5
+	var body_scale := Vector2(1.0 + squash * 0.10, 1.0 - squash * 0.08 + flash * 0.04)
+
+	# 影子
+	draw_set_transform(Vector2(4, 46), 0.0, Vector2(1.0, 0.34))
+	draw_circle(Vector2.ZERO, 46, Color(0.0, 0.0, 0.0, 0.2))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# 身体
+	draw_set_transform(Vector2(0, bob), 0.0, body_scale)
+	draw_circle(Vector2.ZERO, 44, data.body_color)
+	draw_circle(Vector2(-4, 10), 26, data.body_color.darkened(0.06))
+	# 翅膀
+	draw_circle(Vector2(-12, 4), 18, data.body_color.darkened(0.12))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	# 头
+	var head := Vector2(30, -36 + bob)
+	draw_circle(head, 24, data.body_color)
+	# 鸡冠
+	draw_circle(head + Vector2(-10, -20), 8, data.accent_color)
+	draw_circle(head + Vector2(2, -25), 9, data.accent_color)
+	draw_circle(head + Vector2(13, -19), 7, data.accent_color)
+	# 肉垂
+	draw_circle(head + Vector2(12, 16), 6, data.accent_color)
+	# 喙
+	draw_colored_polygon(PackedVector2Array([
+		head + Vector2(20, -2), head + Vector2(42, 5), head + Vector2(20, 12)
+	]), Color(0.965, 0.706, 0.302))
+	# 眼睛
+	draw_circle(head + Vector2(7, -6), 4.6, Color(0.145, 0.106, 0.125))
+	draw_circle(head + Vector2(8.6, -7.6), 1.6, Color(1, 1, 1))
+	# 爪
+	draw_line(Vector2(-12, 40 + bob), Vector2(-17, 52 + bob), Color(0.937, 0.627, 0.290), 4.0)
+	draw_line(Vector2(12, 40 + bob), Vector2(17, 52 + bob), Color(0.937, 0.627, 0.290), 4.0)
+	draw_line(Vector2(-17, 52 + bob), Vector2(-24, 54 + bob), Color(0.937, 0.627, 0.290), 3.0)
+	draw_line(Vector2(17, 52 + bob), Vector2(24, 54 + bob), Color(0.937, 0.627, 0.290), 3.0)
+
+	# 饱腹度条：达到下一颗蛋需求时变金色
+	var bar_w := 108.0
+	var need := maxf(1.0, data.lay_satiety)
+	var ratio := satiety / need
+	var fill := Color(0.969, 0.784, 0.361) if satiety >= need else Color(0.878, 0.706, 0.353)
+	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -110, bar_w, 14), ratio, fill)
+
+	# 饱腹度数字
+	draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -118), "%d / %d" % [int(satiety), int(need)],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.85))
+
+	# 狂暴光环
+	if rage_timer > 0.0:
+		draw_arc(Vector2(0, bob), 66, 0.0, TAU, 40, Color(1.0, 0.44, 0.18, 0.85), 4.0)
+		draw_arc(Vector2(0, bob), 76, 0.0, TAU, 40, Color(1.0, 0.72, 0.28, 0.35), 8.0)
+
+	# 蓄力巨蛋
+	if charge_timer > 0.0:
+		var charge_ratio := 1.0 - charge_timer / 2.0
+		draw_arc(Vector2(0, bob), 70, -PI * 0.5, -PI * 0.5 + TAU * charge_ratio, 40,
+			Color(0.86, 0.66, 1.0, 0.95), 6.0)
+		draw_string(UiKit.FONT, Vector2(-42, -128), "蓄力巨蛋", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+			Color(0.9, 0.78, 1.0))
+
+	# 饥饿提示
+	if is_hungry() and fmod(_time, 1.6) < 0.8:
+		draw_string(UiKit.FONT, Vector2(-58, -132), "饿了…喂我", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+			Color(1.0, 0.85, 0.55, 0.9))
+
+
+func feed_radius() -> float:
+	return 96.0

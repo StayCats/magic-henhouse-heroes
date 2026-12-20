@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_vnt51"]
+
+[resource]
+script = ExtResource("1_vnt51")
+node_id = "merge_3"
+title = "原地 3 合 1 升星"
+description = "3 个同类型同星英雄自动融合升星，变大变强"
+max_level = 1
+base_cost = 55
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["hero_training"])
+stat_key = "merge_unlocked"
+value_per_level = 1.0
+grid_pos = Vector2(560, 0)
+branch = "d_legion"

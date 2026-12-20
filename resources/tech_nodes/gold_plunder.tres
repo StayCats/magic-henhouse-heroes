@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_bt7ic"]
+
+[resource]
+script = ExtResource("1_bt7ic")
+node_id = "gold_plunder"
+title = "黄金掠夺"
+description = "击杀金羽毛 ×1.25 / ×1.55 / ×1.90（只作用于击杀收益，不含材料折算）"
+max_level = 3
+base_cost = 180
+cost_multiplier = 1.6
+prerequisite_ids = Array[String](["hourglass"])
+stat_key = "feather_multiplier"
+value_per_level = 0.0
+grid_pos = Vector2(1080, 0)
+branch = "d_legion"

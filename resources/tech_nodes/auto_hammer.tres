@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_viboh"]
+
+[resource]
+script = ExtResource("1_viboh")
+node_id = "auto_hammer"
+title = "自动敲蛋小木锤"
+description = "每 1.5 秒自动敲击一颗蛋 1 下，解放双手"
+max_level = 1
+base_cost = 150
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["lucky_last_hit"])
+stat_key = "auto_hammer_interval"
+value_per_level = 1.5
+grid_pos = Vector2(-1340, 0)
+branch = "a_hammer"

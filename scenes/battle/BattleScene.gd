@@ -1,0 +1,604 @@
+extends Node2D
+# 单局战斗主控：母鸡下蛋 → 手动砸蛋 → 英雄冲锋 → 怪物波次与掉落 → 结算
+# 场景结构：Backdrop（庭院） + World（Nests/Eggs/Heroes/Enemies/Loot/Vfx） + UI/BattleHUD
+
+const HenScene: PackedScene = preload("res://scenes/entities/Hen.tscn")
+const EggScene: PackedScene = preload("res://scenes/entities/Egg.tscn")
+const HeroScene: PackedScene = preload("res://scenes/entities/HeroUnit.tscn")
+const EnemyScene: PackedScene = preload("res://scenes/entities/EnemyUnit.tscn")
+const LootScene: PackedScene = preload("res://scenes/entities/LootOrb.tscn")
+const SplashWaveScene: PackedScene = preload("res://scenes/vfx/SplashWave.tscn")
+const HammerHitScene: PackedScene = preload("res://scenes/vfx/HammerHit.tscn")
+const FloatingTextScene: PackedScene = preload("res://scenes/vfx/FloatingText.tscn")
+const AutopilotScript: GDScript = preload("res://tools/autopilot.gd")
+
+const HEN_NORMAL: Resource = preload("res://resources/hens/normal_hen.tres")
+const HEN_FIRE: Resource = preload("res://resources/hens/fire_hen.tres")
+const HEN_GOLD: Resource = preload("res://resources/hens/gold_hen.tres")
+const UNIT_KNIGHT: Resource = preload("res://resources/units/knight.tres")
+const UNIT_ARCHER: Resource = preload("res://resources/units/archer.tres")
+const UNIT_MAGE: Resource = preload("res://resources/units/mage.tres")
+
+const NEST_SLOTS: Array[Vector2] = [
+	Vector2(238, 322), Vector2(238, 542), Vector2(238, 762),
+]
+
+const EGG_SLOTS: Array[Vector2] = [
+	Vector2(566, 320), Vector2(660, 320), Vector2(754, 320),
+	Vector2(566, 442), Vector2(660, 442), Vector2(754, 442),
+	Vector2(566, 564), Vector2(660, 564), Vector2(754, 564),
+	Vector2(566, 686), Vector2(660, 686), Vector2(754, 686),
+]
+
+const NEST_LINE_X := 600.0
+const SPAWN_X := 1800.0
+const BATTLE_SCENE_PATH := "res://scenes/battle/BattleScene.tscn"
+const TECH_TREE_SCENE_PATH := "res://scenes/tech_tree/TechTreeScene.tscn"
+
+# 鸡舍耐久：每个冲进鸡舍的敌人扣 1 点并自毁，归零立即结算（收益全额）
+const NEST_MAX_DURABILITY := 3
+# 击杀金羽毛基础值（普通 / 精英 / Boss）
+const FEATHER_BY_TIER := {"normal": 1, "elite": 3, "boss": 8}
+# 每次掉落的槽位数：第 1 槽固定谷粒，其余空位可被自动磁铁补成谷粒
+const DROP_SLOTS := 3
+
+var battle_active: bool = false
+var time_left: float = 60.0
+var total_time: float = 60.0
+var elapsed: float = 0.0
+var kills: int = 0
+var run_feathers: float = 0.0
+var nest_hp: int = NEST_MAX_DURABILITY
+var nest_hp_max: int = NEST_MAX_DURABILITY
+var wave: int = 1
+var summary: Dictionary = {}
+
+var hens: Array = []
+var eggs: Array = []
+var heroes: Array = []
+var enemies: Array = []
+
+var _hud: Variant
+var _world: Node2D
+var _egg_slot_used: Array[bool] = []
+var _spawn_timer: float = 2.2
+var _auto_hammer_timer: float = 0.0
+var _merge_timer: float = 1.0
+var _shake: float = 0.0
+var _battle_over: bool = false
+var _boss_spawned: bool = false
+
+
+func _ready() -> void:
+	_world = $World
+	_hud = $UI/BattleHUD
+	for i in EGG_SLOTS.size():
+		_egg_slot_used.append(false)
+
+	EventBus.egg_hatched.connect(_on_egg_hatched)
+	EventBus.hammer_splash_triggered.connect(_on_hammer_splash)
+	EventBus.screen_shake_requested.connect(_on_screen_shake)
+
+	InventoryManager.start_run()
+	var hen_count := _spawn_initial_hens()
+	var backdrop: Variant = $Backdrop
+	if backdrop.has_method("configure"):
+		backdrop.configure(hen_count)
+
+	total_time = MetaProgress.get_battle_duration()
+	time_left = total_time
+	nest_hp_max = NEST_MAX_DURABILITY
+	nest_hp = nest_hp_max
+	battle_active = true
+	_hud.bind(self)
+	_hud._refresh_currency()
+	EventBus.battle_started.emit()
+
+	if OS.get_cmdline_user_args().has("--autoplay"):
+		var pilot: Node = AutopilotScript.new()
+		add_child(pilot)
+
+
+func _spawn_initial_hens() -> int:
+	var extra := int(MetaProgress.get_stat("extra_nests"))
+	var count := clampi(1 + extra, 1, NEST_SLOTS.size())
+	for i in count:
+		var hen: Variant = HenScene.instantiate()
+		hen.position = NEST_SLOTS[i]
+		hen.setup(_pick_hen_data(i), self, i)
+		$World/Nests.add_child(hen)
+		hens.append(hen)
+	return count
+
+
+func _pick_hen_data(index: int) -> HenData:
+	if index == 1:
+		if MetaProgress.has_stat("gold_hen_unlocked"):
+			return HEN_GOLD as HenData
+		if MetaProgress.has_stat("fire_hen_unlocked"):
+			return HEN_FIRE as HenData
+	elif index == 2:
+		if MetaProgress.has_stat("gold_hen_unlocked"):
+			return HEN_GOLD as HenData
+		if MetaProgress.has_stat("fire_hen_unlocked"):
+			return HEN_FIRE as HenData
+	return HEN_NORMAL as HenData
+
+
+func _process(delta: float) -> void:
+	if not battle_active:
+		return
+	elapsed += delta
+	time_left = maxf(0.0, time_left - delta)
+
+	_update_spawning(delta)
+	_update_auto_hammer(delta)
+	_update_merging(delta)
+	InventoryManager.try_auto_craft()
+
+	if _shake > 0.0:
+		_shake = maxf(0.0, _shake - delta * 26.0)
+		_world.position = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
+	elif _world.position != Vector2.ZERO:
+		_world.position = Vector2.ZERO
+
+	if time_left <= 0.0:
+		end_battle("时间到")
+
+
+# --- 波次 ---
+
+func _update_spawning(delta: float) -> void:
+	_spawn_timer -= delta
+	if _spawn_timer > 0.0:
+		return
+	var pressure := clampf(elapsed / 55.0, 0.0, 1.0)
+	_spawn_timer = lerpf(3.0, 1.2, pressure) * randf_range(0.9, 1.15)
+	if enemies.size() >= 26:
+		return
+	var count := 1
+	if randf() < clampf(elapsed / 50.0, 0.0, 0.7):
+		count += 1
+	if elapsed > 35.0 and randf() < 0.3:
+		count += 1
+	for i in count:
+		_spawn_enemy(_pick_tier(i == 0))
+	var new_wave := 1 + int(elapsed / 12.0)
+	if new_wave != wave:
+		wave = new_wave
+		EventBus.wave_changed.emit(wave)
+
+
+# 第 1 只可能是精英 / Boss：40 秒后必定刷一只 Boss，20 秒后开始概率刷精英
+func _pick_tier(is_first: bool) -> String:
+	if not is_first:
+		return "normal"
+	if elapsed >= 40.0 and not _boss_spawned:
+		_boss_spawned = true
+		return "boss"
+	if elapsed >= 20.0 and randf() < 0.16:
+		return "elite"
+	return "normal"
+
+
+func _spawn_enemy(tier: String = "normal") -> void:
+	var roll := randf()
+	var kind := "skeleton"
+	if roll > 0.78:
+		kind = "runner"
+	elif roll > 0.55:
+		kind = "goblin"
+
+	var enemy: Variant = EnemyScene.instantiate()
+	enemy.position = Vector2(SPAWN_X + randf_range(0.0, 110.0), randf_range(310.0, 800.0))
+	enemy.setup(kind, 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, tier)
+	$World/Enemies.add_child(enemy)
+	enemies.append(enemy)
+	EventBus.enemy_spawned.emit(enemy)
+
+
+# --- 蛋 ---
+
+func lay_egg(hen: Variant, spec: Dictionary) -> void:
+	var slot := _find_free_egg_slot()
+	var egg: Variant = EggScene.instantiate()
+	egg.position = hen.position + Vector2(34, 18)
+	egg.setup(spec, slot)
+	$World/Eggs.add_child(egg)
+	egg.roll_to(_slot_position(slot), 0.45)
+	eggs.append(egg)
+	_egg_slot_used[slot] = true
+	EventBus.egg_laid.emit(egg)
+
+
+func _find_free_egg_slot() -> int:
+	for i in _egg_slot_used.size():
+		if not _egg_slot_used[i]:
+			return i
+	# 12 个槽位全满：允许叠放在第一格附近
+	return eggs.size() % EGG_SLOTS.size()
+
+
+func _slot_position(slot: int) -> Vector2:
+	return EGG_SLOTS[clampi(slot, 0, EGG_SLOTS.size() - 1)]
+
+
+func _refresh_egg_slots() -> void:
+	for i in _egg_slot_used.size():
+		_egg_slot_used[i] = false
+	var kept: Array[Node2D] = []
+	for egg in eggs:
+		if is_instance_valid(egg) and not egg.is_queued_for_deletion():
+			kept.append(egg)
+			var idx := int(egg.slot_index)
+			if idx >= 0 and idx < _egg_slot_used.size():
+				_egg_slot_used[idx] = true
+	eggs = kept
+
+
+func _on_egg_hatched(spec: Dictionary) -> void:
+	var spawn_pos: Vector2 = spec.get("position", Vector2(650, 480))
+	var quality := int(spec.get("quality", 0))
+	_spawn_heroes_from_egg(spec, spawn_pos)
+	spawn_splash(spawn_pos, 52.0 + quality * 18.0,
+		Color(1.0, 0.86, 0.45, 0.9) if quality == 0 else Color(1.0, 0.92, 0.6, 0.95), quality >= 1)
+	if quality >= 1:
+		_hud.flash_screen(Color(1.0, 0.86, 0.4, 0.55))
+	_refresh_egg_slots()
+
+
+func _spawn_heroes_from_egg(spec: Dictionary, spawn_pos: Vector2) -> void:
+	var unit_kind := String(spec.get("unit_kind", "knight"))
+	var unit := _unit_data_for(unit_kind)
+	var star := clampi(int(spec.get("star", 1)), 1, 3)
+	if randf() < MetaProgress.get_stat("lucky_gold_chance") and star < 3:
+		star += 1
+		spawn_floating_text(spawn_pos + Vector2(0, -70), "幸运+1星", Color(1.0, 0.9, 0.5), 20)
+
+	var count := 2 if bool(spec.get("double_yolk", false)) else 1
+	for i in count:
+		var hero: Variant = HeroScene.instantiate()
+		var offset := Vector2(-28.0 + float(i) * 56.0, (float(i) - (float(count) - 1.0) * 0.5) * 52.0)
+		hero.position = spawn_pos + offset
+		hero.setup(unit, star, spec, self)
+		$World/Heroes.add_child(hero)
+		heroes.append(hero)
+		EventBus.hero_spawned.emit(hero)
+
+
+func _unit_data_for(kind: String) -> UnitData:
+	match kind:
+		"archer":
+			return UNIT_ARCHER as UnitData
+		"mage":
+			return UNIT_MAGE as UnitData
+		_:
+			return UNIT_KNIGHT as UnitData
+
+
+# --- 砸蛋输入 ---
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not battle_active:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		try_hammer(get_global_mouse_position())
+
+
+func try_hammer(world_pos: Vector2) -> bool:
+	var target: Variant = null
+	var best := INF
+	for egg in eggs:
+		if not is_instance_valid(egg) or egg.is_queued_for_deletion():
+			continue
+		var d: float = egg.global_position.distance_to(world_pos)
+		if d <= egg.hit_radius and d < best:
+			best = d
+			target = egg
+
+	spawn_hammer_vfx(world_pos)
+	if target == null:
+		return false
+	var damage := maxi(1, int(MetaProgress.get_stat("hammer_damage")))
+	target.take_hammer_hit(damage)
+	EventBus.hammer_hit.emit(target, damage)
+	return true
+
+
+func _on_hammer_splash(source: Node, position: Vector2, radius: float) -> void:
+	spawn_splash(position, radius, Color(1.0, 0.82, 0.4, 0.85))
+	for egg in eggs:
+		if egg == source or not is_instance_valid(egg) or egg.is_queued_for_deletion():
+			continue
+		if egg.global_position.distance_to(position) <= radius:
+			egg.take_hammer_hit(1, true)
+	EventBus.screen_shake_requested.emit(4.0)
+
+
+func _update_auto_hammer(delta: float) -> void:
+	var interval := MetaProgress.get_stat("auto_hammer_interval")
+	if interval <= 0.0:
+		return
+	_auto_hammer_timer -= delta
+	if _auto_hammer_timer > 0.0:
+		return
+	_auto_hammer_timer = interval
+	if eggs.is_empty():
+		return
+	_refresh_egg_slots()
+	if eggs.is_empty():
+		return
+	var egg: Variant = eggs[randi() % eggs.size()]
+	if is_instance_valid(egg):
+		egg.take_hammer_hit(1)
+		spawn_hammer_vfx(egg.global_position)
+
+
+# --- 战斗数值 ---
+
+func get_enemies() -> Array:
+	return enemies
+
+
+func get_heroes() -> Array:
+	return heroes
+
+
+func get_hens() -> Array:
+	return hens
+
+
+func damage_enemy(enemy: Variant, amount: float, show_number: bool = true) -> void:
+	if not is_instance_valid(enemy):
+		return
+	enemy.take_damage(amount)
+	if show_number:
+		spawn_floating_text(enemy.global_position + Vector2(randf_range(-12, 12), -44),
+			str(int(round(amount))), Color(1.0, 0.92, 0.6), 24)
+
+
+func damage_hero(hero: Variant, amount: float) -> void:
+	if not is_instance_valid(hero):
+		return
+	hero.take_damage(amount)
+	spawn_floating_text(hero.global_position + Vector2(randf_range(-10, 10), -38),
+		"-%d" % int(round(amount)), Color(1.0, 0.5, 0.45), 20)
+
+
+func on_enemy_breached(enemy: Variant) -> void:
+	if not battle_active:
+		return
+	var breach_y: float = enemy.global_position.y if is_instance_valid(enemy) else 540.0
+	enemies.erase(enemy)
+	nest_hp = maxi(0, nest_hp - 1)
+	EventBus.nest_damaged.emit(float(nest_hp), float(nest_hp_max))
+	EventBus.screen_shake_requested.emit(10.0)
+	spawn_splash(Vector2(NEST_LINE_X, breach_y), 110.0, Color(1.0, 0.42, 0.32, 0.9), true)
+	spawn_floating_text(Vector2(NEST_LINE_X + 90.0, breach_y - 70.0),
+		"鸡舍 -1 耐久", Color(1.0, 0.48, 0.38), 28)
+	AudioManager.play_error()
+	if nest_hp <= 0:
+		# 归零当帧结算，本局收益全额保留
+		end_battle("鸡舍被攻破")
+	else:
+		EventBus.toast_requested.emit("怪物冲进鸡舍！耐久 %d / %d" % [nest_hp, nest_hp_max])
+
+
+func on_hero_died(hero: Variant) -> void:
+	heroes.erase(hero)
+
+
+func on_enemy_died(enemy: Variant, kind: String, position: Vector2) -> void:
+	var tier := String(enemy.tier) if is_instance_valid(enemy) else "normal"
+	enemies.erase(enemy)
+	kills += 1
+	# 击杀收益：基础 1 / 3 / 8，再乘黄金掠夺倍率（材料折算不参与）
+	var base := float(FEATHER_BY_TIER.get(tier, 1))
+	run_feathers += base * MetaProgress.get_feather_multiplier()
+	EventBus.screen_shake_requested.emit(1.6 if tier == "normal" else 3.2)
+	if tier != "normal":
+		spawn_floating_text(position + Vector2(0, -60), "+%d 金羽毛" % roundi(base * MetaProgress.get_feather_multiplier()),
+			Color(1.0, 0.88, 0.45), 24)
+	_spawn_loot(kind, position)
+
+
+func _spawn_loot(kind: String, position: Vector2) -> void:
+	var magnet_level := int(MetaProgress.get_stat("magnet_level"))
+	var drops := _roll_drops(kind)
+	for drop in drops:
+		var orb: Variant = LootScene.instantiate()
+		orb.position = position + Vector2(randf_range(-24, 24), randf_range(-18, 18))
+		var material_id := String(drop.get("material", "grain"))
+		var target: Vector2 = _hud.get_loot_target(material_id)
+		orb.setup(material_id, target, magnet_level)
+		$World/Loot.add_child(orb)
+
+
+func _roll_drops(kind: String) -> Array[Dictionary]:
+	var drops: Array[Dictionary] = []
+	# 槽 1：谷粒（丰收掉落科技可能多 1 份）
+	var grain_count := 1
+	if randf() < MetaProgress.get_stat("grain_drop_mult"):
+		grain_count += 1
+	drops.append({"material": "grain", "amount": grain_count})
+
+	# 槽 2~3：元素掉落；空槽由「自动磁铁」按等级补成谷粒
+	var element_unlocked := MetaProgress.has_stat("element_drops_unlocked")
+	var convert_chance := _magnet_convert_chance()
+	for i in DROP_SLOTS - 1:
+		if element_unlocked and randf() < 0.58:
+			drops.append({"material": _element_for(kind), "amount": 1})
+			continue
+		if randf() < convert_chance:
+			drops.append({"material": "grain", "amount": 1})
+	return drops
+
+
+func _element_for(kind: String) -> String:
+	match kind:
+		"skeleton":
+			return "iron"
+		"runner":
+			return "spark"
+		_:
+			return "ember"
+
+
+# 自动磁铁 Lv1 = 50%，Lv2 = 100%
+func _magnet_convert_chance() -> float:
+	var level := int(MetaProgress.get_stat("magnet_level"))
+	if level <= 0:
+		return 0.0
+	if level == 1:
+		return 0.5
+	return 1.0
+
+
+# --- 3 合 1 升星 ---
+
+func _update_merging(delta: float) -> void:
+	if not MetaProgress.has_stat("merge_unlocked"):
+		return
+	_merge_timer -= delta
+	if _merge_timer > 0.0:
+		return
+	_merge_timer = 0.7
+
+	var buckets: Dictionary = {}
+	for hero in heroes:
+		if not is_instance_valid(hero) or not hero.is_alive() or hero.star >= 3:
+			continue
+		var key: String = hero.merge_key()
+		if not buckets.has(key):
+			buckets[key] = []
+		buckets[key].append(hero)
+
+	for key in buckets.keys():
+		var group: Array = buckets[key]
+		if group.size() < 3:
+			continue
+		var keeper: Variant = group[0]
+		for i in range(1, 3):
+			var consumed: Variant = group[i]
+			heroes.erase(consumed)
+			consumed.queue_free()
+		keeper.upgrade_star()
+		spawn_splash(keeper.global_position, 74.0, Color(1.0, 0.88, 0.45, 0.95), true)
+		AudioManager.play_merge()
+		EventBus.hero_merged.emit(keeper)
+		EventBus.toast_requested.emit("三合一升星！英雄提升到 %d 星" % keeper.star)
+		return
+
+
+# --- 投喂接口（HUD 拖拽调用） ---
+
+func hen_at(world_pos: Vector2):
+	var best: Variant = null
+	var best_dist := 140.0
+	for hen in hens:
+		if not is_instance_valid(hen):
+			continue
+		var d: float = hen.global_position.distance_to(world_pos)
+		if d < best_dist:
+			best_dist = d
+			best = hen
+	return best
+
+
+func drop_material_on_hen(material_id: String, world_pos: Vector2) -> bool:
+	var hen: Variant = hen_at(world_pos)
+	if hen == null:
+		EventBus.toast_requested.emit("要把材料拖到左侧母鸡身上才能投喂")
+		return false
+	if InventoryManager.get_material(material_id) <= 0:
+		EventBus.toast_requested.emit("没有%s了" % InventoryManager.material_name(material_id))
+		return false
+	return hen.feed_material(material_id)
+
+
+func drop_feed_on_hen(feed_index: int, world_pos: Vector2) -> bool:
+	var hen: Variant = hen_at(world_pos)
+	if hen == null:
+		EventBus.toast_requested.emit("要把饲料拖到左侧母鸡身上才能投喂")
+		return false
+	var feed := InventoryManager.take_feed(feed_index)
+	if feed.is_empty():
+		return false
+	hen.feed_special(feed)
+	EventBus.feed_consumed.emit(feed)
+	return true
+
+
+# --- 特效 / 反馈 ---
+
+func spawn_splash(position: Vector2, radius: float, color: Color, filled: bool = false) -> void:
+	var wave: Variant = SplashWaveScene.instantiate()
+	wave.position = position
+	$World/Vfx.add_child(wave)
+	wave.setup(radius, color, 0.4, filled)
+
+
+func spawn_hit_spark(position: Vector2, color: Color) -> void:
+	var wave: Variant = SplashWaveScene.instantiate()
+	wave.position = position + Vector2(randf_range(-8, 8), randf_range(-8, 8))
+	$World/Vfx.add_child(wave)
+	wave.setup(26.0, Color(color.r, color.g, color.b, 0.8), 0.22, true)
+
+
+func spawn_hammer_vfx(position: Vector2) -> void:
+	var hammer: Variant = HammerHitScene.instantiate()
+	hammer.position = position
+	$World/Vfx.add_child(hammer)
+	hammer.setup(randf() < 0.5)
+
+
+func spawn_floating_text(position: Vector2, text: String, color: Color, size: int = 24) -> void:
+	var label: Variant = FloatingTextScene.instantiate()
+	label.position = position
+	$World/Vfx.add_child(label)
+	label.setup(text, color, size)
+
+
+func _on_screen_shake(strength: float) -> void:
+	_shake = maxf(_shake, strength)
+
+
+# --- 结算 / 场景切换 ---
+
+func end_battle(reason: String) -> void:
+	if _battle_over:
+		return
+	_battle_over = true
+	battle_active = false
+	_world.process_mode = Node.PROCESS_MODE_DISABLED
+
+	var leftover := InventoryManager.total_materials()
+	var materials := {}
+	for material_id in InventoryManager.MATERIAL_ORDER:
+		materials[material_id] = InventoryManager.get_material(material_id)
+	# 击杀羽毛（已乘黄金掠夺倍率，取整）+ 材料折算（1 材料 = 1 羽毛，不吃倍率）
+	var kill_feathers := int(round(run_feathers))
+	var total_feathers := kill_feathers + leftover
+
+	summary = {
+		"reason": reason,
+		"kills": kills,
+		"run_feathers": kill_feathers,
+		"leftover": leftover,
+		"feathers": total_feathers,
+		"materials": materials,
+		"nest_hp": nest_hp,
+		"nest_hp_max": nest_hp_max,
+		"time_used": elapsed,
+	}
+	MetaProgress.settle_run(total_feathers, kills)
+	EventBus.battle_ended.emit(summary)
+	_hud.show_settlement(summary)
+
+
+func go_to_tech_tree() -> void:
+	get_tree().change_scene_to_file(TECH_TREE_SCENE_PATH)
+
+
+func restart_battle() -> void:
+	get_tree().change_scene_to_file(BATTLE_SCENE_PATH)

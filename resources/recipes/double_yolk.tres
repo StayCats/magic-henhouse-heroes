@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/RecipeData.gd" id="1_4ohce"]
+
+[resource]
+script = ExtResource("1_4ohce")
+recipe_id = "double_yolk"
+display_name = "双黄变异豆"
+description = "下颗蛋必为双黄蛋：一次孵出 2 个英雄，自带攻速加成"
+input_a = "ember"
+input_b = "spark"
+effect = "double_yolk"
+color = Color(0.86, 0.82, 0.3, 1)

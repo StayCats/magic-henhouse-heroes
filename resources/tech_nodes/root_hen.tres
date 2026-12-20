@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_p1jiy"]
+
+[resource]
+script = ExtResource("1_p1jiy")
+node_id = "root_hen"
+title = "启程：第一只土鸡"
+description = "喂谷粒 → 下蛋 → 砸 3 下破壳 → 英雄冲锋。整棵科技树从这里生长。"
+max_level = 1
+base_cost = 0
+cost_multiplier = 1.0
+branch = "root"

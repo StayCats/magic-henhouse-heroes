@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/RecipeData.gd" id="1_rk10t"]
+
+[resource]
+script = ExtResource("1_rk10t")
+recipe_id = "armor_feed"
+display_name = "重甲铁饲料"
+description = "下颗蛋必出高血量前排骑士，破壳自带护盾"
+input_b = "iron"
+effect = "armor_knight"
+color = Color(0.63, 0.7, 0.8, 1)

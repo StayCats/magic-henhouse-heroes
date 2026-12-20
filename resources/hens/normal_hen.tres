@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HenData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/HenData.gd" id="1_7t2vl"]
+
+[resource]
+script = ExtResource("1_7t2vl")
+hen_id = "normal_hen"
+display_name = "普通土鸡"
+body_color = Color(0.96, 0.93, 0.85, 1)
+accent_color = Color(0.88, 0.32, 0.25, 1)
+default_unit_kind = "random"
+description = "最普通的土鸡，吃 2 口谷粒就能下一颗白蛋"

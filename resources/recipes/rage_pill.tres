@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/RecipeData.gd" id="1_jrco2"]
+
+[resource]
+script = ExtResource("1_jrco2")
+recipe_id = "rage_pill"
+display_name = "狂暴辣椒丸"
+description = "立刻给该鸡充能 50% 狂暴槽（Egg Fever），触发连环下蛋"
+input_a = "ember"
+input_b = "iron"
+effect = "rage_charge"
+color = Color(0.9, 0.24, 0.2, 1)

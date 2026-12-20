@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_spdl4"]
+
+[resource]
+script = ExtResource("1_spdl4")
+node_id = "extra_nest"
+title = "扩建 2 号鸡窝"
+description = "解锁第二只母鸡（普通土鸡）"
+max_level = 1
+base_cost = 45
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["nest_speed"])
+stat_key = "extra_nests"
+value_per_level = 1.0
+grid_pos = Vector2(0, -560)
+branch = "b_henhouse"

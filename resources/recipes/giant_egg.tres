@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/RecipeData.gd" id="1_r3wj0"]
+
+[resource]
+script = ExtResource("1_r3wj0")
+recipe_id = "giant_egg"
+display_name = "巨无霸蛋粮"
+description = "母鸡憋 2 秒下出超级巨蛋：需多砸 2 下，直接出 2 星大英雄"
+input_a = "iron"
+input_b = "iron"
+effect = "giant_egg"
+color = Color(0.66, 0.53, 0.86, 1)

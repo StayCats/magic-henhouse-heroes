@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_lqj5t"]
+
+[resource]
+script = ExtResource("1_lqj5t")
+node_id = "alchemy_pot"
+title = "高效合成锅"
+description = "每 3 次合成多出 1 份饲料（3 次产出 4 份）"
+max_level = 1
+base_cost = 35
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["element_drops"])
+stat_key = "merge_output_bonus"
+value_per_level = 0.34
+grid_pos = Vector2(0, 820)
+branch = "c_alchemy"

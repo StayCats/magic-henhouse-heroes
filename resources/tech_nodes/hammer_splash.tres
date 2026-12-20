@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TechNodeData" format=3]
+
+[ext_resource type="Script" path="res://resources/scripts/TechNodeData.gd" id="1_43oqq"]
+
+[resource]
+script = ExtResource("1_43oqq")
+node_id = "hammer_splash"
+title = "震荡波"
+description = "砸蛋时震裂 100px 内的其他蛋，各造成 1 点伤害"
+max_level = 1
+base_cost = 40
+cost_multiplier = 1.0
+prerequisite_ids = Array[String](["hammer_dmg_1"])
+stat_key = "hammer_splash_radius"
+value_per_level = 100.0
+grid_pos = Vector2(-560, 0)
+branch = "a_hammer"
