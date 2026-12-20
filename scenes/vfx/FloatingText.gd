@@ -1,11 +1,14 @@
 extends Node2D
 # 伤害跳字 / 收益飘字（数字用主题字体绘制，自动带描边）
+# 支持对象池：由 BattleScene 预分配并复用，避免高频 create/free
 
 var text: String = "0"
 var color: Color = Color(1, 1, 1)
 var font_size: int = 26
 var duration: float = 0.75
 var velocity: Vector2 = Vector2(0, -120)
+var pool: Variant = null
+var active: bool = false
 
 var _elapsed: float = 0.0
 
@@ -15,13 +18,24 @@ func setup(content: String, tint: Color, size: int = 26, life: float = 0.75) -> 
 	color = tint
 	font_size = size
 	duration = life
+	velocity = Vector2(0, -120)
+	_elapsed = 0.0
+	active = true
+	visible = true
+	set_process(true)
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
+	if not active:
+		return
 	_elapsed += delta
 	if _elapsed >= duration:
-		queue_free()
+		active = false
+		if pool != null:
+			pool.release_floating_text(self)
+		else:
+			queue_free()
 		return
 	position += velocity * delta
 	velocity.y += 320.0 * delta

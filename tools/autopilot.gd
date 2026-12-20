@@ -12,11 +12,14 @@ var _capture: bool = false
 var _cap_battle: bool = false
 var _cap_tech: bool = false
 var _cap_settlement: bool = false
+var _cap_boss: bool = false
+var _cap_boss_warning: bool = false
 var _switched: bool = false
 var _purchase_guard: int = 0
 static var _report: Dictionary = {
 	"eggs_laid": 0, "eggs_hatched": 0, "heroes": 0, "kills": 0,
 	"loot": 0, "feeds": 0, "tech_bought": 0, "runs": 0, "errors": 0,
+	"boss_spawned": 0, "boss_defeated": 0,
 }
 static var _reported: bool = false
 
@@ -26,12 +29,14 @@ func _ready() -> void:
 	Engine.time_scale = 4.0
 	_mode = "battle" if get_parent() != null and get_parent().name == "BattleScene" else "tech"
 	_capture = args.has("--capture")
-	EventBus.egg_laid.connect(func(_egg: Node) -> void: _report["eggs_laid"] += 1)
-	EventBus.egg_hatched.connect(func(_spec: Dictionary) -> void: _report["eggs_hatched"] += 1)
-	EventBus.hero_spawned.connect(func(_hero: Node) -> void: _report["heroes"] += 1)
-	EventBus.loot_collected.connect(func(_id: String, _amount: int) -> void: _report["loot"] += 1)
-	EventBus.feed_crafted.connect(func(_feed: Dictionary) -> void: _report["feeds"] += 1)
-	EventBus.tech_purchased.connect(func(_id: String, _level: int) -> void: _report["tech_bought"] += 1)
+	EventBus.egg_laid.connect(_on_egg_laid)
+	EventBus.egg_hatched.connect(_on_egg_hatched)
+	EventBus.hero_spawned.connect(_on_hero_spawned)
+	EventBus.loot_collected.connect(_on_loot_collected)
+	EventBus.feed_crafted.connect(_on_feed_crafted)
+	EventBus.tech_purchased.connect(_on_tech_purchased)
+	EventBus.boss_spawned.connect(_on_boss_spawned)
+	EventBus.boss_defeated.connect(_on_boss_defeated)
 	EventBus.battle_ended.connect(_on_battle_ended)
 	print("[autopilot] 启动，模式=%s，时间倍率=%.1f" % [_mode, Engine.time_scale])
 	if not args.has("--autoplay"):
@@ -66,6 +71,12 @@ func _drive_battle() -> void:
 			])
 			if _capture:
 				_save_shot("settlement")
+			if int(battle.summary.get("boss_hp_total", 0)) > 0 or bool(battle.summary.get("boss_defeated", false)):
+				print("[autopilot] Boss 结算：击破=%s，剩余 HP %.0f / %.0f" % [
+					str(bool(battle.summary.get("boss_defeated", false))),
+					float(battle.summary.get("boss_hp_left", 0.0)),
+					float(battle.summary.get("boss_hp_total", 0.0)),
+				])
 			get_tree().create_timer(1.0, true, false, true).timeout.connect(
 				func() -> void: battle.go_to_tech_tree())
 		return
@@ -106,6 +117,12 @@ func _drive_battle() -> void:
 	if _capture and not _cap_battle and battle.elapsed > 12.0:
 		_cap_battle = true
 		_save_shot("battle")
+	if _capture and not _cap_boss_warning and battle.boss_warning_active():
+		_cap_boss_warning = true
+		_save_shot("boss_warning")
+	if _capture and not _cap_boss and battle.has_boss():
+		_cap_boss = true
+		_save_shot("boss")
 
 	# 4) 砸所有蛋
 	for egg in battle.eggs:
@@ -147,6 +164,39 @@ func _on_battle_ended(_summary: Dictionary) -> void:
 	pass
 
 
+# 用绑定方法连接信号：节点释放后会自动断开，避免跨局统计被重复累加
+func _on_egg_laid(_egg: Node) -> void:
+	_report["eggs_laid"] += 1
+
+
+func _on_egg_hatched(_spec: Dictionary) -> void:
+	_report["eggs_hatched"] += 1
+
+
+func _on_hero_spawned(_hero: Node) -> void:
+	_report["heroes"] += 1
+
+
+func _on_loot_collected(_id: String, _amount: int) -> void:
+	_report["loot"] += 1
+
+
+func _on_feed_crafted(_feed: Dictionary) -> void:
+	_report["feeds"] += 1
+
+
+func _on_tech_purchased(_id: String, _level: int) -> void:
+	_report["tech_bought"] += 1
+
+
+func _on_boss_spawned(_enemy: Node) -> void:
+	_report["boss_spawned"] += 1
+
+
+func _on_boss_defeated() -> void:
+	_report["boss_defeated"] += 1
+
+
 func _save_shot(shot_name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var image: Image = get_viewport().get_texture().get_image()
@@ -158,9 +208,10 @@ func _save_shot(shot_name: String) -> void:
 func _print_report() -> void:
 	print("==================== 自动验证报告 ====================")
 	print("累计局数: %d" % MetaProgress.total_runs)
-	print("本驱动观测: 下蛋 %d / 破壳 %d / 英雄 %d / 击杀 %d / 掉落物 %d / 合成饲料 %d / 科技购买 %d" % [
+	print("本驱动观测: 下蛋 %d / 破壳 %d / 英雄 %d / 击杀 %d / 掉落物 %d / 合成饲料 %d / 科技购买 %d / Boss 出现 %d / Boss 击破 %d" % [
 		_report["eggs_laid"], _report["eggs_hatched"], _report["heroes"], _report["kills"],
 		_report["loot"], _report["feeds"], _report["tech_bought"],
+		_report["boss_spawned"], _report["boss_defeated"],
 	])
 	print("金羽毛余额: %d" % MetaProgress.gold_feathers)
 	print("已点亮节点:")

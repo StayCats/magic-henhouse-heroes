@@ -6,14 +6,19 @@ const MIX_RATE := 22050
 const POOL_SIZE := 12
 
 var muted: bool = false
+# 砸蛋连击：连续命中越高，音高越亮
+var combo_step: int = 0
 
 var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
 var _cache: Dictionary = {}
+var _combo_timer: float = 0.0
+var _headless: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	_headless = DisplayServer.get_name() == "headless" or AudioServer.get_driver_name().to_lower() == "dummy"
 	_rng.randomize()
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
@@ -75,7 +80,7 @@ func _make_tone(freq_start: float, freq_end: float, duration: float, wave: Strin
 
 
 func _play(key: String, pitch: float = 1.0) -> void:
-	if muted or not _cache.has(key):
+	if muted or _headless or not _cache.has(key):
 		return
 	var player := _players[_next_player]
 	_next_player = (_next_player + 1) % POOL_SIZE
@@ -84,10 +89,26 @@ func _play(key: String, pitch: float = 1.0) -> void:
 	player.play()
 
 
-# 砸蛋音效：hit_index 越大音高越高（1.0 → 1.25 → 1.5），形成连击升调
+# 砸蛋音效：hit_index 越大音高越高（1.0 → 1.25 → 1.5），
+# 并且 0.9 秒内连续砸击会继续升调，形成连击爽感
 func play_crack_sfx(hit_index: int) -> void:
+	combo_step = mini(combo_step + 1, 12)
+	_combo_timer = 0.9
 	var stage := clampi(hit_index, 1, 3)
-	_play("crack_%d" % stage, 1.0 + 0.08 * float(stage - 1))
+	var pitch := (1.0 + 0.08 * float(stage - 1)) * (1.0 + 0.035 * float(combo_step - 1))
+	_play("crack_%d" % stage, pitch)
+
+
+func reset_combo() -> void:
+	combo_step = 0
+	_combo_timer = 0.0
+
+
+func _process(delta: float) -> void:
+	if _combo_timer > 0.0:
+		_combo_timer -= delta
+		if _combo_timer <= 0.0:
+			combo_step = 0
 
 
 func play_hatch() -> void:

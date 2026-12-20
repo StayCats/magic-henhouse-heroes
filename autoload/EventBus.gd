@@ -25,6 +25,11 @@ signal enemy_died(enemy: Node)
 signal nest_damaged(hp: float, max_hp: float)
 signal damage_number_requested(position: Vector2, amount: float, color: Color)
 
+# --- 第 5 波 Boss ---
+signal boss_warning_started(duration: float)
+signal boss_spawned(enemy: Node)
+signal boss_defeated
+
 # --- 掉落 / 背包 / 合成 ---
 signal loot_collected(material_id: String, amount: int)
 signal inventory_changed

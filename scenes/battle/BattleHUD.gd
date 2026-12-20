@@ -39,6 +39,15 @@ var _toast_time: float = 0.0
 var _flash: ColorRect
 var _settlement: Control
 
+var _boss_warning_panel: Panel
+var _boss_warning_fill: ColorRect
+var _boss_warning_label: Label
+var _boss_panel: Panel
+var _boss_fill: ColorRect
+var _boss_label: Label
+var _boss_banner: Label
+var _boss_banner_time: float = 0.0
+
 const TOP_BAR := Rect2(24, 14, 1872, 80)
 const BOTTOM_BAR := Rect2(24, 892, 1872, 172)
 
@@ -47,6 +56,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build_top_bar()
+	_build_boss_ui()
 	_build_bottom_bar()
 	_build_hint()
 	_build_recipe_panel()
@@ -58,6 +68,7 @@ func _ready() -> void:
 	EventBus.inventory_changed.connect(_refresh_inventory)
 	EventBus.currency_changed.connect(func(_amount: int) -> void: _refresh_currency())
 	EventBus.toast_requested.connect(show_toast)
+	EventBus.boss_defeated.connect(_on_boss_defeated)
 	_refresh_inventory()
 	_refresh_currency()
 
@@ -132,6 +143,98 @@ func _build_top_bar() -> void:
 	_retreat_button.pressed.connect(_on_retreat_pressed)
 	bar.add_child(_retreat_button)
 	_bars["top"] = bar
+
+
+# --- 第 5 波 Boss 预警 / 血条 / 击破横幅 ---
+
+func _build_boss_ui() -> void:
+	# 来袭预警条
+	_boss_warning_panel = UiKit.panel(Color(0.16, 0.06, 0.07, 0.95), Color(0.95, 0.35, 0.2), 12)
+	_boss_warning_panel.position = Vector2(560, 104)
+	_boss_warning_panel.size = Vector2(800, 58)
+	_boss_warning_panel.visible = false
+	_boss_warning_panel.z_index = 80
+	add_child(_boss_warning_panel)
+
+	var warn_bg := Panel.new()
+	warn_bg.add_theme_stylebox_override("panel", UiKit.style(Color(0.08, 0.03, 0.04), Color(0.3, 0.1, 0.1), 8))
+	warn_bg.position = Vector2(8, 32)
+	warn_bg.size = Vector2(784, 18)
+	_boss_warning_panel.add_child(warn_bg)
+
+	_boss_warning_fill = ColorRect.new()
+	_boss_warning_fill.color = Color(1.0, 0.38, 0.18)
+	_boss_warning_fill.position = Vector2(2, 2)
+	_boss_warning_fill.size = Vector2(0, 14)
+	_boss_warning_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	warn_bg.add_child(_boss_warning_fill)
+
+	_boss_warning_label = UiKit.label("第 5 波 · 巨型哥布林王即将来袭", 20, Color(1.0, 0.86, 0.6))
+	_boss_warning_label.position = Vector2(0, 4)
+	_boss_warning_label.size = Vector2(800, 26)
+	_boss_warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_warning_panel.add_child(_boss_warning_label)
+
+	# Boss 专属血条
+	_boss_panel = UiKit.panel(Color(0.11, 0.06, 0.08, 0.95), Color(0.85, 0.3, 0.25), 12)
+	_boss_panel.position = Vector2(560, 104)
+	_boss_panel.size = Vector2(800, 64)
+	_boss_panel.visible = false
+	_boss_panel.z_index = 80
+	add_child(_boss_panel)
+
+	_boss_label = UiKit.label("哥布林王 · 第 5 波首领", 20, Color(1.0, 0.8, 0.55))
+	_boss_label.position = Vector2(0, 4)
+	_boss_label.size = Vector2(800, 26)
+	_boss_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_panel.add_child(_boss_label)
+
+	var hp_bg := Panel.new()
+	hp_bg.add_theme_stylebox_override("panel", UiKit.style(Color(0.07, 0.03, 0.04), Color(0.3, 0.1, 0.1), 8))
+	hp_bg.position = Vector2(8, 36)
+	hp_bg.size = Vector2(784, 20)
+	_boss_panel.add_child(hp_bg)
+
+	_boss_fill = ColorRect.new()
+	_boss_fill.color = Color(0.92, 0.26, 0.22)
+	_boss_fill.position = Vector2(2, 2)
+	_boss_fill.size = Vector2(780, 16)
+	_boss_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hp_bg.add_child(_boss_fill)
+
+	# 击破过关横幅
+	_boss_banner = UiKit.label("第 5 波 BOSS 击破！", 46, Color(1.0, 0.88, 0.45))
+	_boss_banner.position = Vector2(360, 300)
+	_boss_banner.size = Vector2(1200, 90)
+	_boss_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_banner.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_boss_banner.pivot_offset = Vector2(600, 45)
+	_boss_banner.z_index = 160
+	_boss_banner.visible = false
+	add_child(_boss_banner)
+
+
+func _update_boss_ui() -> void:
+	if battle == null:
+		return
+	var warning: bool = battle.boss_warning_active()
+	_boss_warning_panel.visible = warning
+	if warning:
+		_boss_warning_fill.size.x = 780.0 * battle.get_boss_warning_progress()
+		_boss_warning_label.text = "第 5 波 · 巨型哥布林王即将来袭  %.1f" % battle.get_boss_warning_time_left()
+	var alive: bool = battle.has_boss()
+	_boss_panel.visible = alive
+	if alive:
+		_boss_fill.size.x = 780.0 * battle.get_boss_hp_ratio()
+
+
+func _on_boss_defeated() -> void:
+	_boss_banner_time = 2.6
+	_boss_banner.visible = true
+	_boss_banner.modulate.a = 1.0
+	_boss_banner.scale = Vector2(0.6, 0.6)
+	var tween := create_tween()
+	tween.tween_property(_boss_banner, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 # --- 底部合成 / 投喂栏 ---
@@ -527,6 +630,8 @@ func _process(delta: float) -> void:
 		_time_label.add_theme_color_override("font_color",
 			UiKit.RED if battle.time_left <= 10.0 else UiKit.GOLD)
 		_wave_label.text = "第 %d 波 · 剩余 %d 秒" % [battle.wave, int(ceil(battle.time_left))]
+		if battle.has_boss():
+			_wave_label.text = "第 %d 波 · BOSS 战" % battle.wave
 		_kill_label.text = "击杀 %d" % battle.kills
 		var ratio: float = clampf(float(battle.nest_hp) / maxf(1.0, float(battle.nest_hp_max)), 0.0, 1.0)
 		_nest_fill.size.x = 294.0 * ratio
@@ -538,12 +643,19 @@ func _process(delta: float) -> void:
 		_toast_time -= delta
 		_toast.modulate.a = clampf(_toast_time / 0.5, 0.0, 1.0)
 
+	_update_boss_ui()
+	if _boss_banner_time > 0.0:
+		_boss_banner_time -= delta
+		_boss_banner.modulate.a = clampf(_boss_banner_time / 0.5, 0.0, 1.0)
+		if _boss_banner_time <= 0.0:
+			_boss_banner.visible = false
+
 
 # --- 反馈 ---
 
 func _build_toast() -> void:
 	_toast = UiKit.label("", 22, Color(1, 0.95, 0.82))
-	_toast.position = Vector2(460, 112)
+	_toast.position = Vector2(460, 178)
 	_toast.size = Vector2(1000, 40)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.modulate.a = 0.0
@@ -651,6 +763,8 @@ func show_settlement(summary: Dictionary) -> void:
 		reason_text = "鸡舍被攻破！守不住啦"
 	elif String(summary.get("reason", "")) == "主动撤退":
 		reason_text = "主动撤退，见好就收"
+	if battle != null and battle.boss_defeated:
+		reason_text = "哥布林王已被击破！ · " + reason_text
 	if reason != null:
 		reason.text = reason_text
 	if stats != null:
