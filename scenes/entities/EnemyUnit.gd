@@ -26,7 +26,8 @@ const SPRITE_OFFSET := Vector2(2, -8)
 
 
 func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Variant,
-		enemy_tier: String = "normal") -> void:
+		enemy_tier: String = "normal", speed_mult: float = 1.0,
+		hp_mult: float = 1.0) -> void:
 	kind = enemy_kind
 	tier = enemy_tier
 	battle = battle_ref
@@ -60,6 +61,9 @@ func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Va
 			attack *= 2.2
 			attack_interval *= 1.25
 			move_speed *= 0.9
+	# v1.2：移速 / HP 由 BattleScene 的局数曲线显式传入，Boss 的 hp_mult 走自己的 0.55 曲线
+	move_speed *= speed_mult
+	max_hp *= hp_mult
 	hp = max_hp
 	if _sprite != null:
 		_apply_texture()

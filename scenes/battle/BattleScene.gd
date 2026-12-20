@@ -74,8 +74,10 @@ var boss_defeated: bool = false
 var wave_clears: int = 0
 var boss_damage_dealt: float = 0.0
 var boss_max_hp_seen: float = 0.0
-# v1.1 P0-4：未击杀去向分开计数（击杀用 kills，越界与局末存活独立统计）
+# v1.2 P0-4：未击杀去向分开计数（击杀用 kills，越界与局末存活独立统计）
 var breached: int = 0
+# v1.2 守恒式：spawned = killed + breached + timed_out（Boss 也计入）
+var spawned: int = 0
 # v1.2 P0-3：窗口计数，窗口切换清零；Boss 不计入窗口（它不属于流式刷怪）
 var _win_spawned: int = 0
 var _win_cleared: int = 0
@@ -265,12 +267,14 @@ func _spawn_boss() -> void:
 	_boss_spawned = true
 	var enemy: Variant = EnemyScene.instantiate()
 	enemy.position = Vector2(1520.0, 540.0)
-	enemy.setup("goblin", (1.0 + elapsed / 42.0) * _boss_run_mult(), 1.0 + elapsed / 70.0, self, "boss")
-	# Boss 显式不吃 _enemy_hp_mult（hp_mult = 1.0）：3.5 倍体型血 × 通用难度倍率会叠到 700+，
-	# 单独曲线由 _boss_run_mult 控制，未来改全局难度时不要给 Boss 乘倍率。
+	# v1.2 §5.4：Boss HP = 105 × (1 + t/42) × (1 + 0.55×(run−1))
+	# 105 = 哥布林基础 30 × Boss 体型 3.5；hp_mult 显式传 Boss 自己的 run 曲线，不吃 _enemy_hp_mult
+	enemy.setup("goblin", 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, "boss",
+		1.0, _boss_run_mult())
 	enemy.set_meta("spawn_wave", wave)
 	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
+	spawned += 1
 	boss = enemy
 	boss_max_hp_seen = float(enemy.max_hp)
 	EventBus.boss_spawned.emit(enemy)
@@ -310,22 +314,32 @@ func get_boss_hp_ratio() -> float:
 	return clampf(float(boss.hp) / maxf(1.0, float(boss.max_hp)), 0.0, 1.0)
 
 
-# --- 难度曲线（v1.1 §4.3 / §5.2，按局数爬升，只作用于杂兵） ---
+# --- 难度曲线（v1.2 §5.2，按局数爬升，只作用于杂兵；Boss 走 §5.4 独立曲线） ---
 
 func _run_index() -> int:
 	return MetaProgress.total_runs + 1
 
 
 func _spawn_interval_mult() -> float:
-	return maxf(0.72, 1.0 - 0.03 * float(_run_index() - 1))
+	return maxf(0.70, 1.0 - 0.03 * float(_run_index() - 1))
+
+
+# v1.2 P0-10：移速是唯一能产生 breached 又不压收入的杠杆
+func _enemy_speed_mult() -> float:
+	return 1.0 + 0.10 * float(_run_index() - 1)
 
 
 func _enemy_hp_mult() -> float:
-	return minf(1.0 + 0.10 * float(_run_index() - 1), 2.0)
+	return minf(1.0 + 0.06 * float(_run_index() - 1), 1.60)
 
 
 func _boss_run_mult() -> float:
-	return 1.0 + 0.35 * float(_run_index() - 1)
+	return 1.0 + 0.55 * float(_run_index() - 1)
+
+
+# v1.2 P0-12：第 5 局起同屏上限 26 → 30，让队列能真正压到防线
+func _max_alive() -> int:
+	return 30 if _run_index() >= 5 else 26
 
 
 # --- 波次 ---
@@ -336,7 +350,7 @@ func _update_spawning(delta: float) -> void:
 		return
 	var pressure := clampf(elapsed / 55.0, 0.0, 1.0)
 	_spawn_timer = lerpf(3.0, 1.2, pressure) * randf_range(0.9, 1.15) * _spawn_interval_mult()
-	if enemies.size() >= 26:
+	if enemies.size() >= _max_alive():
 		return
 	var count := 1
 	if randf() < clampf(elapsed / 50.0, 0.0, 0.7):
@@ -366,10 +380,12 @@ func _spawn_enemy(tier: String = "normal") -> void:
 
 	var enemy: Variant = EnemyScene.instantiate()
 	enemy.position = Vector2(SPAWN_X + randf_range(0.0, 110.0), randf_range(310.0, 800.0))
-	enemy.setup(kind, (1.0 + elapsed / 42.0) * _enemy_hp_mult(), 1.0 + elapsed / 70.0, self, tier)
+	enemy.setup(kind, 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, tier,
+		_enemy_speed_mult(), _enemy_hp_mult())
 	enemy.set_meta("spawn_wave", wave)
 	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
+	spawned += 1
 	_win_spawned += 1
 	EventBus.enemy_spawned.emit(enemy)
 
@@ -903,9 +919,11 @@ func end_battle(reason: String) -> void:
 		"killed": kills,
 		"breached": breached,
 		"timed_out": timed_out,
+		"spawned": spawned,
 		"run_index": _run_index(),
 		"spawn_interval_mult": _spawn_interval_mult(),
 		"enemy_hp_mult": _enemy_hp_mult(),
+		"enemy_speed_mult": _enemy_speed_mult(),
 		"boss_run_mult": _boss_run_mult(),
 		"run_feathers": kill_feathers,
 		"leftover": leftover,
