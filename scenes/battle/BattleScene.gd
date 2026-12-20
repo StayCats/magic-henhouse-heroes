@@ -50,8 +50,8 @@ const ALL_CLEAR_BONUS := 2
 const BOSS_PARTICIPATION_MAX := 8
 # v1.2 P0-1：流式刷怪下「整波全清」不可达，改为 12s 窗口清空率判定
 const WINDOW_SECONDS := 12.0
-const WINDOW_CLEAR_RATIO := 0.6
-const WINDOW_ALIVE_FALLBACK := 4
+const WINDOW_CLEAR_RATIO := 0.7
+const WINDOW_ALIVE_FALLBACK := 2
 # 第 5 波 Boss：巨型哥布林王
 const BOSS_WAVE := 5
 const BOSS_WARNING_TIME := 2.5

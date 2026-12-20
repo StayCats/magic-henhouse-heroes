@@ -6,6 +6,6 @@
 script = ExtResource("1_k3da8")
 recipe_id = "gold_corn"
 display_name = "饱满金玉米"
-description = "直接 +36 饱腹度，下颗蛋品质提升 1 档（白→金）"
+description = "直接 +26 饱腹度，下颗蛋品质提升 1 档（白→金）"
 effect = "gold_corn"
 color = Color(0.98, 0.82, 0.3, 1)

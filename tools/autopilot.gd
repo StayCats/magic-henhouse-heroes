@@ -141,8 +141,8 @@ func _drive_tech_tree() -> void:
 	if not affordable.is_empty() and _purchase_guard < 200:
 		_purchase_guard += 1
 		var pick := ""
-		# v1.2 §4.4：dmg_1 → element_drops（含 harvest 前置）→ splash → dmg_2
-		var wanted_list: Array[String] = ["hammer_dmg_1", "harvest_drop", "element_drops",
+		# v1.3 §3.4：harvest 10 → dmg_1 15 → element 20 → splash 40 → dmg_2 60
+		var wanted_list: Array[String] = ["harvest_drop", "hammer_dmg_1", "element_drops",
 			"hammer_splash", "hammer_dmg_2"]
 		# 一锤链未完成前不买填充节点，避免 nest_speed / alchemy 抢走第 4 局的 100 点
 		if MetaProgress.get_level("hammer_dmg_2") > 0:
@@ -150,7 +150,11 @@ func _drive_tech_tree() -> void:
 		for wanted in wanted_list:
 			if not affordable.has(wanted) or MetaProgress.is_maxed(wanted):
 				continue
-			# A③ 硬判定：必须「震荡波已买 且 余额 ≥60」，否则会被前置卡住
+			# 链式断言：element 必须有 harvest；A③ 必须「震荡波已买 且 余额 ≥60」
+			if wanted == "element_drops" and MetaProgress.get_level("harvest_drop") <= 0:
+				continue
+			if wanted == "hammer_splash" and MetaProgress.get_level("hammer_dmg_1") <= 0:
+				continue
 			if wanted == "hammer_dmg_2":
 				if MetaProgress.get_level("hammer_splash") <= 0:
 					continue

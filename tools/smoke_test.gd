@@ -387,9 +387,9 @@ func _test_feed_effects() -> void:
 	hen.setup(HEN_NORMAL, null, 0)
 	hen.satiety = 0.0
 
-	# 饱满金玉米：+36 饱腹，下颗蛋品质 +1
+	# 饱满金玉米：+26 饱腹，下颗蛋品质 +1
 	hen.feed_special({"effect": "gold_corn", "name": "饱满金玉米"})
-	_check(hen.satiety >= 36.0, "饱满金玉米 +36 饱腹度")
+	_check(hen.satiety >= 26.0, "饱满金玉米 +26 饱腹度")
 	_check(int(hen.mods[0].get("quality_bonus", 0)) == 1, "饱满金玉米写入 +1 品质词条")
 	var corn_spec: Dictionary = hen._build_spec(false)
 	_check(int(corn_spec.get("quality", 0)) >= 1, "饱满金玉米让下颗蛋品质提升 1 档")
