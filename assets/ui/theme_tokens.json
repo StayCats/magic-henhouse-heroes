@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "palette": {
+    "ink": "#33200F",
+    "inkSoft": "#4A2E1A",
+    "cream": "#F6EEDC",
+    "creamShade": "#DCCCAE",
+    "gold": "#F6C45B",
+    "goldLight": "#FFE49C",
+    "goldDeep": "#C88A2C",
+    "ember": "#EF5E3C",
+    "spark": "#8AC6F6",
+    "iron": "#BDC9DC",
+    "grass": "#1B2621",
+    "dirt": "#2B241B",
+    "nightSky": "#0B0913",
+    "panel": "#1F1826",
+    "panelBorder": "#5C4A5F",
+    "muted": "#9E958D"
+  },
+  "stroke": {
+    "outlineColor": "#33200F",
+    "width128": 4,
+    "width96": 3.5,
+    "width64": 3
+  },
+  "radii": {
+    "panel": 24,
+    "button": 15,
+    "node": 26,
+    "chip": 12
+  },
+  "spacing": {
+    "panelSlice": 24,
+    "buttonSlice": 18,
+    "nodeSlice": 32
+  },
+  "typography": {
+    "family": "Noto Sans SC",
+    "sizes": {
+      "display": 42,
+      "title": 26,
+      "body": 20,
+      "caption": 15
+    },
+    "outline": 4
+  },
+  "import": {
+    "filter": "linear",
+    "mipmaps": false,
+    "compressMode": "lossless",
+    "fixAlphaBorder": true,
+    "premultAlpha": false
+  }
+}
