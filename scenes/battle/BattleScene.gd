@@ -56,7 +56,8 @@ const WINDOW_ALIVE_FALLBACK := 2
 const BOSS_WAVE := 5
 const BOSS_WARNING_TIME := 2.5
 # v1.3 P0-7：Boss 基础 HP 105 → 120（哥布林基础 30 × Boss 体型 3.5 = 105）
-const BOSS_BASE_HP := 120.0
+# v1.7：120 → 545，把验收口径从「首局承伤 15–35%」改成「首局 Boss TTK ≥5s」
+const BOSS_BASE_HP := 545.0
 const BOSS_BASE_HP_TIER := 105.0
 # 伤害跳字对象池容量：高频战斗下复用，避免 create/free 抖动
 const TEXT_POOL_SIZE := 64
@@ -272,7 +273,8 @@ func _spawn_boss() -> void:
 	_boss_spawned = true
 	var enemy: Variant = EnemyScene.instantiate()
 	enemy.position = Vector2(1520.0, 540.0)
-	# v1.3 §5.2：Boss HP = 120 × (1 + t/42) × (1 + 0.60×(run−1))
+	# v1.3 §5.2：Boss HP = BOSS_BASE_HP × (1 + t/42) × (1 + 0.15×(run−1))
+	# v1.7：run 曲线 0.60 → 0.15，避免高局 Boss HP 指数膨胀把 TTK 拉到 20s+
 	# hp_mult 显式传 Boss 自己的 run 曲线，不吃 _enemy_hp_mult；BOSS_BASE_HP_TIER = 30×3.5
 	enemy.setup("goblin", (1.0 + elapsed / 42.0) * BOSS_BASE_HP / BOSS_BASE_HP_TIER,
 		1.0 + elapsed / 70.0, self, "boss", 1.0, _boss_run_mult())
@@ -341,7 +343,7 @@ func _enemy_hp_mult() -> float:
 
 
 func _boss_run_mult() -> float:
-	return 1.0 + 0.60 * float(_run_index() - 1)
+	return 1.0 + 0.15 * float(_run_index() - 1)
 
 
 # v1.5 A/B 结论：同屏 26 优于 30（0.06 下 7/20 vs 10/20），维持 v1.4 的恒定 26
