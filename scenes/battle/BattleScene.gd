@@ -7,11 +7,8 @@ const EggScene: PackedScene = preload("res://scenes/entities/Egg.tscn")
 const HeroScene: PackedScene = preload("res://scenes/entities/HeroUnit.tscn")
 const EnemyScene: PackedScene = preload("res://scenes/entities/EnemyUnit.tscn")
 const LootScene: PackedScene = preload("res://scenes/entities/LootOrb.tscn")
-const SplashWaveScene: PackedScene = preload("res://scenes/vfx/SplashWave.tscn")
-const HammerHitScene: PackedScene = preload("res://scenes/vfx/HammerHit.tscn")
 const FloatingTextScene: PackedScene = preload("res://scenes/vfx/FloatingText.tscn")
-const EggShellBurstScene: PackedScene = preload("res://scenes/vfx/EggShellBurst.tscn")
-const MergeBeamScene: PackedScene = preload("res://scenes/vfx/MergeBeam.tscn")
+const JuiceKitScript: GDScript = preload("res://scenes/vfx/JuiceKit.gd")
 const AutopilotScript: GDScript = preload("res://tools/autopilot.gd")
 
 const HEN_NORMAL: Resource = preload("res://resources/hens/normal_hen.tres")
@@ -107,6 +104,8 @@ var _world: Node2D
 var _backdrop: Node2D
 var _lighting: Node2D
 var _foreground: Node2D
+var _atmosphere: Node2D
+var _postfx: CanvasLayer
 var _camera_time: float = 0.0
 var _egg_slot_used: Array[bool] = []
 # 蛋槽满时排队待落的蛋（spec + 出壳起点），空出槽位后补位
@@ -135,6 +134,19 @@ var bulk_clear_count: int = 0
 var _hitstop_active: bool = false
 var _hitstop_until_ms: int = 0
 var _hitstop_base_scale: float = 1.0
+# 统一打击框架：特效池 + 局部白闪 + 拖影
+var juice: Node2D
+# Camera2D trauma 震屏与 punch zoom
+var _camera: Camera2D
+var _camera_base_zoom: Vector2 = Vector2.ONE
+var _trauma: float = 0.0
+var _zoom_punch: float = 0.0
+var _zoom_punch_rate: float = 1.0
+var _camera_time_offset: float = 0.0
+# 纯视觉随机源：特效细节不消耗游戏全局 RNG，避免影响战斗结果
+var _vfx_rng := RandomNumberGenerator.new()
+# 局末结算用的历史最佳（settle_run 会覆盖 best_feathers，必须先记下来）
+var _best_before: int = 0
 
 
 func _ready() -> void:
@@ -142,9 +154,16 @@ func _ready() -> void:
 	_backdrop = $Backdrop
 	_lighting = $Lighting
 	_foreground = $Foreground
+	_atmosphere = $Atmosphere
+	_postfx = $PostFX
 	_hud = $UI/BattleHUD
+	_camera = $Camera2D
+	_vfx_rng.seed = 20261222
+	if _camera != null:
+		_camera_base_zoom = _camera.zoom
 	if _lighting.has_method("set_backdrop"):
 		_lighting.set_backdrop(_backdrop)
+	_init_juice()
 	for i in EGG_SLOTS.size():
 		_egg_slot_used.append(false)
 	_init_text_pool()
@@ -154,6 +173,7 @@ func _ready() -> void:
 	EventBus.egg_hatched.connect(_on_egg_hatched)
 	EventBus.hammer_splash_triggered.connect(_on_hammer_splash)
 	EventBus.screen_shake_requested.connect(_on_screen_shake)
+	AudioManager.set_bgm_mode("calm")
 
 	InventoryManager.start_run()
 	var hen_count := _spawn_initial_hens()
@@ -175,6 +195,15 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--autoplay"):
 		var pilot: Node = AutopilotScript.new()
 		add_child(pilot)
+
+
+# Juice Kit 挂在 Vfx 下，但特效节点直接加到 Vfx，保持 World/Vfx 的层级与旧接口一致
+func _init_juice() -> void:
+	var vfx: Node2D = $World/Vfx
+	juice = JuiceKitScript.new()
+	juice.name = "JuiceKit"
+	juice.set_meta("pooled", true)
+	vfx.add_child(juice)
 
 
 func _spawn_initial_hens() -> int:
@@ -205,12 +234,13 @@ func _pick_hen_data(index: int) -> HenData:
 
 # --- 实体对象池 ---
 
-# 四个池在开局预热好，局内 acquire / release 只翻标志位
+# 四个池统一挂在 y-sort 的 Actors 下，蛋 / 英雄 / 敌人 / 掉落物才会按脚底 y 正确互相遮挡
 func _init_pools() -> void:
-	_pool_egg = EntityPool.new(EggScene, $World/Eggs, POOL_EGGS)
-	_pool_hero = EntityPool.new(HeroScene, $World/Heroes, POOL_HEROES)
-	_pool_enemy = EntityPool.new(EnemyScene, $World/Enemies, POOL_ENEMIES)
-	_pool_loot = EntityPool.new(LootScene, $World/Loot, POOL_LOOT)
+	var actors: Node2D = $World/Actors
+	_pool_egg = EntityPool.new(EggScene, actors, POOL_EGGS)
+	_pool_hero = EntityPool.new(HeroScene, actors, POOL_HEROES)
+	_pool_enemy = EntityPool.new(EnemyScene, actors, POOL_ENEMIES)
+	_pool_loot = EntityPool.new(LootScene, actors, POOL_LOOT)
 
 
 # 压测 / 调试：把池一次性扩到指定容量，确保稳态测量不再触发实例化
@@ -306,12 +336,12 @@ func _on_settings_changed() -> void:
 	_apply_speed()
 
 
-# 微视差：镜头呼吸 ±3px + 鼠标偏移 ±8px；震动按 0.35 / 1.0 / 1.6 分层
+# 微视差：镜头呼吸 ±3px + 鼠标偏移 ±8px；震屏由 Camera2D trauma 承担
 func _update_camera(delta: float) -> void:
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 26.0)
-	var shake_vec := Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
 	_camera_time += delta
+	_camera_time_offset += delta
 	var breath := Vector2(sin(_camera_time * 1.1), sin(_camera_time * 0.73 + 1.7)) * 3.0
 	var center := get_viewport_rect().size * 0.5
 	var mouse := Vector2.ZERO
@@ -320,14 +350,30 @@ func _update_camera(delta: float) -> void:
 		mouse = Vector2(clampf(mouse.x / center.x, -1.0, 1.0), clampf(mouse.y / center.y, -1.0, 1.0)) * 8.0
 	var shift := breath + mouse
 
+	# trauma 平方后驱动震屏，避免小事件把镜头抖成泥石流
+	_trauma = maxf(0.0, _trauma - delta * 1.7)
+	var trauma2 := _trauma * _trauma
+	var shake_offset := Vector2(
+		sin(_camera_time_offset * 47.0) + sin(_camera_time_offset * 31.0) * 0.6,
+		cos(_camera_time_offset * 53.0) + cos(_camera_time_offset * 37.0) * 0.6
+	) * trauma2 * 9.0
+	if _camera != null:
+		_camera.offset = shake_offset
+		_camera.rotation = sin(_camera_time_offset * 41.0) * trauma2 * 0.012
+		# punch zoom：破壳 / Boss 击破瞬间轻推镜头，随后快速回落
+		_zoom_punch = move_toward(_zoom_punch, 0.0, delta * _zoom_punch_rate)
+		_camera.zoom = _camera_base_zoom * (1.0 + _zoom_punch)
+
 	# 战斗层只吃呼吸与震屏，保持鼠标点击/拖拽的判定与画面一致
-	_world.position = shake_vec + breath * 0.4
+	_world.position = breath * 0.4
 	if _backdrop != null:
-		_backdrop.position = shake_vec * 0.35 - mouse * 0.35 - breath * 0.25
+		_backdrop.position = -mouse * 0.35 - breath * 0.25
 	if _foreground != null and _foreground.has_method("apply_camera_shift"):
-		_foreground.apply_camera_shift(shake_vec + mouse + breath * 0.5)
+		_foreground.apply_camera_shift(mouse + breath * 0.5)
 	if _lighting != null and _lighting.has_method("apply_camera_shift"):
-		_lighting.apply_camera_shift(shift + shake_vec)
+		_lighting.apply_camera_shift(shift)
+	if _atmosphere != null and _atmosphere.has_method("apply_camera_shift"):
+		_atmosphere.apply_camera_shift(shift + shake_offset * 0.5)
 
 
 # 波次按 12 秒推进；第 5 波进入 Boss 预警
@@ -362,6 +408,14 @@ func _begin_boss_warning() -> void:
 	EventBus.boss_warning_started.emit(BOSS_WARNING_TIME)
 	EventBus.toast_requested.emit(tr("第 5 波：巨型哥布林王即将来袭！"))
 	AudioManager.play_error()
+	AudioManager.set_bgm_mode("boss")
+	# Boss 段切 dusk：只切参数预设，不替换贴图
+	if _lighting != null and _lighting.has_method("transition_to"):
+		_lighting.transition_to("dusk", 0.8)
+	if _atmosphere != null and _atmosphere.has_method("set_mood"):
+		_atmosphere.set_mood("dusk")
+	if _postfx != null and _postfx.has_method("transition_to"):
+		_postfx.transition_to("dusk", 0.8)
 
 
 func _tick_boss_warning(delta: float) -> void:
@@ -580,12 +634,14 @@ func _on_egg_hatched(spec: Dictionary) -> void:
 	var quality := int(spec.get("quality", 0))
 	_spawn_heroes_from_egg(spec, spawn_pos)
 	spawn_egg_shells(spawn_pos, quality, bool(spec.get("giant", false)))
-	spawn_splash(spawn_pos, 52.0 + quality * 18.0,
-		Color(1.0, 0.86, 0.45, 0.9) if quality == 0 else Color(1.0, 0.92, 0.6, 0.95), quality >= 1)
-	if quality >= 1:
-		_hud.flash_screen(Color(1.0, 0.86, 0.4, 0.55))
-		# 金蛋 / 巨蛋破壳微顿帧，强化「砸开大核」的重量感
-		trigger_hitstop(0.07, 0.06)
+	# 破壳爆发：统一走 Juice Kit，持续 0.45s（≥12 帧）+ 25ms 顿帧 + 轻推镜头 + 局部白闪
+	var hatch_color := Color(1.0, 0.86, 0.45, 0.9) if quality == 0 else Color(1.0, 0.92, 0.6, 0.95)
+	juice.play("egg_hatch", spawn_pos, {
+		"color": hatch_color, "radius": 128.0 + 24.0 * float(clampi(quality, 0, 2)),
+		"intensity": 1.0 + 0.25 * float(quality),
+	})
+	juice.impact("egg_hatch", self, 1.0 + 0.25 * float(quality))
+	spawn_splash(spawn_pos, 52.0 + quality * 18.0, hatch_color, quality >= 1)
 	_refresh_egg_slots()
 
 
@@ -664,7 +720,7 @@ func _on_hammer_splash(source: Node, position: Vector2, radius: float) -> void:
 			continue
 		if egg.global_position.distance_to(position) <= radius:
 			egg.take_hammer_hit(1, true)
-	EventBus.screen_shake_requested.emit(4.0)
+	juice.impact("hammer_splash", self)
 
 
 func _update_auto_hammer(delta: float) -> void:
@@ -707,6 +763,10 @@ func damage_enemy(enemy: Variant, amount: float, show_number: bool = true) -> vo
 	if enemy == boss:
 		boss_damage_dealt += amount
 	enemy.take_damage(amount)
+	if enemy == boss and juice != null and _vfx_rng.randf() < 0.3:
+		juice.play("boss_hit", enemy.global_position + Vector2(_vfx_rng.randf_range(-40, 40), _vfx_rng.randf_range(-70, 20)))
+	if is_instance_valid(enemy) and enemy.tier == "boss" and enemy.is_alive() and _vfx_rng.randf() < 0.18:
+		spawn_unit_trail(enemy)
 	if show_number:
 		spawn_floating_text(enemy.global_position + Vector2(randf_range(-12, 12), -44),
 			str(int(round(amount))), Color(1.0, 0.92, 0.6), 24)
@@ -756,16 +816,18 @@ func on_enemy_died(enemy: Variant, kind: String, position: Vector2) -> void:
 	# 击杀收益：基础 1 / 3 / 8，再乘黄金掠夺倍率（材料折算不参与）
 	var base := float(FEATHER_BY_TIER.get(tier, 1))
 	run_feathers += base * MetaProgress.get_feather_multiplier()
-	EventBus.screen_shake_requested.emit(1.6 if tier == "normal" else 3.2)
-	if tier != "normal":
-		spawn_floating_text(position + Vector2(0, -60), tr("+%d 金羽毛") % roundi(base * MetaProgress.get_feather_multiplier()),
-			Color(1.0, 0.88, 0.45), 24)
-	_spawn_loot(kind, position)
-	# 第 5 波 Boss 击破：过关反馈 + 烟花
 	if tier == "boss":
 		if enemy == boss:
 			boss = null
 		_on_boss_defeated(position)
+	else:
+		var fx_id := "elite_death" if tier == "elite" else "enemy_death"
+		juice.play(fx_id, position, {"intensity": 1.0 if tier == "elite" else 0.8})
+		juice.impact(fx_id, self)
+	if tier != "normal":
+		spawn_floating_text(position + Vector2(0, -60), tr("+%d 金羽毛") % roundi(base * MetaProgress.get_feather_multiplier()),
+			Color(1.0, 0.88, 0.45), 24)
+	_spawn_loot(kind, position)
 
 
 func _on_boss_defeated(position: Vector2) -> void:
@@ -773,7 +835,9 @@ func _on_boss_defeated(position: Vector2) -> void:
 	boss_kill_time = elapsed
 	EventBus.boss_defeated.emit()
 	EventBus.toast_requested.emit(tr("第 5 波 BOSS 击破！鸡舍守住了！"))
-	_hud.flash_screen(Color(1.0, 0.86, 0.4, 0.5))
+	# Boss 击破爆发：0.7s（≥12 帧）+ 160ms 顿帧 + 强震屏 + punch zoom + 230px 局部白闪
+	juice.play("boss_death", position)
+	juice.impact("boss_death", self)
 	# 过关烟花：多圈金色波纹错落炸开
 	for i in 6:
 		var offset := Vector2(randf_range(-220.0, 220.0), randf_range(-120.0, 80.0))
@@ -781,7 +845,13 @@ func _on_boss_defeated(position: Vector2) -> void:
 			Color(1.0, 0.82, 0.35, 0.95), i % 2 == 0)
 	spawn_floating_text(position + Vector2(0, -120), tr("BOSS 击破！"), Color(1.0, 0.9, 0.5), 44)
 	AudioManager.play_merge()
-	EventBus.screen_shake_requested.emit(14.0)
+	AudioManager.set_bgm_mode("calm")
+	if _lighting != null and _lighting.has_method("transition_to"):
+		_lighting.transition_to("daylight", 1.2)
+	if _atmosphere != null and _atmosphere.has_method("set_mood"):
+		_atmosphere.set_mood("daylight")
+	if _postfx != null and _postfx.has_method("transition_to"):
+		_postfx.transition_to("daylight", 1.2)
 
 
 func _spawn_loot(kind: String, position: Vector2) -> void:
@@ -866,7 +936,6 @@ func _update_merging(delta: float) -> void:
 		keeper.upgrade_star()
 		spawn_splash(keeper.global_position, 74.0, Color(1.0, 0.88, 0.45, 0.95), true)
 		spawn_merge_beam(keeper.global_position, keeper.star)
-		EventBus.screen_shake_requested.emit(6.0)
 		AudioManager.play_merge()
 		EventBus.hero_merged.emit(keeper)
 		EventBus.toast_requested.emit(tr("三合一升星！英雄提升到 %d 星") % keeper.star)
@@ -896,7 +965,10 @@ func drop_material_on_hen(material_id: String, world_pos: Vector2) -> bool:
 	if InventoryManager.get_material(material_id) <= 0:
 		EventBus.toast_requested.emit(tr("没有%s了") % InventoryManager.material_name(material_id))
 		return false
-	return hen.feed_material(material_id)
+	var fed: bool = hen.feed_material(material_id)
+	if fed:
+		juice.play("feed", hen.global_position + Vector2(0, -20))
+	return fed
 
 
 func drop_feed_on_hen(feed_index: int, world_pos: Vector2) -> bool:
@@ -908,6 +980,7 @@ func drop_feed_on_hen(feed_index: int, world_pos: Vector2) -> bool:
 	if feed.is_empty():
 		return false
 	hen.feed_special(feed)
+	juice.play("feed", hen.global_position + Vector2(0, -20))
 	EventBus.feed_consumed.emit(feed)
 	return true
 
@@ -915,39 +988,48 @@ func drop_feed_on_hen(feed_index: int, world_pos: Vector2) -> bool:
 # --- 特效 / 反馈 ---
 
 func spawn_splash(position: Vector2, radius: float, color: Color, filled: bool = false) -> void:
-	var wave: Variant = SplashWaveScene.instantiate()
-	wave.position = position
-	$World/Vfx.add_child(wave)
-	wave.setup(radius, color, 0.4, filled)
+	juice.play("hammer_splash", position, {"radius": radius, "color": color, "filled": filled})
 
 
 func spawn_hit_spark(position: Vector2, color: Color) -> void:
-	var wave: Variant = SplashWaveScene.instantiate()
-	wave.position = position + Vector2(randf_range(-8, 8), randf_range(-8, 8))
-	$World/Vfx.add_child(wave)
-	wave.setup(26.0, Color(color.r, color.g, color.b, 0.8), 0.22, true)
+	juice.play("hit_spark", position + Vector2(randf_range(-8, 8), randf_range(-8, 8)),
+		{"color": Color(color.r, color.g, color.b, 0.85)})
 
 
 func spawn_hammer_vfx(position: Vector2) -> void:
-	var hammer: Variant = HammerHitScene.instantiate()
-	hammer.position = position
-	$World/Vfx.add_child(hammer)
-	hammer.setup(randf() < 0.5)
+	juice.play("hammer_impact", position, {"dir": Vector2(0, 1)})
+	juice.impact("hammer_impact", self)
 
 
 func spawn_egg_shells(position: Vector2, quality: int, giant: bool) -> void:
-	var fx: Variant = EggShellBurstScene.instantiate()
-	fx.position = position
-	$World/Vfx.add_child(fx)
 	var shell_colors := [Color(0.973, 0.949, 0.878), Color(0.976, 0.808, 0.353), Color(0.792, 0.647, 0.965)]
-	fx.setup(shell_colors[clampi(quality, 0, 2)], giant)
+	juice.play("egg_shell", position, {
+		"color": shell_colors[clampi(quality, 0, 2)], "radius": 150.0 if giant else 110.0,
+		"duration": 0.78 if giant else 0.72, "count": 18 if giant else 14,
+	})
 
 
 func spawn_merge_beam(position: Vector2, star: int) -> void:
-	var beam: Variant = MergeBeamScene.instantiate()
-	beam.position = position
-	$World/Vfx.add_child(beam)
-	beam.setup(Color(1.0, 0.86, 0.4, 0.95), 400.0 + 70.0 * float(star))
+	juice.play("merge", position, {"radius": 400.0 + 70.0 * float(star)})
+	juice.impact("merge", self)
+
+
+# 单位拖影：复制当前动画帧的半透明残影，强化冲锋与受击的方向感
+func spawn_unit_trail(unit: Variant) -> void:
+	if unit == null or not is_instance_valid(unit) or juice == null:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(unit.get_meta("last_trail_ms", 0)) < 120:
+		return
+	unit.set_meta("last_trail_ms", now)
+	var sprite: Variant = unit._sprite
+	if sprite == null or sprite.sprite_frames == null:
+		return
+	var texture: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if texture == null:
+		return
+	juice.trail(unit.global_position + sprite.position, texture, sprite.scale, sprite.flip_h,
+		sprite.rotation, sprite.offset, Color(1.0, 0.92, 0.72, 1.0))
 
 
 # 伤害跳字对象池：预分配后循环复用
@@ -1000,14 +1082,24 @@ func _adaptive_font_size(text: String, base_size: int) -> int:
 	return size
 
 
-# 金蛋 / 巨蛋破壳微顿帧（用真实时间恢复，避免影响自动演示倍速）
-func trigger_hitstop(duration: float = 0.07, slow_scale: float = 0.06) -> void:
+# 顿帧：用真实时间恢复，避免影响自动演示倍速；Boss 击破可覆盖更长的顿帧
+func trigger_hitstop(duration: float = 0.025, slow_scale: float = 0.05) -> void:
+	var until := Time.get_ticks_msec() + int(maxf(0.005, duration) * 1000.0)
 	if _hitstop_active:
+		if until > _hitstop_until_ms:
+			_hitstop_until_ms = until
+			Engine.time_scale = minf(Engine.time_scale, _hitstop_base_scale * slow_scale)
 		return
 	_hitstop_active = true
 	_hitstop_base_scale = Engine.time_scale
-	_hitstop_until_ms = Time.get_ticks_msec() + int(duration * 1000.0)
+	_hitstop_until_ms = until
 	Engine.time_scale = _hitstop_base_scale * slow_scale
+
+
+func punch_zoom(strength: float, duration: float = 0.2) -> void:
+	var amount := clampf(strength, 0.0, 0.2)
+	_zoom_punch = maxf(_zoom_punch, amount)
+	_zoom_punch_rate = amount / maxf(0.05, duration)
 
 
 func _release_hitstop() -> void:
@@ -1018,6 +1110,7 @@ func _release_hitstop() -> void:
 
 func _on_screen_shake(strength: float) -> void:
 	_shake = maxf(_shake, strength)
+	_trauma = clampf(_trauma + strength * 0.06, 0.0, 1.0)
 
 
 # --- 结算 / 场景切换 ---
@@ -1027,9 +1120,11 @@ func end_battle(reason: String) -> void:
 		return
 	_battle_over = true
 	battle_active = false
+	_best_before = MetaProgress.best_feathers
 	_release_hitstop()
 	# 结算面板固定 1x 播放，倍速只在战斗内生效
 	Engine.time_scale = 1.0
+	AudioManager.set_bgm_mode("silent")
 	_boss_pending = false
 	_boss_warning_timer = 0.0
 	var boss_hp_left := 0.0
@@ -1042,11 +1137,25 @@ func end_battle(reason: String) -> void:
 		boss_hp_total = float(boss.max_hp)
 	boss = null
 	_shake = 0.0
+	_trauma = 0.0
+	_zoom_punch = 0.0
 	_world.position = Vector2.ZERO
+	if _camera != null:
+		_camera.offset = Vector2.ZERO
+		_camera.rotation = 0.0
+		_camera.zoom = _camera_base_zoom
 	if _backdrop != null:
 		_backdrop.position = Vector2.ZERO
 	if _foreground != null and _foreground.has_method("apply_camera_shift"):
 		_foreground.apply_camera_shift(Vector2.ZERO)
+	if _lighting != null and _lighting.has_method("transition_to"):
+		_lighting.transition_to("daylight", 0.6)
+	if _atmosphere != null and _atmosphere.has_method("set_mood"):
+		_atmosphere.set_mood("daylight")
+	if _postfx != null and _postfx.has_method("transition_to"):
+		_postfx.transition_to("daylight", 0.6)
+	if juice != null:
+		juice.clear_all()
 	_world.process_mode = Node.PROCESS_MODE_DISABLED
 
 	var leftover := InventoryManager.total_materials()
@@ -1108,6 +1217,10 @@ func end_battle(reason: String) -> void:
 		"boss_defeated": boss_defeated,
 		"boss_hp_left": boss_hp_left,
 		"boss_hp_total": boss_hp_total,
+		# 结算面板用：settle_run 会覆盖 best_feathers，这里先带出「本局之前」的历史最佳
+		"best_before": _best_before,
+		"new_record": total_feathers > _best_before,
+		"best_feathers": maxi(_best_before, total_feathers),
 	}
 	MetaProgress.settle_run(total_feathers, kills)
 	EventBus.battle_ended.emit(summary)

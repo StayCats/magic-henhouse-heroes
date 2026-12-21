@@ -101,6 +101,8 @@ func _collect() -> void:
 	_collected = true
 	InventoryManager.add_material(material_id, 1)
 	AudioManager.play_coin()
+	if battle != null and battle.juice != null:
+		battle.juice.play("loot", global_position)
 	if battle != null:
 		battle.release_loot(self)
 	else:

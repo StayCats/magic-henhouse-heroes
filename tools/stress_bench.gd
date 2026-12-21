@@ -384,7 +384,7 @@ func _finish() -> void:
 			"enemies_alive": _battle.enemies.size(),
 			"heroes_alive": _battle.heroes.size(),
 			"eggs": _battle.eggs.size(),
-			"loot_nodes": _battle.get_node("World/Loot").get_child_count(),
+			"loot_nodes": _battle._pool_loot.active_count(),
 			"vfx_nodes": _battle.get_node("World/Vfx").get_child_count(),
 		},
 		"sanity": _sanity,
@@ -397,6 +397,8 @@ func _finish() -> void:
 			"created_during_window": _pool_created_total() - _pool_created_start,
 			"detail": stats,
 		}
+	if _battle.juice != null and _battle.juice.has_method("perf_stats"):
+		report["juice"] = _battle.juice.perf_stats()
 
 	_save(report)
 	_print_summary(report)
@@ -463,5 +465,10 @@ func _print_summary(report: Dictionary) -> void:
 		var p: Dictionary = report["pool"]
 		print("[bench] 对象池创建 %d 个（采样窗口内新增 %d）" % [
 			p["created_total"], p["created_during_window"],
+		])
+	if report.has("juice"):
+		var j: Dictionary = report["juice"]
+		print("[bench] 特效耗时 ms：p95 %.3f | p99 %.3f | max %.3f（帧内累计，采样 %d 帧）" % [
+			j["frame_ms"]["p95"], j["frame_ms"]["p99"], j["frame_ms"]["max"], j["samples"],
 		])
 	print("---------------------------------------------")

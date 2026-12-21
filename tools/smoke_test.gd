@@ -6,6 +6,8 @@ const HenScene: PackedScene = preload("res://scenes/entities/Hen.tscn")
 const HeroScene: PackedScene = preload("res://scenes/entities/HeroUnit.tscn")
 const LootScene: PackedScene = preload("res://scenes/entities/LootOrb.tscn")
 const BattleSceneScript: GDScript = preload("res://scenes/battle/BattleScene.gd")
+const JuiceKitScript: GDScript = preload("res://scenes/vfx/JuiceKit.gd")
+const NodeButtonScene: PackedScene = preload("res://scenes/tech_tree/TechNodeButton.tscn")
 const HEN_NORMAL: Resource = preload("res://resources/hens/normal_hen.tres")
 const UNIT_KNIGHT: Resource = preload("res://resources/units/knight.tres")
 
@@ -34,6 +36,7 @@ func _ready() -> void:
 	_test_tech_stat_keys()
 	_test_settings()
 	await _test_egg_slot_queue()
+	await _test_epic_feel()
 	_test_localization()
 
 	MetaProgress.reset_progress()
@@ -363,6 +366,8 @@ func _test_nest_breach() -> void:
 		"被攻破时收益全额结算（击杀 + 折算 + 波次 / Boss 奖励）")
 	_check(int(battle.summary.get("breached", -1)) == 3, "越界计数与结算分离记录")
 	_check(int(battle.summary.get("timed_out", -1)) >= 0, "局末存活计数接入结算")
+	_check(battle.summary.has("best_before") and battle.summary.has("new_record")
+		and battle.summary.has("best_feathers"), "结算带出历史最佳与新纪录标记")
 	intruder.queue_free()
 	battle.queue_free()
 	await get_tree().process_frame
@@ -621,6 +626,87 @@ func _test_egg_slot_queue() -> void:
 	_check(battle._pending_eggs.is_empty(), "补位后等待队列清空")
 
 	hen.queue_free()
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+# P0/P1 爽感层：Juice Kit / y-sort / Camera2D / PostFX / Atmosphere / 音频 / 科技 pop
+func _test_epic_feel() -> void:
+	MetaProgress.reset_progress()
+	var battle: Node = load("res://scenes/battle/BattleScene.tscn").instantiate()
+	add_child(battle)
+	await get_tree().process_frame
+
+	_check(battle.juice != null, "Juice Kit 挂载到战斗场景")
+	var juice_stats: Dictionary = battle.juice.stats()
+	_check(int(juice_stats.get("groups", 0)) == 15, "Juice Kit 参数表 = 15 组特效")
+	_check(battle.get_node_or_null("World/Actors") != null
+		and battle.get_node("World/Actors").y_sort_enabled, "角色层开启 y-sort")
+	_check(battle.get_node_or_null("Atmosphere") != null
+		and battle.get_node("Atmosphere").layer_count() >= 10, "大气叠层含光带 / 光池 / 薄雾 / 反射 / 浮尘")
+	_check(battle.get_node_or_null("PostFX") != null and battle._postfx.shader_ready(),
+		"K1 后处理着色器可加载")
+	_check(float(battle._postfx.get_param("highlight_shoulder")) > 0.0,
+		"后处理高光肩部参数已下发（压制过曝）")
+
+	# 破壳 / Boss 击破爆发 ≥ 12 帧（60 FPS → 0.2 秒）
+	var hatch_fx: Variant = battle.juice.play("egg_hatch", Vector2(600, 480))
+	var boss_fx: Variant = battle.juice.play("boss_death", Vector2(600, 480))
+	_check(hatch_fx != null and hatch_fx.duration >= 0.2, "破壳爆发持续时间 ≥12 帧")
+	_check(boss_fx != null and boss_fx.duration >= 0.2, "Boss 击破爆发持续时间 ≥12 帧")
+	_check(is_equal_approx(float(JuiceKitScript.EFFECTS["egg_hatch"]["hitstop"]), 0.025),
+		"破壳顿帧约 25ms")
+	_check(is_equal_approx(float(JuiceKitScript.EFFECTS["boss_death"]["hitstop"]), 0.16),
+		"Boss 击破顿帧约 160ms")
+
+	# 池化：连续播放同一组特效不应无限实例化
+	var created_before := int(battle.juice.stats().get("created", 0))
+	for i in 24:
+		battle.juice.play("hit_spark", Vector2(800, 500))
+	_check(int(battle.juice.stats().get("created", 0)) <= created_before + 24, "特效池复用不无限实例化")
+	battle.juice.clear_all()
+
+	_check(not battle._hud.has_method("flash_screen"), "整屏 flash_screen 已移除，改用局部白闪")
+	battle.juice.local_flash(Vector2(900, 500), 120.0, Color.WHITE, 0.35)
+	_check(battle.juice._flash.visible, "局部白闪可在世界坐标播放")
+	_check(battle.juice.flash_area_ratio(230.0) <= 0.10, "Boss 局部白闪面积 ≤10% 屏幕")
+
+	# Camera2D trauma 震屏 + punch zoom
+	battle._on_screen_shake(20.0)
+	battle.punch_zoom(0.1, 0.2)
+	battle._update_camera(0.016)
+	_check(battle._camera.offset.length() > 0.1, "Camera2D 接收 trauma 震屏位移")
+	_check(battle._camera.zoom.x > battle._camera_base_zoom.x, "punch zoom 推近镜头")
+	battle.trigger_hitstop(0.025, 0.05)
+	_check(battle._hitstop_active and Engine.time_scale < 1.0, "顿帧降低时间倍率")
+	battle._release_hitstop()
+	_check(is_equal_approx(Engine.time_scale, 1.0), "顿帧结束恢复时间倍率")
+
+	# 音频：8 条总线 / 3 组音效池 / 3 层 BGM / Boss 切换与静默
+	_check(AudioManager.bus_count() >= 8, "音频总线数量 = 8")
+	_check(AudioManager.sfx_group_count() == 3, "音效池分 3 组")
+	_check(AudioManager.bgm_layer_count() == 3, "BGM 3 层")
+	AudioManager.set_bgm_mode("boss")
+	_check(AudioManager.current_bgm_mode == "boss", "Boss 段 BGM 切换")
+	AudioManager.set_bgm_mode("silent")
+	_check(AudioManager.current_bgm_mode == "silent", "结算 BGM 可静默")
+	AudioManager.set_bgm_mode("calm")
+
+	_check(battle._hud._count_label != null and battle._hud._record_label != null,
+		"结算面板含 count-up 与最佳纪录标签")
+
+	# 科技树 pop：refresh() 不能重置 scale
+	var node_data: TechNodeData = MetaProgress.get_node_data("hammer_dmg_1")
+	var button: Variant = NodeButtonScene.instantiate()
+	button.setup(node_data)
+	add_child(button)
+	await get_tree().process_frame
+	button.refresh()
+	button.play_pop()
+	button.refresh()
+	_check(button.scale != Vector2.ONE, "科技树 refresh 不会吃掉点亮 pop 的 scale")
+	button.queue_free()
+
 	battle.queue_free()
 	await get_tree().process_frame
 

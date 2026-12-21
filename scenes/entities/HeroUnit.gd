@@ -280,6 +280,8 @@ func _separation() -> Vector2:
 func _perform_attack(target: Node2D) -> void:
 	_swing = 1.0
 	_play_action("attack")
+	if battle != null and battle.has_method("spawn_unit_trail"):
+		battle.spawn_unit_trail(self)
 	AudioManager.play_hit()
 	if splash_radius > 0.0:
 		battle.damage_enemy(target, attack, true)
@@ -331,6 +333,8 @@ func _die() -> void:
 	EventBus.hero_died.emit(self)
 	if battle != null:
 		battle.spawn_splash(global_position, 46.0, Color(0.85, 0.85, 0.95, 0.7))
+		if battle.juice != null:
+			battle.juice.play("hero_death", global_position)
 		battle.on_hero_died(self)
 		battle.release_hero(self)
 	else:
