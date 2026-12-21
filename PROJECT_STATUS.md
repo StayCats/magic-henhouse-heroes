@@ -1,7 +1,7 @@
 # 《魔法鸡舍骑士团》项目状态看板
 
 > 团队共享文档，记录当前阶段、已完成内容、进行中事项与下一步计划。
-> 最后更新：2026-12-21（四线整合合入 `main`）
+> 最后更新：2026-12-21（四线整合合入 `main`；平衡文档归档整理）
 
 ## 当前阶段
 
@@ -39,7 +39,8 @@ Week 1 + Week 2 + Day 10/11/12 已完成，**四条线（平衡 / 性能 / 收�
 
 合 main 后与定稿数据的偏差在随机波动范围内（同一驱动、同一参数，单条 20 局链）：击杀 1662 vs 1689（−1.6%）、
 金羽毛 5312 vs 5395（−1.5%）、下蛋 1304 vs 1314（−0.8%）、投喂 2474 vs 2496（−0.9%）。
-完整验收表见 `balance_p0_v17_run20.md` §7，200 局样本见 `balance_p0_v17_chains.csv`。
+完整验收表见 [`docs/balance/ACCEPTANCE_v1.7.md`](docs/balance/ACCEPTANCE_v1.7.md)，200 局采样结论见
+[`docs/balance/BALANCE_FINAL_v1.7.md`](docs/balance/BALANCE_FINAL_v1.7.md) §4/§6。
 
 ### Day 11 性能（已合入 `main`）
 - `CombatQuery` 零分配物理查询：蛋点选 / 溅射、敌人索敌与分离、英雄索敌与分离全部走宽相位 + 复用查询器
@@ -109,8 +110,9 @@ Week 1 + Week 2 + Day 10/11/12 已完成，**四条线（平衡 / 性能 / 收�
 | 内容 | 位置 |
 | --- | --- |
 | 可玩版本 | `main`（四线整合后） |
-| 平衡文档（定稿） | `balance_p0_v17_run20.md`、`balance_p0_v17_run20.csv`、`balance_p0_v17_chains.csv` |
-| 平衡文档（历史） | `balance_p0_v13`–`v16` 系列报告 |
+| 平衡文档（定稿） | [`docs/balance/BALANCE_FINAL_v1.7.md`](docs/balance/BALANCE_FINAL_v1.7.md)、[`docs/balance/ACCEPTANCE_v1.7.md`](docs/balance/ACCEPTANCE_v1.7.md) |
+| 平衡逐局明细（v1.7） | [`docs/balance/data/balance_v1.7_run20.csv`](docs/balance/data/balance_v1.7_run20.csv) |
+| 平衡版本演进（v1.3–v1.7） | [`docs/balance/VERSION_HISTORY.md`](docs/balance/VERSION_HISTORY.md)；索引见 [`docs/balance/README.md`](docs/balance/README.md) |
 | 性能数据 | `perf/day11/bench_before_r*.json`（基线）、`bench_after_r*.json`（优化后） |
 | 本地化 | `locale/en.po`、`autoload/PseudoLocale.gd`、`tools/locale_check.gd` |
 | 美术工单 / 资产说明 | `docs/art/ART_PROMPT_WORKORDERS.md`、`docs/art/art_prompt_workorders.json`、`ART_PACK.md` |
