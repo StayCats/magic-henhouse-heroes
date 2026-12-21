@@ -39,8 +39,12 @@ var _ghost_active: bool = false
 
 var _toast: Label
 var _toast_time: float = 0.0
-var _flash: ColorRect
 var _settlement: Control
+var _count_label: Label
+var _record_label: Label
+var _count_target: int = 0
+var _count_shown: float = 0.0
+var _counting: bool = false
 
 var _boss_warning_panel: Panel
 var _boss_warning_fill: ColorRect
@@ -64,7 +68,6 @@ func _ready() -> void:
 	_build_hint()
 	_build_recipe_panel()
 	_build_toast()
-	_build_flash()
 	_build_settlement()
 	_build_ghost()
 
@@ -686,6 +689,15 @@ func _refresh_currency() -> void:
 
 
 func _process(delta: float) -> void:
+	if _counting:
+		_count_shown = minf(float(_count_target), _count_shown + maxf(1.0, float(_count_target) / 0.9) * delta)
+		_count_label.text = tr("本局合计 %d 金羽毛") % int(round(_count_shown))
+		if _count_shown >= float(_count_target):
+			_counting = false
+			_count_label.text = tr("本局合计 %d 金羽毛") % _count_target
+			_count_label.scale = Vector2(1.08, 1.08)
+			var pop := create_tween()
+			pop.tween_property(_count_label, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if battle == null:
 		return
 	if battle.battle_active:
@@ -734,21 +746,6 @@ func show_toast(message: String) -> void:
 	_toast_time = 2.2
 
 
-func _build_flash() -> void:
-	_flash = ColorRect.new()
-	_flash.color = Color(1, 1, 1, 0)
-	_flash.size = Vector2(1920, 1080)
-	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flash.z_index = 140
-	add_child(_flash)
-
-
-func flash_screen(tint: Color) -> void:
-	_flash.color = tint
-	var tween := create_tween()
-	tween.tween_property(_flash, "color:a", 0.0, 0.35).set_trans(Tween.TRANS_QUAD)
-
-
 # --- 结算 ---
 
 func _build_settlement() -> void:
@@ -784,27 +781,44 @@ func _build_settlement() -> void:
 
 	var stats := UiKit.label("", 22, UiKit.CREAM)
 	stats.name = "Stats"
-	stats.position = Vector2(80, 138)
-	stats.size = Vector2(720, 300)
+	stats.position = Vector2(80, 132)
+	stats.size = Vector2(720, 280)
 	stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	card.add_child(stats)
 
+	# 本局合计：数字 count-up，配新纪录徽标
+	_count_label = UiKit.label(tr("本局合计 0 金羽毛"), 34, UiKit.GOLD)
+	_count_label.name = "CountUp"
+	_count_label.position = Vector2(0, 416)
+	_count_label.size = Vector2(880, 52)
+	_count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_count_label.pivot_offset = Vector2(440, 26)
+	card.add_child(_count_label)
+
+	_record_label = UiKit.label("", 22, Color(1.0, 0.92, 0.55))
+	_record_label.name = "Record"
+	_record_label.position = Vector2(0, 468)
+	_record_label.size = Vector2(880, 30)
+	_record_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	card.add_child(_record_label)
+
 	var hint := UiKit.label(tr("花光金羽毛点亮科技树，下一局会立刻更爽。"), 18, UiKit.MUTED)
-	hint.position = Vector2(0, 470)
+	hint.position = Vector2(0, 502)
 	hint.size = Vector2(880, 28)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(hint)
 
 	var tech_button := UiKit.button(tr("前往科技树 →"), 24)
-	tech_button.position = Vector2(210, 510)
-	tech_button.size = Vector2(260, 64)
+	tech_button.position = Vector2(210, 542)
+	tech_button.size = Vector2(260, 58)
 	tech_button.pressed.connect(func() -> void: battle.go_to_tech_tree())
 	card.add_child(tech_button)
 
 	var again_button := UiKit.button(tr("再来一局"), 20)
-	again_button.position = Vector2(500, 510)
-	again_button.size = Vector2(180, 64)
+	again_button.position = Vector2(500, 542)
+	again_button.size = Vector2(180, 58)
 	again_button.pressed.connect(func() -> void: battle.restart_battle())
 	card.add_child(again_button)
 
@@ -850,16 +864,31 @@ func show_settlement(summary: Dictionary) -> void:
 		if boss_participation > 0:
 			bonus_parts.append(tr("Boss 参与 +%d") % boss_participation)
 		var bonus_text := "" if bonus_parts.is_empty() else tr("\n守波奖励：%s") % tr("、").join(bonus_parts)
-		stats.text = tr("击杀怪物 %d 只　·　本局掉落 %d 金羽毛\n剩余材料转化 %d 金羽毛%s\n\n本局合计获得 %d 金羽毛\n剩余材料：%s\n\n累计 %d 金羽毛 · 共 %d 局") % [
+		stats.text = tr("击杀怪物 %d 只　·　本局掉落 %d 金羽毛\n剩余材料转化 %d 金羽毛%s\n\n剩余材料：%s\n\n累计 %d 金羽毛 · 共 %d 局") % [
 			int(summary.get("kills", 0)),
 			int(summary.get("run_feathers", 0)),
 			int(summary.get("leftover", 0)),
 			bonus_text,
-			int(summary.get("feathers", 0)),
 			material_text,
 			MetaProgress.gold_feathers,
 			MetaProgress.total_runs,
 		]
+
+	# 合计数字 count-up + 新纪录（best_feathers 之前只存档不展示）
+	_count_target = int(summary.get("feathers", 0))
+	_count_shown = 0.0
+	_counting = _count_target > 0
+	_count_label.text = tr("本局合计 0 金羽毛")
+	_count_label.scale = Vector2.ONE
+	var best := int(summary.get("best_feathers", MetaProgress.best_feathers))
+	if bool(summary.get("new_record", false)):
+		_record_label.text = tr("新纪录！历史最佳 %d 金羽毛") % best
+		_record_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55))
+	else:
+		_record_label.text = tr("历史最佳 %d 金羽毛") % best
+		_record_label.add_theme_color_override("font_color", Color(0.82, 0.78, 0.7))
+	if not _counting:
+		_count_label.text = tr("本局合计 %d 金羽毛") % _count_target
 
 
 # --- 按钮回调 ---

@@ -26,6 +26,7 @@ var _state: String = "locked"
 var _pulse: float = 0.0
 var _hover: bool = false
 var _is_root: bool = false
+var _pop_active: bool = false
 
 
 func setup(node_data: TechNodeData) -> void:
@@ -174,10 +175,27 @@ func refresh() -> void:
 
 	modulate.a = 1.0
 	pivot_offset = size * 0.5
-	scale = Vector2.ONE
+	# 点亮 pop 动画进行中时，refresh() 不能把 scale 抢回 1，否则动画会被吃掉
+	if not _pop_active:
+		scale = Vector2.ONE
+
+
+# 点亮 pop：先放大再回落，配合短暂金色高光；由 TechTreeScene 在购买成功后调用
+func play_pop() -> void:
+	_pop_active = true
+	pivot_offset = size * 0.5
+	scale = Vector2(0.84, 0.84)
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector2(1.14, 1.14), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(self, "self_modulate", Color(1.4, 1.25, 0.9, 1.0), 0.14)
+	tween.tween_property(self, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(self, "self_modulate", Color.WHITE, 0.20)
+	tween.finished.connect(func() -> void: _pop_active = false)
 
 
 func _process(delta: float) -> void:
+	if _pop_active:
+		return
 	if _state != "available" and not _hover:
 		return
 	if _state == "available":

@@ -53,6 +53,7 @@ func _ready() -> void:
 	_build_toast()
 	_refresh()
 	_focus_root()
+	AudioManager.set_bgm_mode("calm")
 	EventBus.currency_changed.connect(func(_amount: int) -> void: _refresh())
 	EventBus.tech_purchased.connect(func(_id: String, _level: int) -> void: _refresh())
 
@@ -417,6 +418,10 @@ func try_purchase(node_id: String) -> bool:
 		AudioManager.play_tech()
 		show_toast(tr("已点亮：%s（Lv %d）") % [tr(data.title), MetaProgress.get_level(node_id)])
 		_refresh()
+		# pop 必须在 refresh 之后调用：refresh 会重置 scale，先播会被吃
+		var button: Variant = _node_buttons.get(node_id)
+		if button != null and is_instance_valid(button) and button.has_method("play_pop"):
+			button.play_pop()
 		_hover_id = ""
 		_update_hover(_last_mouse)
 		return true

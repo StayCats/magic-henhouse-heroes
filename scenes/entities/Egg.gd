@@ -160,7 +160,6 @@ func take_hammer_hit(damage: int, is_splash: bool = false) -> void:
 		var radius := MetaProgress.get_stat("hammer_splash_radius")
 		if radius > 0.0:
 			EventBus.hammer_splash_triggered.emit(self, global_position, radius)
-		EventBus.screen_shake_requested.emit(2.0)
 
 	if current_hits >= max_hits:
 		_hatch()
@@ -176,8 +175,7 @@ func _hatch() -> void:
 	spec["quality"] = quality
 	spec["max_hits"] = max_hits
 	AudioManager.play_hatch()
-	EventBus.screen_shake_requested.emit(5.0 if quality == 0 else 9.0)
-	# 先归还对象池（释放蛋槽）再广播：监听方要立刻看到槽位空出，排队蛋才能补位
+	# 砸击 / 破壳的震屏与顿帧统一由 Juice Kit 参数表驱动
 	if battle != null:
 		battle.release_egg(self)
 	else:

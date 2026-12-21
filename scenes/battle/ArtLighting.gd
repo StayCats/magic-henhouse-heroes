@@ -52,6 +52,11 @@ var _glow_base: Array[Vector2] = []
 var _glow_base_color: Array[Color] = []
 # 三层光斑的视差深度：远景更迟钝，近景更跟随
 const GLOW_DEPTH: Array[float] = [0.28, 0.55, 0.82]
+# Boss 段 dusk 平滑过渡
+var _transition_from: Dictionary = {}
+var _transition_to: String = ""
+var _transition_t: float = 0.0
+var _transition_duration: float = 0.0
 
 
 func _ready() -> void:
@@ -154,30 +159,92 @@ func apply_preset(preset_name: String) -> bool:
 	if not PRESETS.has(preset_name):
 		return false
 	active_preset = preset_name
+	_transition_duration = 0.0
 	var preset: Dictionary = PRESETS[preset_name]
+	_apply_values(preset["key_color"], float(preset["key_energy"]), preset["fill_color"],
+		float(preset["fill_energy"]), preset["rim_color"], float(preset["rim_energy"]),
+		float(preset["glow_alpha"]), preset["bg_tint"])
+	return true
 
+
+# Boss 段切换用：在 duration 秒内把灯光 / 光斑 / 底图 tint 插值到目标预设
+func transition_to(preset_name: String, duration: float = 0.8) -> void:
+	if not PRESETS.has(preset_name):
+		return
+	if duration <= 0.01:
+		apply_preset(preset_name)
+		return
+	_transition_from = _snapshot()
+	_transition_to = preset_name
+	_transition_t = 0.0
+	_transition_duration = duration
+	active_preset = preset_name
+
+
+func _snapshot() -> Dictionary:
+	var rim_color := Color.WHITE
+	var rim_energy := 0.0
+	if not _point_lights.is_empty():
+		rim_color = _point_lights[0].color
+		rim_energy = _point_lights[0].energy / 2.4
+	var fill_color := Color.WHITE
+	var fill_energy := 0.0
+	if _point_lights.size() > 2:
+		fill_color = _point_lights[2].color
+		fill_energy = _point_lights[2].energy / 2.0
+	var glow_alpha := 1.0
+	if not _glows.is_empty() and not _glow_base_color.is_empty():
+		glow_alpha = _glows[0].modulate.a / maxf(0.001, _glow_base_color[0].a)
+	return {
+		"key_color": _key_light.color if _key_light != null else Color.WHITE,
+		"key_energy": _key_light.energy if _key_light != null else 0.0,
+		"fill_color": fill_color, "fill_energy": fill_energy,
+		"rim_color": rim_color, "rim_energy": rim_energy,
+		"glow_alpha": glow_alpha,
+		"bg_tint": backdrop.modulate if backdrop != null else Color.WHITE,
+	}
+
+
+func _apply_values(key_color: Color, key_energy: float, fill_color: Color, fill_energy: float,
+		rim_color: Color, rim_energy: float, glow_alpha: float, bg_tint: Color) -> void:
 	if _key_light != null:
-		_key_light.color = preset["key_color"]
-		_key_light.energy = float(preset["key_energy"])
-	# 点光 1/2 = 暖色（鸡舍、孵化区），点光 3 = 冷色补光
+		_key_light.color = key_color
+		_key_light.energy = key_energy
 	for i in _point_lights.size():
 		var light := _point_lights[i]
 		if i == 2:
-			light.color = preset["fill_color"]
-			light.energy = float(preset["fill_energy"]) * 2.0
+			light.color = fill_color
+			light.energy = fill_energy * 2.0
 		else:
-			light.color = preset["rim_color"]
-			light.energy = float(preset["rim_energy"]) * 2.4
-
-	var alpha_mult := float(preset["glow_alpha"])
+			light.color = rim_color
+			light.energy = rim_energy * 2.4
 	for i in _glows.size():
 		var base_color: Color = _glow_base_color[i]
 		_glows[i].modulate = Color(base_color.r, base_color.g, base_color.b,
-			minf(1.0, base_color.a * alpha_mult))
-
+			minf(1.0, base_color.a * glow_alpha))
 	if backdrop != null:
-		backdrop.modulate = preset["bg_tint"]
-	return true
+		backdrop.modulate = bg_tint
+
+
+func _process(delta: float) -> void:
+	if _transition_duration <= 0.0:
+		return
+	_transition_t = minf(1.0, _transition_t + delta / _transition_duration)
+	var target: Dictionary = PRESETS[_transition_to]
+	var from: Dictionary = _transition_from
+	var t := smoothstep(0.0, 1.0, _transition_t)
+	_apply_values(
+		(from["key_color"] as Color).lerp(target["key_color"] as Color, t),
+		lerpf(float(from["key_energy"]), float(target["key_energy"]), t),
+		(from["fill_color"] as Color).lerp(target["fill_color"] as Color, t),
+		lerpf(float(from["fill_energy"]), float(target["fill_energy"]), t),
+		(from["rim_color"] as Color).lerp(target["rim_color"] as Color, t),
+		lerpf(float(from["rim_energy"]), float(target["rim_energy"]), t),
+		lerpf(float(from["glow_alpha"]), float(target["glow_alpha"]), t),
+		(from["bg_tint"] as Color).lerp(target["bg_tint"] as Color, t))
+	if _transition_t >= 1.0:
+		_transition_duration = 0.0
+		apply_preset(_transition_to)
 
 
 # 由 BattleScene 在子节点就绪后注入底图，只补 tint，不重复应用整套预设

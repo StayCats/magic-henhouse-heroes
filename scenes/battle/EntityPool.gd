@@ -2,7 +2,7 @@ class_name EntityPool
 extends RefCounted
 # 局内实体对象池：蛋 / 英雄 / 敌人 / 掉落物
 #
-# 池化节点常驻在各自容器下（World/Eggs、World/Enemies …），回收时隐藏 + 关处理 +
+# 池化节点常驻在共享容器下（World/Actors），回收时隐藏 + 关处理 +
 # 碰撞层清零，因此既不参与绘制与帧更新，也不会被物理查询命中；再次取出只翻标志位，
 # 不 instantiate、不 add_child、不 queue_free，稳态战斗里不再有实例化 / 释放抖动。
 
@@ -11,6 +11,8 @@ var container: Node
 
 # 池内可复用节点
 var _free: Array[Node] = []
+# 本池创建过的全部节点：多个池共用一个容器（World/Actors）时，清场只回收自己的
+var _owned: Array[Node] = []
 # 累计真实实例化次数（只在池未命中时增加）
 var created: int = 0
 # 累计复用次数
@@ -34,6 +36,7 @@ func _instantiate() -> Node:
 	var node: Node = scene.instantiate()
 	node.set_meta("pooled", true)
 	container.add_child(node)
+	_owned.append(node)
 	created += 1
 	return node
 
@@ -68,12 +71,12 @@ func release(node: Node) -> void:
 	_free.append(node)
 
 
-# 局末批量清场：一次遍历容器把所有存活实体归还池里
+# 局末批量清场：只遍历本池创建过的节点，避免误伤共享容器里的其它池
 func release_all() -> int:
 	var count := 0
-	for child in container.get_children():
-		if child.get_meta("pooled", false) and not child.get_meta("pooled_free", false):
-			release(child)
+	for node in _owned:
+		if is_instance_valid(node) and not node.get_meta("pooled_free", false):
+			release(node)
 			count += 1
 	return count
 
@@ -83,4 +86,4 @@ func free_count() -> int:
 
 
 func active_count() -> int:
-	return container.get_child_count() - _free.size()
+	return _owned.size() - _free.size()

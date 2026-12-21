@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/BattleScene.gd" id="1_battle"]
 [ext_resource type="Script" path="res://scenes/battle/CourtyardBackdrop.gd" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://scenes/battle/BattleHUD.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scenes/battle/ArtLighting.gd" id="4_lighting"]
 [ext_resource type="Script" path="res://scenes/battle/ForegroundBlur.gd" id="5_foreground"]
+[ext_resource type="Script" path="res://scenes/battle/Atmosphere.gd" id="6_atmosphere"]
+[ext_resource type="Script" path="res://scenes/battle/PostFX.gd" id="7_postfx"]
 
 [node name="BattleScene" type="Node2D"]
 script = ExtResource("1_battle")
@@ -16,26 +18,32 @@ zoom = Vector2(1.08, 1.08)
 [node name="Backdrop" type="Node2D" parent="."]
 script = ExtResource("2_backdrop")
 
+[node name="Atmosphere" type="Node2D" parent="."]
+z_index = -4
+script = ExtResource("6_atmosphere")
+
 [node name="Lighting" type="Node2D" parent="."]
 script = ExtResource("4_lighting")
 
 [node name="World" type="Node2D" parent="."]
 
 [node name="Nests" type="Node2D" parent="World"]
+y_sort_enabled = true
 
-[node name="Eggs" type="Node2D" parent="World"]
-
-[node name="Heroes" type="Node2D" parent="World"]
-
-[node name="Enemies" type="Node2D" parent="World"]
-
-[node name="Loot" type="Node2D" parent="World"]
+[node name="Actors" type="Node2D" parent="World"]
+y_sort_enabled = true
 
 [node name="Vfx" type="Node2D" parent="World"]
+z_index = 20
 
 [node name="Foreground" type="Node2D" parent="."]
 script = ExtResource("5_foreground")
 
+[node name="PostFX" type="CanvasLayer" parent="."]
+layer = 1
+script = ExtResource("7_postfx")
+
 [node name="UI" type="CanvasLayer" parent="."]
+layer = 2
 
 [node name="BattleHUD" parent="UI" instance=ExtResource("3_hud")]
