@@ -37,8 +37,11 @@ var _query := CombatQuery.new(256)
 var _space: PhysicsDirectSpaceState2D
 
 const NEST_LINE_X := 872.0
-const SPRITE_OFFSET := Vector2(2, -3)
-const BOSS_SPRITE_OFFSET := Vector2(2, 7)
+# 贴图脚底在 256/128 画布的 241/120 处；偏移后脚底正好落在节点 y（地面基线）
+const SPRITE_OFFSET := Vector2(2, -56)
+const BOSS_SPRITE_OFFSET := Vector2(2, -113)
+var _base_scale: float = 1.0
+var _last_draw_scale: float = -1.0
 
 
 func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Variant,
@@ -110,7 +113,8 @@ func _apply_anim_frames() -> void:
 			scale_mul = 1.0
 	if kind == "runner":
 		scale_mul *= 0.92
-	_sprite.scale = Vector2(scale_mul, scale_mul)
+	_base_scale = scale_mul
+	_sprite.scale = Vector2(scale_mul, scale_mul) * ArtLibrary.depth_scale(global_position.y)
 	# 白天底图对比度更高：精英只轻微偏红，不再二次压暗
 	_sprite.modulate = Color(1.0, 0.82, 0.86) if tier == "elite" else Color.WHITE
 	_sprite.offset = BOSS_SPRITE_OFFSET if tier == "boss" else SPRITE_OFFSET
@@ -287,14 +291,25 @@ func _die() -> void:
 
 
 func _draw() -> void:
-	# 敌人本体由 Sprite2D 承载，这里只保留血条
-	var top := -142.0 if tier == "boss" else -66.0
-	var bar_w := 44.0 if tier != "boss" else 96.0
-	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, top, bar_w, 6), hp / max_hp,
+	# 接地阴影画在精灵下层，脚底固定在节点 y（地面基线）
+	var s := _sprite.scale.x if _sprite != null else _base_scale
+	var shadow_r := (64.0 if tier == "boss" else 30.0) * s
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, shadow_r, Color(0.07, 0.045, 0.03, 0.30))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# 血条
+	var top := -226.0 if tier == "boss" else -124.0
+	var bar_w := 96.0 if tier == "boss" else 44.0
+	UiKit.draw_bar(self, Rect2(-bar_w * 0.5 * s, top * s, bar_w * s, 6.0 * s), hp / max_hp,
 		Color(0.93, 0.36, 0.29))
 
 
 func _update_sprite_pose() -> void:
 	if _sprite == null:
 		return
+	var s := _base_scale * ArtLibrary.depth_scale(global_position.y)
 	_sprite.position = Vector2(0, sin(_time * 7.0) * 2.0)
+	_sprite.scale = Vector2(s, s)
+	if absf(s - _last_draw_scale) > 0.02:
+		_last_draw_scale = s
+		queue_redraw()

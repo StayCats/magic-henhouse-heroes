@@ -13,5 +13,5 @@ cost_multiplier = 1.0
 prerequisite_ids = Array[String](["merge_3"])
 stat_key = "battle_time_bonus"
 value_per_level = 30.0
-grid_pos = Vector2(820, 0)
+grid_pos = Vector2(660, 390)
 branch = "d_legion"

@@ -13,5 +13,5 @@ cost_multiplier = 1.0
 prerequisite_ids = Array[String](["hammer_splash"])
 stat_key = "hammer_damage"
 value_per_level = 1.0
-grid_pos = Vector2(-820, 0)
+grid_pos = Vector2(-660, -390)
 branch = "a_hammer"

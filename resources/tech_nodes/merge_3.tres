@@ -13,5 +13,5 @@ cost_multiplier = 1.0
 prerequisite_ids = Array[String](["hero_training"])
 stat_key = "merge_unlocked"
 value_per_level = 1.0
-grid_pos = Vector2(560, 0)
+grid_pos = Vector2(440, 260)
 branch = "d_legion"

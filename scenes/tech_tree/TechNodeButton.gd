@@ -11,6 +11,8 @@ const BRANCH_COLORS := {
 	"c_alchemy": Color(0.46, 0.8, 0.95),
 	"d_legion": Color(0.6, 0.85, 0.55),
 }
+# 与 TechTreeScene.LAYOUT_Y_SCALE 保持一致
+const LAYOUT_Y_SCALE := 0.69
 
 var data: TechNodeData
 var _panel: Panel
@@ -29,7 +31,7 @@ func setup(node_data: TechNodeData) -> void:
 	data = node_data
 	size = Vector2(212, 108)
 	custom_minimum_size = size
-	position = node_data.grid_pos - size * 0.5
+	position = Vector2(node_data.grid_pos.x, node_data.grid_pos.y * LAYOUT_Y_SCALE) - size * 0.5
 	tooltip_text = "%s\n%s" % [tr(node_data.title), tr(node_data.description)]
 
 
@@ -106,27 +108,27 @@ func refresh() -> void:
 		_state = "available"
 
 	var accent: Color = BRANCH_COLORS.get(data.branch, UiKit.GOLD)
-	var bg := Color(0.10, 0.09, 0.12)
-	var border := Color(0.28, 0.25, 0.3)
-	var title_color := Color(0.5, 0.47, 0.5)
+	var bg := Color(0.14, 0.105, 0.075)
+	var border := Color(0.36, 0.28, 0.19)
+	var title_color := Color(0.62, 0.54, 0.43)
 
 	match _state:
 		"maxed":
-			bg = Color(0.15, 0.16, 0.1)
+			bg = Color(0.26, 0.2, 0.11)
 			border = Color(0.96, 0.84, 0.45)
 			title_color = Color(1.0, 0.95, 0.78)
 		"owned":
-			bg = Color(0.12, 0.14, 0.12)
+			bg = Color(0.2, 0.15, 0.095)
 			border = accent.lightened(0.2)
 			title_color = UiKit.CREAM
 		"available":
-			bg = Color(0.13, 0.11, 0.14)
+			bg = Color(0.23, 0.17, 0.1)
 			border = accent
 			title_color = Color(1.0, 0.96, 0.88)
 		_:
-			bg = Color(0.08, 0.075, 0.1)
-			border = Color(0.24, 0.22, 0.27)
-			title_color = Color(0.57, 0.54, 0.58)
+			bg = Color(0.12, 0.09, 0.065)
+			border = Color(0.3, 0.24, 0.17)
+			title_color = Color(0.63, 0.55, 0.45)
 
 	_panel.add_theme_stylebox_override("panel", UiKit.style(bg, border, 12, 3 if _state != "locked" else 2))
 	_stripe.color = accent if _state != "locked" else Color(0.3, 0.28, 0.32)
