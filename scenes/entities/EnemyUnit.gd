@@ -93,6 +93,7 @@ func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Va
 		(_hit_shape.shape as CircleShape2D).radius = BOSS_HIT_RADIUS if tier == "boss" else HIT_RADIUS
 	if _sprite != null:
 		_apply_anim_frames()
+		_play_action("idle")
 	queue_redraw()
 
 

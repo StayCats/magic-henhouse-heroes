@@ -75,6 +75,7 @@ func setup(unit_data: UnitData, unit_star: int, mods: Dictionary, battle_ref: Va
 	if _flash_material != null:
 		_flash_material.set_shader_parameter("flash_amount", 0.0)
 	_refresh_anim_frames()
+	_play_action("idle")
 	queue_redraw()
 
 
@@ -92,7 +93,18 @@ func _ready() -> void:
 	_sprite.animation_finished.connect(_on_anim_finished)
 	_refresh_anim_frames()
 	add_child(_sprite)
-	_sprite.play("idle")
+	_play_action("idle")
+
+	# 本体碰撞圆：只给范围查询做宽相位，默认关掉重叠监测避免额外开销
+	collision_layer = 0
+	collision_mask = 0
+	monitoring = false
+	monitorable = false
+	var hit := CollisionShape2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = HIT_RADIUS
+	hit.shape = shape
+	add_child(hit)
 
 
 func _refresh_anim_frames() -> void:
@@ -112,17 +124,6 @@ func _play_action(action: String) -> void:
 func _on_anim_finished() -> void:
 	if _sprite != null and _sprite.animation != "idle":
 		_sprite.play("idle")
-
-	# 本体碰撞圆：只给范围查询做宽相位，默认关掉重叠监测避免额外开销
-	collision_layer = 0
-	collision_mask = 0
-	monitoring = false
-	monitorable = false
-	var hit := CollisionShape2D.new()
-	var shape := CircleShape2D.new()
-	shape.radius = HIT_RADIUS
-	hit.shape = shape
-	add_child(hit)
 
 
 # --- 对象池回调 ---
