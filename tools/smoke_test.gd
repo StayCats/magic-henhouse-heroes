@@ -490,7 +490,7 @@ func _test_tech_tree() -> void:
 
 	# 定稿差异：节点数量 / A③ 价格 / C③ C④ D④ 数据
 	_check(MetaProgress.node_order.size() == 20, "科技树 = 19 个可购买节点 + root（共 20）")
-	_check(MetaProgress.cost_for("hammer_dmg_2") == 60, "A③ 重击秒破价格 60")
+	_check(MetaProgress.cost_for("hammer_dmg_2") == 120, "A③ 重击秒破价格 120（v1.7 一锤链价 320）")
 	_check(MetaProgress.get_node_data("alchemy_pot").stat_key == "merge_output_bonus",
 		"C③ 高效合成锅提供 merge_output_bonus")
 	_check(MetaProgress.get_node_data("auto_magnet").max_level == 2, "C④ 自动磁铁最高 2 级")
