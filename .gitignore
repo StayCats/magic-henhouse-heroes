@@ -31,3 +31,6 @@ __pycache__/
 # 本地存档（位于 user://，此处兜底）
 magic_henhouse_save.json
 *.smoke_backup
+
+# WorkBuddy 图像生成元数据（非项目资源）
+*.miora
