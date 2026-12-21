@@ -46,6 +46,7 @@ var _hp_mult: float = 1.0
 var _atk_speed_bonus: float = 0.0
 var _power_mult: float = 1.0
 var _sprite: AnimatedSprite2D
+var _last_draw_scale: float = -1.0
 # 范围检测：每个英雄持有一份可复用的查询器，稳态零分配
 var _query := CombatQuery.new(256)
 var _space: PhysicsDirectSpaceState2D
@@ -85,8 +86,8 @@ func _ready() -> void:
 	_flash_material.set_shader_parameter("flash_amount", 0.0)
 
 	_sprite = AnimatedSprite2D.new()
-	# 128 画布，脚底约 +59，偏移让脚底贴近节点落点
-	_sprite.offset = Vector2(6, -5)
+	# 128 画布，脚底在 120；偏移后脚底正好落在节点 y（地面基线）
+	_sprite.offset = Vector2(6, -56)
 	_sprite.light_mask = 1
 	# 闪白材质必须直接挂在子 Sprite 上：CanvasItem.material 不向子节点传播
 	_sprite.material = _flash_material
@@ -340,33 +341,42 @@ func _update_sprite_pose() -> void:
 	if _sprite == null:
 		return
 	var size_scale := 1.14 + 0.18 * float(star - 1)
+	var s := size_scale * ArtLibrary.depth_scale(global_position.y)
 	var bob := sin(_time * 8.0) * 2.2
 	var lean := -0.12 + _swing * 0.35
 	_sprite.position = Vector2(0, bob)
 	_sprite.rotation = lean * 0.35
-	_sprite.scale = Vector2(size_scale, size_scale)
+	_sprite.scale = Vector2(s, s)
+	if absf(s - _last_draw_scale) > 0.02:
+		_last_draw_scale = s
+		queue_redraw()
 
 
 func _draw() -> void:
 	# 英雄本体由 Sprite2D 承载，这里保留星级 / 护盾 / 血条信息层
 	if data == null:
 		return
-	var size_scale := 1.14 + 0.18 * float(star - 1)
+	var s := _sprite.scale.x if _sprite != null else 1.14
 	var bob := sin(_time * 8.0) * 2.2
+
+	# 接地阴影
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.30))
+	draw_circle(Vector2.ZERO, 26.0 * s, Color(0.07, 0.05, 0.035, 0.28))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# 星级
 	var pip_count := star
 	for i in pip_count:
 		var px := -float(pip_count - 1) * 7.0 + float(i) * 14.0
-		draw_circle(Vector2(px, -88 * size_scale), 3.5, Color(1.0, 0.84, 0.35))
+		draw_circle(Vector2(px, -122.0 * s), 3.5 * s, Color(1.0, 0.84, 0.35))
 	# 护盾环：剩余护盾越多，光环越亮
 	if has_shield and shield_hp > 0.0:
 		var shield_ratio := clampf(shield_hp / maxf(1.0, shield_max), 0.0, 1.0)
-		draw_arc(Vector2(0, bob), 30.0 * size_scale, 0.0, TAU, 28,
+		draw_arc(Vector2(0, -55.0 * s + bob), 30.0 * s, 0.0, TAU, 28,
 			Color(0.55, 0.78, 1.0, 0.4 + 0.45 * shield_ratio), 1.5 + 2.5 * shield_ratio)
-		draw_arc(Vector2(0, bob), 34.0 * size_scale, -PI * 0.5, -PI * 0.5 + TAU * shield_ratio, 28,
+		draw_arc(Vector2(0, -55.0 * s + bob), 34.0 * s, -PI * 0.5, -PI * 0.5 + TAU * shield_ratio, 28,
 			Color(0.78, 0.93, 1.0, 0.92), 3.0)
 	# 血条
 	var bar_w := 46.0
-	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -78 * size_scale, bar_w, 7), hp / max_hp,
+	UiKit.draw_bar(self, Rect2(-bar_w * 0.5 * s, -114.0 * s, bar_w * s, 7.0 * s), hp / max_hp,
 		Color(0.45, 0.86, 0.45) if star < 3 else Color(1.0, 0.78, 0.3))

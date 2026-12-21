@@ -13,5 +13,5 @@ cost_multiplier = 1.0
 prerequisite_ids = Array[String](["lucky_last_hit"])
 stat_key = "auto_hammer_interval"
 value_per_level = 1.5
-grid_pos = Vector2(-1340, 0)
+grid_pos = Vector2(-1100, -650)
 branch = "a_hammer"

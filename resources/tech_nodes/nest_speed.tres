@@ -11,5 +11,5 @@ base_cost = 20
 prerequisite_ids = Array[String](["root_hen"])
 stat_key = "lay_speed_mult"
 value_per_level = 0.3
-grid_pos = Vector2(0, -300)
+grid_pos = Vector2(220, -130)
 branch = "b_henhouse"

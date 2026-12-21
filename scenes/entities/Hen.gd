@@ -20,9 +20,9 @@ var _time: float = 0.0
 var _nameplate: Label
 var _anim: AnimatedSprite2D
 
-# 母鸡贴图：256 画布，脚底约在 +113；缩到 0.8 后让脚踩在草窝中心，且不顶到顶部 HUD
+# 母鸡贴图：256 画布，脚底约在 +113；0.72 缩放后脚底约 +54，正好落在鸡窝草垫中心
 const SPRITE_OFFSET := Vector2(6, -38)
-const SPRITE_SCALE := 0.8
+const SPRITE_SCALE := 0.72
 
 
 func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:
@@ -112,10 +112,11 @@ func _process(delta: float) -> void:
 func _update_sprite_pose() -> void:
 	if _anim == null:
 		return
+	var depth := ArtLibrary.depth_scale(global_position.y)
 	var bob := sin(_time * 2.2) * 2.5
 	var stretch := Vector2(1.0 + squash * 0.08, 1.0 - squash * 0.06 + flash * 0.03)
 	_anim.position = Vector2(0, bob)
-	_anim.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE) * stretch
+	_anim.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE) * depth * stretch
 
 
 func lay_interval() -> float:
@@ -269,6 +270,12 @@ func _draw() -> void:
 	if data == null:
 		return
 	var bob := sin(_time * 2.2) * 2.5
+
+	# 接地阴影：脚底固定在草垫中心，避免母鸡看起来悬在窝上方
+	var depth := _anim.scale.x / SPRITE_SCALE if _anim != null else 1.0
+	draw_set_transform(Vector2(0, 54.0 * depth), 0.0, Vector2(1.0, 0.26))
+	draw_circle(Vector2.ZERO, 72.0 * depth, Color(0.06, 0.04, 0.03, 0.26))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# 饱腹度条：达到下一颗蛋需求时变金色
 	var bar_w := 108.0

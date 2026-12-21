@@ -6,12 +6,17 @@ const NodeButtonScene: PackedScene = preload("res://scenes/tech_tree/TechNodeBut
 const AutopilotScript: GDScript = preload("res://tools/autopilot.gd")
 const BATTLE_SCENE_PATH := "res://scenes/battle/BattleScene.tscn"
 
+const PARCHMENT_BG: Texture2D = preload("res://assets/art/ui/tech_parchment_1920x1080.png")
+
 const BRANCH_LABELS := {
 	"a_hammer": "A 砸蛋大师",
 	"b_henhouse": "B 魔法鸡舍",
 	"c_alchemy": "C 炼金投喂",
 	"d_legion": "D 骑士军团",
 }
+
+# 节点数据是放射状坐标；纵向压扁到 0.69，让 19 个节点在 16:9 内完整可读
+const LAYOUT_Y_SCALE := 0.69
 
 const BRANCH_COLORS := {
 	"a_hammer": Color(0.96, 0.55, 0.35),
@@ -47,7 +52,7 @@ func _ready() -> void:
 	_build_detail_panel()
 	_build_toast()
 	_refresh()
-	_focus_start()
+	_fit_all()
 	EventBus.currency_changed.connect(func(_amount: int) -> void: _refresh())
 	EventBus.tech_purchased.connect(func(_id: String, _level: int) -> void: _refresh())
 
@@ -56,19 +61,9 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	# 暗色底纹 + 细网格，营造「节点图」氛围
-	draw_rect(Rect2(0, 0, 1920, 1080), Color(0.055, 0.047, 0.075))
-	for i in 12:
-		var t := float(i) / 12.0
-		draw_rect(Rect2(0, t * 1080.0, 1920, 92), Color(0.055, 0.047, 0.075).lerp(Color(0.09, 0.075, 0.11), t))
-	var x := 0.0
-	while x < 1920.0:
-		draw_line(Vector2(x, 0), Vector2(x, 1080), Color(1, 1, 1, 0.018), 1.0)
-		x += 80.0
-	var y := 0.0
-	while y < 1080.0:
-		draw_line(Vector2(0, y), Vector2(1920, y), Color(1, 1, 1, 0.018), 1.0)
-		y += 80.0
+	# 参考图的木框羊皮纸底：节点卡片压深，保证在亮纸面上仍然清晰
+	draw_texture_rect(PARCHMENT_BG, Rect2(0, 0, 1920, 1080), false)
+	draw_rect(Rect2(120, 100, 1680, 880), Color(0.15, 0.1, 0.05, 0.06))
 
 
 func _build_canvas() -> void:
@@ -87,10 +82,10 @@ func _build_canvas() -> void:
 			if pre_data == null:
 				continue
 			var line := Line2D.new()
-			line.add_point(pre_data.grid_pos)
-			line.add_point(data.grid_pos)
+			line.add_point(_layout_pos(pre_data.grid_pos))
+			line.add_point(_layout_pos(data.grid_pos))
 			line.width = 4.0
-			line.default_color = Color(0.25, 0.24, 0.28, 0.8)
+			line.default_color = Color(0.42, 0.32, 0.19, 0.8)
 			line.antialiased = true
 			_canvas.add_child(line)
 			if not _lines.has(node_id):
@@ -109,7 +104,7 @@ func _build_canvas() -> void:
 
 
 func _build_header() -> void:
-	var bar := UiKit.panel(Color(0.09, 0.07, 0.11, 0.95), UiKit.GOLD_DIM.darkened(0.25), 14)
+	var bar := UiKit.panel(Color(0.12, 0.085, 0.055, 0.96), UiKit.GOLD_DIM.darkened(0.25), 14)
 	bar.position = Vector2(24, 14)
 	bar.size = Vector2(1872, 82)
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -155,7 +150,7 @@ func _build_header() -> void:
 
 
 func _build_footer() -> void:
-	var bar := UiKit.panel(Color(0.09, 0.07, 0.11, 0.92), Color(0.3, 0.27, 0.32), 14)
+	var bar := UiKit.panel(Color(0.12, 0.085, 0.055, 0.94), Color(0.45, 0.34, 0.2), 14)
 	bar.position = Vector2(24, 988)
 	bar.size = Vector2(1872, 74)
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -241,6 +236,10 @@ func _gui_input(event: InputEvent) -> void:
 			_update_hover(event.position)
 
 
+func _layout_pos(p: Vector2) -> Vector2:
+	return Vector2(p.x, p.y * LAYOUT_Y_SCALE)
+
+
 func _node_at(screen_pos: Vector2) -> String:
 	for node_id in _node_buttons.keys():
 		var button: Variant = _node_buttons[node_id]
@@ -280,7 +279,7 @@ func _update_hover(screen_pos: Vector2) -> void:
 
 
 func _build_detail_panel() -> void:
-	var panel := UiKit.panel(Color(0.09, 0.075, 0.115, 0.94), Color(0.3, 0.27, 0.32), 12)
+	var panel := UiKit.panel(Color(0.13, 0.095, 0.06, 0.95), Color(0.42, 0.32, 0.19), 12)
 	panel.position = Vector2(24, 902)
 	panel.size = Vector2(1180, 76)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -320,16 +319,17 @@ func _fit_all() -> void:
 		var data: TechNodeData = MetaProgress.get_node_data(node_id)
 		if data == null:
 			continue
-		min_p.x = minf(min_p.x, data.grid_pos.x - 106.0)
-		min_p.y = minf(min_p.y, data.grid_pos.y - 54.0)
-		max_p.x = maxf(max_p.x, data.grid_pos.x + 106.0)
-		max_p.y = maxf(max_p.y, data.grid_pos.y + 54.0)
+		var p := _layout_pos(data.grid_pos)
+		min_p.x = minf(min_p.x, p.x - 106.0)
+		min_p.y = minf(min_p.y, p.y - 54.0)
+		max_p.x = maxf(max_p.x, p.x + 106.0)
+		max_p.y = maxf(max_p.y, p.y + 54.0)
 	var span := max_p - min_p
-	var avail := Vector2(1760.0, 800.0)
+	var avail := Vector2(1760.0, 780.0)
 	var fit_zoom := minf(avail.x / maxf(1.0, span.x), avail.y / maxf(1.0, span.y))
 	_zoom = clampf(fit_zoom, 0.22, 1.25)
 	_canvas.scale = Vector2(_zoom, _zoom)
-	_canvas.position = Vector2(960, 566) - (min_p + max_p) * 0.5 * _zoom
+	_canvas.position = Vector2(960, 540) - (min_p + max_p) * 0.5 * _zoom
 	show_toast(tr("已适应屏幕，可滚轮放大查看节点"))
 
 
@@ -346,7 +346,7 @@ func _focus_start() -> void:
 	if focus == null:
 		focus = MetaProgress.get_node_data("root_hen")
 	_canvas.scale = Vector2(_zoom, _zoom)
-	_canvas.position = Vector2(960, 566) - focus.grid_pos * _zoom
+	_canvas.position = Vector2(960, 540) - _layout_pos(focus.grid_pos) * _zoom
 
 
 func _refresh() -> void:
@@ -386,7 +386,7 @@ func _update_lines() -> void:
 		var accent: Color = BRANCH_COLORS.get(data.branch, UiKit.GOLD)
 		var owned := MetaProgress.get_level(node_id) > 0
 		var available := MetaProgress.is_unlocked(node_id) and not MetaProgress.is_maxed(node_id)
-		var color := Color(0.22, 0.21, 0.25, 0.85)
+		var color := Color(0.4, 0.31, 0.19, 0.85)
 		if owned:
 			color = Color(accent.r, accent.g, accent.b, 0.85)
 		elif available:

@@ -229,6 +229,11 @@ static func _build_sprite_frames(anims: Dictionary, speed_table: Dictionary) -> 
 	return frames
 
 
+# 按脚底 y 做轻微景深缩放：远端（y 小）略小，近端（y 大）略大
+static func depth_scale(ground_y: float) -> float:
+	return lerpf(0.90, 1.08, clampf((ground_y - 300.0) / 520.0, 0.0, 1.0))
+
+
 static func hen_frames(hen_id: String) -> SpriteFrames:
 	var key := "hen:%s" % hen_id
 	if not _frames_cache.has(key):
