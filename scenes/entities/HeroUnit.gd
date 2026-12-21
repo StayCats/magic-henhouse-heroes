@@ -1,8 +1,21 @@
-extends Node2D
+extends Area2D
 # Q 版英雄：骑士（前排）/ 弓手（远程）/ 火法（溅射）
 # 破壳后自动向右冲锋、索敌、攻击；支持 3 合 1 升星
+# 索敌 / 分离走物理空间查询（CombatQuery），本体是 Area2D 以便被 intersect_shape_into 命中
 
 const FLASH_SHADER: Shader = preload("res://assets/shaders/flash_white.gdshader")
+
+# 索敌半径：覆盖全场（旧逻辑是对全部敌人取最近，这里取一个足够大的上限）
+const FIND_RADIUS := 2200.0
+# 分级索敌：从小半径往上试，命中即停。只要某一级里有敌人，最近的那个必定在这一级里，
+# 因此结果与「遍历全部敌人取最近」完全一致，但常态只会返回身边的一两个候选。
+const FIND_RADII: Array[float] = [260.0, 620.0, 1400.0, FIND_RADIUS]
+# Boss 集火优先半径
+const BOSS_PRIORITY_RADIUS := 300.0
+# 英雄之间的分离距离
+const SEPARATION_RADIUS := 58.0
+# 本体碰撞圆半径（只用于范围查询，不参与任何伤害判定）
+const HIT_RADIUS := 30.0
 
 var data: UnitData
 var battle: Variant
@@ -22,6 +35,8 @@ var shield_max: float = 0.0
 var _attack_cd: float = 0.0
 var _time: float = 0.0
 var _flash: float = 0.0
+# 上一帧是否真的把闪白参数写进了材质（用于跳过稳态下的空写）
+var _flash_applied: bool = false
 var _swing: float = 0.0
 var _dead: bool = false
 var _flash_material: ShaderMaterial
@@ -31,6 +46,9 @@ var _hp_mult: float = 1.0
 var _atk_speed_bonus: float = 0.0
 var _power_mult: float = 1.0
 var _sprite: Sprite2D
+# 范围检测：每个英雄持有一份可复用的查询器，稳态零分配
+var _query := CombatQuery.new(256)
+var _space: PhysicsDirectSpaceState2D
 
 
 func setup(unit_data: UnitData, unit_star: int, mods: Dictionary, battle_ref: Variant) -> void:
@@ -47,7 +65,15 @@ func setup(unit_data: UnitData, unit_star: int, mods: Dictionary, battle_ref: Va
 	_apply_stats()
 	hp = max_hp
 	_init_shield()
+	# 池化复用：清掉上一只英雄留下的瞬时状态
+	_dead = false
+	_attack_cd = 0.0
+	_time = 0.0
+	_flash = 0.0
+	_flash_applied = false
 	_swing = 1.0
+	if _flash_material != null:
+		_flash_material.set_shader_parameter("flash_amount", 0.0)
 	if _sprite != null:
 		_sprite.texture = ArtLibrary.hero_texture(data.kind)
 	queue_redraw()
@@ -66,6 +92,34 @@ func _ready() -> void:
 	# 闪白材质必须直接挂在子 Sprite 上：CanvasItem.material 不向子节点传播
 	_sprite.material = _flash_material
 	add_child(_sprite)
+
+	# 本体碰撞圆：只给范围查询做宽相位，默认关掉重叠监测避免额外开销
+	collision_layer = 0
+	collision_mask = 0
+	monitoring = false
+	monitorable = false
+	var hit := CollisionShape2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = HIT_RADIUS
+	hit.shape = shape
+	add_child(hit)
+
+
+# --- 对象池回调 ---
+
+func on_pool_acquire() -> void:
+	_dead = false
+	visible = true
+	set_process(true)
+	collision_layer = CombatQuery.LAYER_HERO
+	_space = CombatQuery.space_of(self)
+
+
+func on_pool_release() -> void:
+	_dead = true
+	visible = false
+	set_process(false)
+	collision_layer = 0
 
 
 func _init_shield() -> void:
@@ -119,18 +173,22 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_flash = maxf(0.0, _flash - delta * 4.0)
-	if _flash_material != null:
+	# 闪白参数只在真的受击时下发：稳态下不再每帧访问一次 ShaderMaterial
+	if _flash_material != null and (_flash > 0.0 or _flash_applied):
 		_flash_material.set_shader_parameter("flash_amount", _flash)
+		_flash_applied = _flash > 0.0
 	_swing = maxf(0.0, _swing - delta * 4.0)
 	_attack_cd -= delta
 	_update_sprite_pose()
+	# 信息层（星级 / 护盾环 / 血条）里只有护盾环随时间呼吸，其余靠受击 / 升星触发重绘
+	if has_shield and shield_hp > 0.0:
+		queue_redraw()
 
 	var target := _find_enemy()
 	if target == null:
 		# 场上清空时继续向右推进，压到刷怪线附近待命
 		if global_position.x < 1520.0:
 			global_position.x += move_speed * delta
-		queue_redraw()
 		return
 
 	var offset: Vector2 = target.global_position - global_position
@@ -144,7 +202,6 @@ func _process(delta: float) -> void:
 	elif _attack_cd <= 0.0:
 		_attack_cd = attack_interval
 		_perform_attack(target)
-	queue_redraw()
 
 
 func _find_enemy() -> Node2D:
@@ -154,29 +211,47 @@ func _find_enemy() -> Node2D:
 	if battle.has_method("get_boss_target"):
 		var boss_target: Variant = battle.get_boss_target()
 		if boss_target != null and is_instance_valid(boss_target) and boss_target.is_alive():
-			if global_position.distance_squared_to(boss_target.global_position) <= 300.0 * 300.0:
+			if global_position.distance_squared_to(boss_target.global_position) <= BOSS_PRIORITY_RADIUS * BOSS_PRIORITY_RADIUS:
 				return boss_target
-	var best: Node2D = null
-	var best_dist := INF
-	for enemy in battle.get_enemies():
-		if not is_instance_valid(enemy) or not enemy.is_alive():
+	if _space == null:
+		_space = CombatQuery.space_of(self)
+	for radius in FIND_RADII:
+		var limit := radius * radius
+		var count := _query.query_circle(_space, global_position, radius + CombatQuery.QUERY_MARGIN,
+			CombatQuery.LAYER_ENEMY)
+		if count == 0:
 			continue
-		var d: float = global_position.distance_squared_to(enemy.global_position)
-		if d < best_dist:
-			best_dist = d
-			best = enemy
-	return best
+		var best: Node2D = null
+		var best_dist := INF
+		for i in count:
+			var enemy: Variant = _query.collider(i)
+			if enemy == null or enemy == self or not is_instance_valid(enemy):
+				continue
+			if not enemy.is_alive():
+				continue
+			var d: float = global_position.distance_squared_to(enemy.global_position)
+			if d <= limit and d < best_dist:
+				best_dist = d
+				best = enemy
+		if best != null:
+			return best
+	return null
 
 
 func _separation() -> Vector2:
+	if _space == null:
+		_space = CombatQuery.space_of(self)
+	var count := _query.query_circle(_space, global_position, SEPARATION_RADIUS + CombatQuery.QUERY_MARGIN,
+		CombatQuery.LAYER_HERO)
 	var push := Vector2.ZERO
-	for other in battle.get_heroes():
-		if other == self or not is_instance_valid(other):
+	for i in count:
+		var other: Node2D = _query.collider(i)
+		if other == null or other == self or not is_instance_valid(other):
 			continue
 		var diff: Vector2 = global_position - other.global_position
 		var d := diff.length()
-		if d > 0.01 and d < 58.0:
-			push += diff.normalized() * (1.0 - d / 58.0)
+		if d > 0.01 and d < SEPARATION_RADIUS:
+			push += diff.normalized() * (1.0 - d / SEPARATION_RADIUS)
 	return push
 
 
@@ -185,8 +260,15 @@ func _perform_attack(target: Node2D) -> void:
 	AudioManager.play_hit()
 	if splash_radius > 0.0:
 		battle.damage_enemy(target, attack, true)
-		for enemy in battle.get_enemies():
-			if enemy == target or not is_instance_valid(enemy) or not enemy.is_alive():
+		if _space == null:
+			_space = CombatQuery.space_of(self)
+		var count := _query.query_circle(_space, target.global_position, splash_radius + CombatQuery.QUERY_MARGIN,
+			CombatQuery.LAYER_ENEMY)
+		for i in count:
+			var enemy: Variant = _query.collider(i)
+			if enemy == null or enemy == target or not is_instance_valid(enemy):
+				continue
+			if not enemy.is_alive():
 				continue
 			if enemy.global_position.distance_to(target.global_position) <= splash_radius:
 				battle.damage_enemy(enemy, attack * 0.55, false)
@@ -218,12 +300,16 @@ func take_damage(amount: float) -> void:
 
 
 func _die() -> void:
+	if _dead:
+		return
 	_dead = true
 	EventBus.hero_died.emit(self)
 	if battle != null:
 		battle.spawn_splash(global_position, 46.0, Color(0.85, 0.85, 0.95, 0.7))
 		battle.on_hero_died(self)
-	queue_free()
+		battle.release_hero(self)
+	else:
+		queue_free()
 
 
 func _update_sprite_pose() -> void:

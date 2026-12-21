@@ -3,11 +3,13 @@
 [ext_resource type="Script" path="res://scenes/entities/Egg.gd" id="1_egg"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_egg"]
-radius = 48.0
+radius = 64.0
 
 [node name="Egg" type="Area2D"]
-collision_layer = 8
+collision_layer = 0
 collision_mask = 0
+monitoring = false
+monitorable = false
 script = ExtResource("1_egg")
 
 [node name="HitShape" type="CollisionShape2D" parent="."]

@@ -7,6 +7,8 @@ export_presets.cfg
 .workbuddy/
 *.translation
 .mcp.json
+# 引擎为工程内 .csv 生成的导入旁文件（压测采样 / 平衡报告都在仓库里）
+*.csv.import
 
 # 导出产物
 build/

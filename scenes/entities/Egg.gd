@@ -8,6 +8,8 @@ var quality: int = 0 # 0:白 1:金 2:彩虹/巨蛋
 var spec: Dictionary = {}
 var hit_radius: float = 64.0
 var slot_index: int = -1
+# 战斗主控引用：破壳后把蛋归还对象池（自检里创建的无主蛋退化为 queue_free）
+var battle: Variant
 
 var _time: float = 0.0
 var _wobble: float = 0.0
@@ -16,6 +18,8 @@ var _hatched: bool = false
 var _rolling: bool = false
 var _body_sprite: Sprite2D
 var _crack_sprite: Sprite2D
+var _hit_shape: CollisionShape2D
+var _roll_tween: Tween
 
 # 蛋贴图 128 画布，内容约 110×116；按 12 格 94px 间距取 1.0，避免相邻蛋互相遮挡
 const BODY_SCALE := 1.0
@@ -30,6 +34,16 @@ func setup(egg_spec: Dictionary, slot: int) -> void:
 	slot_index = slot
 	var giant := bool(spec.get("giant", false))
 	hit_radius = 64.0 * (1.4 if giant else 1.0)
+	# 池化复用：清掉上一颗蛋的瞬时状态，并按体型刷新查询用碰撞圆
+	_hatched = false
+	_rolling = false
+	_time = 0.0
+	_wobble = 0.0
+	_spawn_scale = 0.2
+	if _roll_tween != null and _roll_tween.is_valid():
+		_roll_tween.kill()
+	if _hit_shape != null and _hit_shape.shape is CircleShape2D:
+		(_hit_shape.shape as CircleShape2D).radius = hit_radius
 	if _body_sprite != null:
 		_apply_textures()
 	queue_redraw()
@@ -46,8 +60,34 @@ func _ready() -> void:
 	# 裂纹要盖住蛋体，但仍位于 pips 之下
 	_crack_sprite.z_index = -1
 	add_child(_crack_sprite)
+	# 场景里的 HitShape 是共享资源，这里换成实例私有形状，避免多颗蛋互相改半径
+	_hit_shape = get_node_or_null("HitShape")
+	if _hit_shape != null:
+		_hit_shape.shape = CircleShape2D.new()
+	monitoring = false
+	monitorable = false
+	collision_mask = 0
+	collision_layer = 0
 	_apply_textures()
 	queue_redraw()
+
+
+# --- 对象池回调 ---
+
+func on_pool_acquire() -> void:
+	_hatched = false
+	visible = true
+	set_process(true)
+	collision_layer = CombatQuery.LAYER_EGG
+
+
+func on_pool_release() -> void:
+	_hatched = true
+	visible = false
+	set_process(false)
+	collision_layer = 0
+	if _roll_tween != null and _roll_tween.is_valid():
+		_roll_tween.kill()
 
 
 func _apply_textures() -> void:
@@ -75,10 +115,12 @@ func _update_crack() -> void:
 
 func roll_to(target: Vector2, duration: float = 0.42) -> void:
 	_rolling = true
-	var tween := create_tween()
-	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "position", target, duration)
-	tween.tween_callback(func() -> void: _rolling = false)
+	if _roll_tween != null and _roll_tween.is_valid():
+		_roll_tween.kill()
+	_roll_tween = create_tween()
+	_roll_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_roll_tween.tween_property(self, "position", target, duration)
+	_roll_tween.tween_callback(func() -> void: _rolling = false)
 
 
 func _process(delta: float) -> void:
@@ -86,7 +128,6 @@ func _process(delta: float) -> void:
 	_wobble = maxf(0.0, _wobble - delta * 3.4)
 	_spawn_scale = minf(1.0, _spawn_scale + delta * 6.0)
 	_update_sprite_pose()
-	queue_redraw()
 
 
 func _update_sprite_pose() -> void:
@@ -137,7 +178,10 @@ func _hatch() -> void:
 	EventBus.egg_hatched.emit(spec)
 	AudioManager.play_hatch()
 	EventBus.screen_shake_requested.emit(5.0 if quality == 0 else 9.0)
-	queue_free()
+	if battle != null:
+		battle.release_egg(self)
+	else:
+		queue_free()
 
 
 func contains_point(world_pos: Vector2) -> bool:

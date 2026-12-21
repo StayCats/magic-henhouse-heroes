@@ -55,7 +55,7 @@ scenes/entities/           Hen / Egg / HeroUnit / EnemyUnit / LootOrb
 scenes/tech_tree/          TechTreeScene / TechNodeButton
 scenes/vfx/                溅射波 / 锤击 / 漂浮伤害数字
 assets/ui/                 中文字体与主题（main_theme.tres）
-tools/                     开发工具：smoke_test / autopilot / gen_resources
+tools/                     开发工具：smoke_test / autopilot / gen_resources / stress_bench
 ```
 
 ## 验证
@@ -69,6 +69,9 @@ godot --headless --path . -- --reset-save --autoplay
 
 # 只校验导入与脚本解析
 godot --headless --path . --quit-after 3
+
+# 200 单位同屏压测（帧时间 / FPS / 对象与内存分配，结果写到 perf/day11/）
+GODOT_BIN=godot tools/run_stress_bench.sh
 ```
 
 最近一次结果：SmokeTest 71 项全过；autoplay 连续 4 局均打满 60 秒，无脚本报错。
