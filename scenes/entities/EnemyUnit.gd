@@ -26,7 +26,8 @@ const SPRITE_OFFSET := Vector2(2, -8)
 
 
 func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Variant,
-		enemy_tier: String = "normal") -> void:
+		enemy_tier: String = "normal", speed_mult: float = 1.0,
+		hp_mult: float = 1.0) -> void:
 	kind = enemy_kind
 	tier = enemy_tier
 	battle = battle_ref
@@ -60,6 +61,9 @@ func setup(enemy_kind: String, hp_scale: float, atk_scale: float, battle_ref: Va
 			attack *= 2.2
 			attack_interval *= 1.25
 			move_speed *= 0.9
+	# v1.2：移速 / HP 由 BattleScene 的局数曲线显式传入，Boss 的 hp_mult 走自己的 0.55 曲线
+	move_speed *= speed_mult
+	max_hp *= hp_mult
 	hp = max_hp
 	if _sprite != null:
 		_apply_texture()
@@ -113,20 +117,17 @@ func _process(delta: float) -> void:
 	_update_sprite_pose()
 
 	var target := _find_hero()
-	if target != null:
-		var dist: float = global_position.distance_to(target.global_position)
-		if dist > attack_range * 0.85:
-			_move_towards(target.global_position, delta)
-		elif _attack_cd <= 0.0:
-			_attack_cd = attack_interval
-			if kind == "goblin":
-				battle.spawn_hit_spark(target.global_position, Color(0.95, 0.55, 0.2))
-			battle.damage_hero(target, attack)
-	else:
-		_move_towards(Vector2(NEST_LINE_X + 40.0, 540.0), delta)
-		# 冲到鸡舍：扣 1 点耐久后自毁（不再原地无限敲围栏）
-		if global_position.x <= NEST_LINE_X + 46.0:
-			_breach()
+	var in_range := target != null and global_position.distance_to(target.global_position) <= attack_range
+	if in_range and _attack_cd <= 0.0:
+		_attack_cd = attack_interval
+		if kind == "goblin":
+			battle.spawn_hit_spark(target.global_position, Color(0.95, 0.55, 0.2))
+		battle.damage_hero(target, attack)
+	# v1.3：始终朝鸡舍推进（射程内 ×0.4 移速），不再停在英雄阵线前；可边打边走
+	_move_towards(Vector2(NEST_LINE_X + 40.0, 540.0), delta, 0.4 if in_range else 1.0)
+	# 冲到鸡舍：扣 1 点耐久后自毁
+	if global_position.x <= NEST_LINE_X + 46.0:
+		_breach()
 	queue_redraw()
 
 
@@ -139,7 +140,7 @@ func _breach() -> void:
 	queue_free()
 
 
-func _move_towards(point: Vector2, delta: float) -> void:
+func _move_towards(point: Vector2, delta: float, speed_scale: float = 1.0) -> void:
 	var offset := point - global_position
 	if offset.length() < 1.0:
 		return
@@ -152,7 +153,7 @@ func _move_towards(point: Vector2, delta: float) -> void:
 		var d := diff.length()
 		if d > 0.01 and d < 52.0:
 			direction += diff.normalized() * (1.0 - d / 52.0) * 0.9
-	global_position += direction.normalized() * move_speed * delta
+	global_position += direction.normalized() * move_speed * speed_scale * delta
 	global_position.y = clampf(global_position.y, 250.0, 820.0)
 	global_position.x = clampf(global_position.x, 862.0, 2000.0)
 

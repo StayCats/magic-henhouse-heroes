@@ -43,9 +43,22 @@ const NEST_MAX_DURABILITY := 3
 const FEATHER_BY_TIER := {"normal": 1, "elite": 3, "boss": 8}
 # 每次掉落的槽位数：第 1 槽固定谷粒，其余空位可被自动磁铁补成谷粒
 const DROP_SLOTS := 3
+# 结算奖励（v1.2 §2）：清波 +1/窗口（上限 5）、5 窗口全清 +2、Boss 参与 floor(伤害%/10) 上限 8
+const WAVE_CLEAR_BONUS := 1
+const WAVE_CLEAR_CAP := 5
+const ALL_CLEAR_BONUS := 2
+const BOSS_PARTICIPATION_MAX := 8
+# v1.2 P0-1：流式刷怪下「整波全清」不可达，改为 12s 窗口清空率判定
+const WINDOW_SECONDS := 12.0
+const WINDOW_CLEAR_RATIO := 0.7
+const WINDOW_ALIVE_FALLBACK := 2
 # 第 5 波 Boss：巨型哥布林王
 const BOSS_WAVE := 5
 const BOSS_WARNING_TIME := 2.5
+# v1.3 P0-7：Boss 基础 HP 105 → 120（哥布林基础 30 × Boss 体型 3.5 = 105）
+# v1.7：120 → 545，把验收口径从「首局承伤 15–35%」改成「首局 Boss TTK ≥5s」
+const BOSS_BASE_HP := 545.0
+const BOSS_BASE_HP_TIER := 105.0
 # 伤害跳字对象池容量：高频战斗下复用，避免 create/free 抖动
 const TEXT_POOL_SIZE := 64
 
@@ -61,6 +74,19 @@ var wave: int = 1
 var summary: Dictionary = {}
 var boss: Variant = null
 var boss_defeated: bool = false
+# v1.3 P0-10：Boss 被击破的局内秒数（-1 = 未击破），用于直接判定「剩 ≤4s / ≤3s」
+var boss_kill_time: float = -1.0
+# v1.1 奖励结构：清波计数 / Boss 累计承伤
+var wave_clears: int = 0
+var boss_damage_dealt: float = 0.0
+var boss_max_hp_seen: float = 0.0
+# v1.2 P0-4：未击杀去向分开计数（击杀用 kills，越界与局末存活独立统计）
+var breached: int = 0
+# v1.2 守恒式：spawned = killed + breached + timed_out（Boss 也计入）
+var spawned: int = 0
+# v1.2 P0-3：窗口计数，窗口切换清零；Boss 不计入窗口（它不属于流式刷怪）
+var _win_spawned: int = 0
+var _win_cleared: int = 0
 
 var hens: Array = []
 var eggs: Array = []
@@ -200,13 +226,28 @@ func _update_camera(delta: float) -> void:
 
 # 波次按 12 秒推进；第 5 波进入 Boss 预警
 func _update_wave() -> void:
-	var new_wave := 1 + int(elapsed / 12.0)
+	var new_wave := 1 + int(elapsed / WINDOW_SECONDS)
 	if new_wave == wave:
 		return
+	_close_window()
 	wave = new_wave
 	EventBus.wave_changed.emit(wave)
 	if wave >= BOSS_WAVE and not _boss_spawned and not _boss_pending:
 		_begin_boss_warning()
+
+
+# v1.2 P0-1：窗口结算。清空率 C_w ≥ 0.6 × N_w，或窗口末同屏 ≤4，即算守住一波
+# 奖励在窗口结束时结算（不是局末），让玩家立刻看到反馈
+func _close_window() -> void:
+	var cleared := true
+	if _win_spawned > 0:
+		cleared = float(_win_cleared) >= WINDOW_CLEAR_RATIO * float(_win_spawned)
+	cleared = cleared or enemies.size() <= WINDOW_ALIVE_FALLBACK
+	if cleared and wave_clears < WAVE_CLEAR_CAP:
+		wave_clears += 1
+		EventBus.toast_requested.emit("第 %d 波清空 +%d 金羽毛" % [wave_clears, WAVE_CLEAR_BONUS])
+	_win_spawned = 0
+	_win_cleared = 0
 
 
 func _begin_boss_warning() -> void:
@@ -232,10 +273,17 @@ func _spawn_boss() -> void:
 	_boss_spawned = true
 	var enemy: Variant = EnemyScene.instantiate()
 	enemy.position = Vector2(1520.0, 540.0)
-	enemy.setup("goblin", 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, "boss")
+	# v1.3 §5.2：Boss HP = BOSS_BASE_HP × (1 + t/42) × (1 + 0.15×(run−1))
+	# v1.7：run 曲线 0.60 → 0.15，避免高局 Boss HP 指数膨胀把 TTK 拉到 20s+
+	# hp_mult 显式传 Boss 自己的 run 曲线，不吃 _enemy_hp_mult；BOSS_BASE_HP_TIER = 30×3.5
+	enemy.setup("goblin", (1.0 + elapsed / 42.0) * BOSS_BASE_HP / BOSS_BASE_HP_TIER,
+		1.0 + elapsed / 70.0, self, "boss", 1.0, _boss_run_mult())
+	enemy.set_meta("spawn_wave", wave)
 	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
+	spawned += 1
 	boss = enemy
+	boss_max_hp_seen = float(enemy.max_hp)
 	EventBus.boss_spawned.emit(enemy)
 	EventBus.toast_requested.emit("哥布林王降临！守住鸡舍！")
 	EventBus.screen_shake_requested.emit(12.0)
@@ -273,6 +321,36 @@ func get_boss_hp_ratio() -> float:
 	return clampf(float(boss.hp) / maxf(1.0, float(boss.max_hp)), 0.0, 1.0)
 
 
+# --- 难度曲线（v1.2 §5.2，按局数爬升，只作用于杂兵；Boss 走 §5.4 独立曲线） ---
+
+func _run_index() -> int:
+	return MetaProgress.total_runs + 1
+
+
+func _spawn_interval_mult() -> float:
+	return maxf(0.70, 1.0 - 0.03 * float(_run_index() - 1))
+
+
+# v1.2 P0-10：移速是唯一能产生 breached 又不压收入的杠杆
+func _enemy_speed_mult() -> float:
+	# v1.5：第 8 局（1+0.10×7=1.7）之后固定 1.7×，不再随局数线性抬到 2.90×
+	return minf(1.0 + 0.10 * float(_run_index() - 1), 1.70)
+
+
+func _enemy_hp_mult() -> float:
+	# v1.5 A/B 结论：0.11 比 0.06 多 1–3 局被攻破，回到 v1.3 的 0.06（上限 1.60）
+	return minf(1.0 + 0.06 * float(_run_index() - 1), 1.60)
+
+
+func _boss_run_mult() -> float:
+	return 1.0 + 0.15 * float(_run_index() - 1)
+
+
+# v1.5 A/B 结论：同屏 26 优于 30（0.06 下 7/20 vs 10/20），维持 v1.4 的恒定 26
+func _max_alive() -> int:
+	return 26
+
+
 # --- 波次 ---
 
 func _update_spawning(delta: float) -> void:
@@ -280,9 +358,11 @@ func _update_spawning(delta: float) -> void:
 	if _spawn_timer > 0.0:
 		return
 	var pressure := clampf(elapsed / 55.0, 0.0, 1.0)
-	_spawn_timer = lerpf(3.0, 1.2, pressure) * randf_range(0.9, 1.15)
-	if enemies.size() >= 26:
+	# v1.3 P0-6：同屏满时不重置计时器（旧逻辑会吞掉整批），下一帧直接重试
+	if enemies.size() >= _max_alive():
+		_spawn_timer = 0.0
 		return
+	_spawn_timer = lerpf(3.0, 1.2, pressure) * randf_range(0.9, 1.15) * _spawn_interval_mult()
 	var count := 1
 	if randf() < clampf(elapsed / 50.0, 0.0, 0.7):
 		count += 1
@@ -311,9 +391,13 @@ func _spawn_enemy(tier: String = "normal") -> void:
 
 	var enemy: Variant = EnemyScene.instantiate()
 	enemy.position = Vector2(SPAWN_X + randf_range(0.0, 110.0), randf_range(310.0, 800.0))
-	enemy.setup(kind, 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, tier)
+	enemy.setup(kind, 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, tier,
+		_enemy_speed_mult(), _enemy_hp_mult())
+	enemy.set_meta("spawn_wave", wave)
 	$World/Enemies.add_child(enemy)
 	enemies.append(enemy)
+	spawned += 1
+	_win_spawned += 1
 	EventBus.enemy_spawned.emit(enemy)
 
 
@@ -474,6 +558,9 @@ func get_hens() -> Array:
 func damage_enemy(enemy: Variant, amount: float, show_number: bool = true) -> void:
 	if not is_instance_valid(enemy):
 		return
+	# Boss 参与奖按累计承伤计算，需在扣血前记录
+	if enemy == boss:
+		boss_damage_dealt += amount
 	enemy.take_damage(amount)
 	if show_number:
 		spawn_floating_text(enemy.global_position + Vector2(randf_range(-12, 12), -44),
@@ -493,6 +580,8 @@ func on_enemy_breached(enemy: Variant) -> void:
 		return
 	var breach_y: float = enemy.global_position.y if is_instance_valid(enemy) else 540.0
 	enemies.erase(enemy)
+	breached += 1
+	_win_cleared += 1
 	if enemy == boss:
 		boss = null
 		EventBus.toast_requested.emit("哥布林王冲破了防线！")
@@ -518,6 +607,7 @@ func on_enemy_died(enemy: Variant, kind: String, position: Vector2) -> void:
 	var tier := String(enemy.tier) if is_instance_valid(enemy) else "normal"
 	enemies.erase(enemy)
 	kills += 1
+	_win_cleared += 1
 	# 击杀收益：基础 1 / 3 / 8，再乘黄金掠夺倍率（材料折算不参与）
 	var base := float(FEATHER_BY_TIER.get(tier, 1))
 	run_feathers += base * MetaProgress.get_feather_multiplier()
@@ -535,6 +625,7 @@ func on_enemy_died(enemy: Variant, kind: String, position: Vector2) -> void:
 
 func _on_boss_defeated(position: Vector2) -> void:
 	boss_defeated = true
+	boss_kill_time = elapsed
 	EventBus.boss_defeated.emit()
 	EventBus.toast_requested.emit("第 5 波 BOSS 击破！鸡舍守住了！")
 	_hud.flash_screen(Color(1.0, 0.86, 0.4, 0.5))
@@ -568,11 +659,12 @@ func _roll_drops(kind: String) -> Array[Dictionary]:
 		grain_count += 1
 	drops.append({"material": "grain", "amount": grain_count})
 
-	# 槽 2~3：元素掉落；空槽由「自动磁铁」按等级补成谷粒
+	# 槽 2~3：元素掉落；默认 8% 概率（v1.2 P0-4，掐断首局正反馈环），解锁科技后提升到 58%
 	var element_unlocked := MetaProgress.has_stat("element_drops_unlocked")
+	var element_chance := 0.58 if element_unlocked else 0.08
 	var convert_chance := _magnet_convert_chance()
 	for i in DROP_SLOTS - 1:
-		if element_unlocked and randf() < 0.58:
+		if randf() < element_chance:
 			drops.append({"material": _element_for(kind), "amount": 1})
 			continue
 		if randf() < convert_chance:
@@ -797,6 +889,9 @@ func end_battle(reason: String) -> void:
 	_boss_warning_timer = 0.0
 	var boss_hp_left := 0.0
 	var boss_hp_total := 0.0
+	# P0-4：局末仍存活的敌人（第三种去向），与击杀 / 越界分开统计
+	var timed_out := enemies.size()
+	var boss_alive := 1 if has_boss() else 0
 	if has_boss():
 		boss_hp_left = float(boss.hp)
 		boss_hp_total = float(boss.max_hp)
@@ -815,14 +910,52 @@ func end_battle(reason: String) -> void:
 		materials[material_id] = InventoryManager.get_material(material_id)
 	# 击杀羽毛（已乘黄金掠夺倍率，取整）+ 材料折算（1 材料 = 1 羽毛，不吃倍率）
 	var kill_feathers := int(round(run_feathers))
-	var total_feathers := kill_feathers + leftover
+
+	# v1.2 奖励结构：窗口结束时结算清波（局末补结当前窗口）
+	_close_window()
+	var all_clear := wave_clears >= WAVE_CLEAR_CAP
+	var wave_bonus := mini(wave_clears, WAVE_CLEAR_CAP) * WAVE_CLEAR_BONUS
+	var all_clear_bonus := ALL_CLEAR_BONUS if all_clear else 0
+	if all_clear:
+		EventBus.toast_requested.emit("5 波全清 +%d 金羽毛" % ALL_CLEAR_BONUS)
+	var boss_participation := 0
+	if boss_defeated:
+		boss_participation = BOSS_PARTICIPATION_MAX
+	elif boss_max_hp_seen > 0.0:
+		var pct := clampf(boss_damage_dealt / boss_max_hp_seen * 100.0, 0.0, 100.0)
+		boss_participation = clampi(int(floor(pct / 10.0)), 0, BOSS_PARTICIPATION_MAX)
+	var total_feathers := kill_feathers + leftover + wave_bonus + all_clear_bonus + boss_participation
+
+	# v1.3 §6：timed_out 保持含 Boss（守恒不变），另补小怪口径与 Boss 归因字段
+	var timed_out_minion := maxi(0, timed_out - boss_alive)
+	var boss_hp_left_pct := 0.0
+	if boss_hp_total > 0.0:
+		boss_hp_left_pct = clampf(boss_hp_left / boss_hp_total * 100.0, 0.0, 100.0)
 
 	summary = {
 		"reason": reason,
 		"kills": kills,
+		"killed": kills,
+		"breached": breached,
+		"timed_out": timed_out,
+		"timed_out_minion": timed_out_minion,
+		"boss_alive": boss_alive,
+		"boss_kill_time": boss_kill_time,
+		"boss_hp_left_pct": boss_hp_left_pct,
+		"spawned": spawned,
+		"run_index": _run_index(),
+		"spawn_interval_mult": _spawn_interval_mult(),
+		"enemy_hp_mult": _enemy_hp_mult(),
+		"enemy_speed_mult": _enemy_speed_mult(),
+		"boss_run_mult": _boss_run_mult(),
 		"run_feathers": kill_feathers,
 		"leftover": leftover,
 		"feathers": total_feathers,
+		"wave_clears": wave_clears,
+		"wave_bonus": wave_bonus,
+		"all_clear": all_clear,
+		"all_clear_bonus": all_clear_bonus,
+		"boss_participation": boss_participation,
 		"materials": materials,
 		"nest_hp": nest_hp,
 		"nest_hp_max": nest_hp_max,
