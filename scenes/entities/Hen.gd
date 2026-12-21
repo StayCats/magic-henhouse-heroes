@@ -20,9 +20,9 @@ var _time: float = 0.0
 var _nameplate: Label
 var _anim: AnimatedSprite2D
 
-# 母鸡贴图：256 画布，脚底约在 +113；0.72 缩放后脚底约 +54，正好落在鸡窝草垫中心
-const SPRITE_OFFSET := Vector2(6, -38)
-const SPRITE_SCALE := 0.72
+# 母鸡贴图：256 画布，脚底约在 +113；0.86 缩放后脚底仍约 +54，落在鸡窝草垫中心
+const SPRITE_OFFSET := Vector2(6, -50)
+const SPRITE_SCALE := 0.86
 
 
 func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:

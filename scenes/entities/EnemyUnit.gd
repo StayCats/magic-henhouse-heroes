@@ -105,14 +105,14 @@ func _apply_anim_frames() -> void:
 		return
 	_sprite.sprite_frames = ArtLibrary.enemy_frames(kind, tier)
 	# Boss 贴图为 256 画布，天然是普通敌人 2 倍体型
-	var scale_mul := 1.0
+	var scale_mul := 1.10
 	match tier:
 		"elite":
-			scale_mul = 1.22
+			scale_mul = 1.34
 		"boss":
-			scale_mul = 1.0
+			scale_mul = 1.55
 	if kind == "runner":
-		scale_mul *= 0.92
+		scale_mul *= 0.94
 	_base_scale = scale_mul
 	_sprite.scale = Vector2(scale_mul, scale_mul) * ArtLibrary.depth_scale(global_position.y)
 	# 白天底图对比度更高：精英只轻微偏红，不再二次压暗
@@ -293,12 +293,12 @@ func _die() -> void:
 func _draw() -> void:
 	# 接地阴影画在精灵下层，脚底固定在节点 y（地面基线）
 	var s := _sprite.scale.x if _sprite != null else _base_scale
-	var shadow_r := (64.0 if tier == "boss" else 30.0) * s
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.32))
-	draw_circle(Vector2.ZERO, shadow_r, Color(0.07, 0.045, 0.03, 0.30))
+	var shadow_r := (66.0 if tier == "boss" else 34.0) * s
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.30))
+	draw_circle(Vector2.ZERO, shadow_r, Color(0.07, 0.045, 0.03, 0.34))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# 血条
-	var top := -226.0 if tier == "boss" else -124.0
+	var top := -246.0 if tier == "boss" else -124.0
 	var bar_w := 96.0 if tier == "boss" else 44.0
 	UiKit.draw_bar(self, Rect2(-bar_w * 0.5 * s, top * s, bar_w * s, 6.0 * s), hp / max_hp,
 		Color(0.93, 0.36, 0.29))

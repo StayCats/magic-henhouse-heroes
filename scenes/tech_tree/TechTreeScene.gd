@@ -52,7 +52,7 @@ func _ready() -> void:
 	_build_detail_panel()
 	_build_toast()
 	_refresh()
-	_fit_all()
+	_focus_root()
 	EventBus.currency_changed.connect(func(_amount: int) -> void: _refresh())
 	EventBus.tech_purchased.connect(func(_id: String, _level: int) -> void: _refresh())
 
@@ -85,7 +85,7 @@ func _build_canvas() -> void:
 			line.add_point(_layout_pos(pre_data.grid_pos))
 			line.add_point(_layout_pos(data.grid_pos))
 			line.width = 4.0
-			line.default_color = Color(0.42, 0.32, 0.19, 0.8)
+			line.default_color = Color(0.72, 0.52, 0.22, 0.88)
 			line.antialiased = true
 			_canvas.add_child(line)
 			if not _lines.has(node_id):
@@ -104,7 +104,7 @@ func _build_canvas() -> void:
 
 
 func _build_header() -> void:
-	var bar := UiKit.panel(Color(0.12, 0.085, 0.055, 0.96), UiKit.GOLD_DIM.darkened(0.25), 14)
+	var bar := UiKit.panel(Color(0.30, 0.20, 0.11, 0.98), Color(0.86, 0.65, 0.36), 14)
 	bar.position = Vector2(24, 14)
 	bar.size = Vector2(1872, 82)
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -150,7 +150,7 @@ func _build_header() -> void:
 
 
 func _build_footer() -> void:
-	var bar := UiKit.panel(Color(0.12, 0.085, 0.055, 0.94), Color(0.45, 0.34, 0.2), 14)
+	var bar := UiKit.panel(Color(0.28, 0.185, 0.105, 0.97), Color(0.72, 0.52, 0.28), 14)
 	bar.position = Vector2(24, 988)
 	bar.size = Vector2(1872, 74)
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -279,7 +279,7 @@ func _update_hover(screen_pos: Vector2) -> void:
 
 
 func _build_detail_panel() -> void:
-	var panel := UiKit.panel(Color(0.13, 0.095, 0.06, 0.95), Color(0.42, 0.32, 0.19), 12)
+	var panel := UiKit.panel(Color(0.22, 0.15, 0.09, 0.97), Color(0.62, 0.45, 0.25), 12)
 	panel.position = Vector2(24, 902)
 	panel.size = Vector2(1180, 76)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -312,6 +312,14 @@ func _apply_zoom(factor: float, pivot: Vector2) -> void:
 	_canvas.scale = Vector2(_zoom, _zoom)
 
 
+func _focus_root() -> void:
+	# 参考图是贴近根节点的徽章树：默认放大到 0.9，外圈分支靠拖动查看
+	_zoom = 0.84
+	_canvas.scale = Vector2(_zoom, _zoom)
+	_canvas.position = Vector2(960, 540)
+	show_toast(tr("拖动查看分支，滚轮缩放；右下角可适应全屏"))
+
+
 func _fit_all() -> void:
 	var min_p := Vector2(INF, INF)
 	var max_p := Vector2(-INF, -INF)
@@ -320,10 +328,10 @@ func _fit_all() -> void:
 		if data == null:
 			continue
 		var p := _layout_pos(data.grid_pos)
-		min_p.x = minf(min_p.x, p.x - 106.0)
-		min_p.y = minf(min_p.y, p.y - 54.0)
-		max_p.x = maxf(max_p.x, p.x + 106.0)
-		max_p.y = maxf(max_p.y, p.y + 54.0)
+		min_p.x = minf(min_p.x, p.x - 112.0)
+		min_p.y = minf(min_p.y, p.y - 100.0)
+		max_p.x = maxf(max_p.x, p.x + 112.0)
+		max_p.y = maxf(max_p.y, p.y + 100.0)
 	var span := max_p - min_p
 	var avail := Vector2(1760.0, 780.0)
 	var fit_zoom := minf(avail.x / maxf(1.0, span.x), avail.y / maxf(1.0, span.y))

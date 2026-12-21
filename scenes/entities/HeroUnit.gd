@@ -340,7 +340,7 @@ func _die() -> void:
 func _update_sprite_pose() -> void:
 	if _sprite == null:
 		return
-	var size_scale := 1.14 + 0.18 * float(star - 1)
+	var size_scale := 1.24 + 0.18 * float(star - 1)
 	var s := size_scale * ArtLibrary.depth_scale(global_position.y)
 	var bob := sin(_time * 8.0) * 2.2
 	var lean := -0.12 + _swing * 0.35
@@ -361,7 +361,7 @@ func _draw() -> void:
 
 	# 接地阴影
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.30))
-	draw_circle(Vector2.ZERO, 26.0 * s, Color(0.07, 0.05, 0.035, 0.28))
+	draw_circle(Vector2.ZERO, 32.0 * s, Color(0.07, 0.05, 0.035, 0.34))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# 星级

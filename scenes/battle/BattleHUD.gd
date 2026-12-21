@@ -85,7 +85,7 @@ func bind(battle_ref: Variant) -> void:
 # --- 顶部栏 ---
 
 func _build_top_bar() -> void:
-	var bar := UiKit.panel(Color(0.227, 0.165, 0.11, 0.94), Color(0.78, 0.6, 0.36), 14)
+	var bar := UiKit.panel(Color(0.28, 0.18, 0.10, 0.985), Color(0.90, 0.70, 0.42), 14)
 	bar.position = TOP_BAR.position
 	bar.size = TOP_BAR.size
 	add_child(bar)
@@ -112,6 +112,12 @@ func _build_top_bar() -> void:
 	_nest_label.size = Vector2(300, 26)
 	_nest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bar.add_child(_nest_label)
+
+	# 参考图的中央木牌：把倒计时从整条木梁里独立出来
+	var timer_plate := UiKit.panel(Color(0.20, 0.13, 0.075, 0.98), Color(0.86, 0.66, 0.38), 10)
+	timer_plate.position = Vector2(690, 6)
+	timer_plate.size = Vector2(500, 58)
+	bar.add_child(timer_plate)
 
 	_time_label = UiKit.label("60", 42, UiKit.GOLD)
 	_time_label.position = Vector2(726, 2)
@@ -261,7 +267,7 @@ func _on_boss_defeated() -> void:
 # --- 底部合成 / 投喂栏 ---
 
 func _build_bottom_bar() -> void:
-	var bar := UiKit.panel(Color(0.227, 0.165, 0.11, 0.95), Color(0.78, 0.6, 0.36), 14)
+	var bar := UiKit.panel(Color(0.28, 0.18, 0.10, 0.99), Color(0.90, 0.70, 0.42), 14)
 	bar.position = BOTTOM_BAR.position
 	bar.size = BOTTOM_BAR.size
 	add_child(bar)
@@ -563,14 +569,15 @@ func _finish_drag(pos: Vector2) -> void:
 			_feed_hungriest(int(payload["index"]))
 		return
 
-	# 拖到母鸡身上投喂
+	# 拖到母鸡身上投喂：HUD 在 CanvasLayer，需要把屏幕坐标换算成世界坐标（相机缩放）
 	if battle == null:
 		return
+	var world_pos: Vector2 = battle.get_global_transform_with_canvas().affine_inverse() * pos
 	if payload["type"] == "material":
-		if not battle.drop_material_on_hen(String(payload["id"]), pos):
+		if not battle.drop_material_on_hen(String(payload["id"]), world_pos):
 			AudioManager.play_error()
 	else:
-		if not battle.drop_feed_on_hen(int(payload["index"]), pos):
+		if not battle.drop_feed_on_hen(int(payload["index"]), world_pos):
 			AudioManager.play_error()
 
 
