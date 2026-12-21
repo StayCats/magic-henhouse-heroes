@@ -9,6 +9,7 @@
 | 平衡 | [balance/](balance/README.md) | v1.7 定稿报告、最终验收表、v1.3–v1.7 版本演进、20 局逐局明细。 |
 | 美术 | [art/](art/README.md) | v2 矢量占位资产包说明、v1.0 美术提示词工单（Markdown + JSON）。 |
 | 性能 | [perf/](perf/README.md) | Day 11 200 单位压测报告；原始采样在 `perf/day11/`（工具输出目录，未移动）。 |
+| 体验/质感 | [feel/](feel/README.md) | 玩家体验与「史诗感」分析：反馈通道矩阵、单局情绪曲线、问题清单与量化验收指标。 |
 
 ## 未纳入 docs 的文档
 
