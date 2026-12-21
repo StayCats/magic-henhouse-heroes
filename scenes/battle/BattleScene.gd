@@ -406,7 +406,7 @@ func _begin_boss_warning() -> void:
 	_boss_pending = true
 	_boss_warning_timer = BOSS_WARNING_TIME
 	EventBus.boss_warning_started.emit(BOSS_WARNING_TIME)
-	EventBus.toast_requested.emit(tr("第 5 波：巨型哥布林王即将来袭！"))
+	# 预警文案由 HUD 顶部木牌单独承载，不再额外弹 toast，避免文字压住 HUD / 场景
 	AudioManager.play_error()
 	AudioManager.set_bgm_mode("boss")
 	# Boss 段切 dusk：只切参数预设，不替换贴图
@@ -994,6 +994,32 @@ func spawn_splash(position: Vector2, radius: float, color: Color, filled: bool =
 func spawn_hit_spark(position: Vector2, color: Color) -> void:
 	juice.play("hit_spark", position + Vector2(randf_range(-8, 8), randf_range(-8, 8)),
 		{"color": Color(color.r, color.g, color.b, 0.85)})
+
+
+# K4 死亡补帧：一次性播放各单位 death 动画，播完淡出回收；不改变实体回收时序
+func spawn_death_anim(world_pos: Vector2, group: String, ident: String, tier: String,
+		sprite_scale: float, sprite_offset: Vector2) -> void:
+	var frames := ArtLibrary.death_frames(group, ident, tier)
+	if frames == null or not frames.has_animation("death"):
+		return
+	var anim := AnimatedSprite2D.new()
+	anim.sprite_frames = frames
+	anim.centered = true
+	anim.position = world_pos
+	anim.scale = Vector2(sprite_scale, sprite_scale)
+	anim.offset = sprite_offset
+	anim.z_index = 3
+	anim.light_mask = 1
+	anim.material = ArtLibrary.make_character_material()
+	$World/Vfx.add_child(anim)
+	anim.play("death")
+	anim.animation_finished.connect(func() -> void:
+		if not is_instance_valid(anim):
+			return
+		var tween := create_tween()
+		tween.tween_property(anim, "modulate:a", 0.0, 0.25)
+		tween.tween_callback(anim.queue_free)
+	)
 
 
 func spawn_hammer_vfx(position: Vector2) -> void:

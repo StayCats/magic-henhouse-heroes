@@ -88,7 +88,7 @@ func bind(battle_ref: Variant) -> void:
 # --- 顶部栏 ---
 
 func _build_top_bar() -> void:
-	var bar := UiKit.panel(Color(0.28, 0.18, 0.10, 0.985), Color(0.90, 0.70, 0.42), 14)
+	var bar := UiKit.wood_panel()
 	bar.position = TOP_BAR.position
 	bar.size = TOP_BAR.size
 	add_child(bar)
@@ -117,9 +117,9 @@ func _build_top_bar() -> void:
 	bar.add_child(_nest_label)
 
 	# 参考图的中央木牌：把倒计时从整条木梁里独立出来
-	var timer_plate := UiKit.panel(Color(0.20, 0.13, 0.075, 0.98), Color(0.86, 0.66, 0.38), 10)
-	timer_plate.position = Vector2(690, 6)
-	timer_plate.size = Vector2(500, 58)
+	var timer_plate := UiKit.plaque_panel()
+	timer_plate.position = Vector2(690, 4)
+	timer_plate.size = Vector2(500, 62)
 	bar.add_child(timer_plate)
 
 	_time_label = UiKit.label("60", 42, UiKit.GOLD)
@@ -178,9 +178,10 @@ func _build_top_bar() -> void:
 # --- 第 5 波 Boss 预警 / 血条 / 击破横幅 ---
 
 func _build_boss_ui() -> void:
-	# 来袭预警条
-	_boss_warning_panel = UiKit.panel(Color(0.16, 0.06, 0.07, 0.95), Color(0.95, 0.35, 0.2), 12)
-	_boss_warning_panel.position = Vector2(560, 104)
+	# 来袭预警条：压在顶栏下沿之外，避免盖住鸡舍耐久 / 倒计时
+	_boss_warning_panel = UiKit.textured_panel(UiKit.TEX_PANEL_WOOD, 24.0, 8.0,
+		Color(1.0, 0.62, 0.55))
+	_boss_warning_panel.position = Vector2(560, 150)
 	_boss_warning_panel.size = Vector2(800, 58)
 	_boss_warning_panel.visible = false
 	_boss_warning_panel.z_index = 80
@@ -206,8 +207,9 @@ func _build_boss_ui() -> void:
 	_boss_warning_panel.add_child(_boss_warning_label)
 
 	# Boss 专属血条
-	_boss_panel = UiKit.panel(Color(0.11, 0.06, 0.08, 0.95), Color(0.85, 0.3, 0.25), 12)
-	_boss_panel.position = Vector2(560, 104)
+	_boss_panel = UiKit.textured_panel(UiKit.TEX_PANEL_WOOD, 24.0, 8.0,
+		Color(0.95, 0.52, 0.5))
+	_boss_panel.position = Vector2(560, 150)
 	_boss_panel.size = Vector2(800, 64)
 	_boss_panel.visible = false
 	_boss_panel.z_index = 80
@@ -270,7 +272,7 @@ func _on_boss_defeated() -> void:
 # --- 底部合成 / 投喂栏 ---
 
 func _build_bottom_bar() -> void:
-	var bar := UiKit.panel(Color(0.28, 0.18, 0.10, 0.99), Color(0.90, 0.70, 0.42), 14)
+	var bar := UiKit.wood_panel()
 	bar.position = BOTTOM_BAR.position
 	bar.size = BOTTOM_BAR.size
 	add_child(bar)
@@ -401,14 +403,14 @@ func _build_hint() -> void:
 # --- 配方表 ---
 
 func _build_recipe_panel() -> void:
-	_recipe_panel = UiKit.panel(Color(0.16, 0.12, 0.08, 0.98), Color(0.78, 0.6, 0.36), 16)
+	_recipe_panel = UiKit.parchment_panel()
 	_recipe_panel.position = Vector2(600, 150)
 	_recipe_panel.size = Vector2(760, 620)
 	_recipe_panel.visible = false
 	_recipe_panel.z_index = 60
 	add_child(_recipe_panel)
 
-	var title := UiKit.label(tr("魔法饲料配方表（2 合 1）"), 26, UiKit.GOLD)
+	var title := UiKit.label(tr("魔法饲料配方表（2 合 1）"), 26, Color(0.32, 0.19, 0.07))
 	title.position = Vector2(24, 16)
 	_recipe_panel.add_child(title)
 
@@ -761,25 +763,25 @@ func _build_settlement() -> void:
 	dim.size = Vector2(1920, 1080)
 	_settlement.add_child(dim)
 
-	var card := UiKit.panel(Color(0.18, 0.13, 0.085, 0.99), UiKit.GOLD, 18)
+	var card := UiKit.card_panel()
 	card.position = Vector2(520, 220)
 	card.size = Vector2(880, 620)
 	_settlement.add_child(card)
 
-	var title := UiKit.label(tr("本局结算"), 40, UiKit.GOLD)
+	var title := UiKit.label(tr("本局结算"), 40, Color(0.33, 0.19, 0.06))
 	title.position = Vector2(0, 26)
 	title.size = Vector2(880, 52)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(title)
 
-	var reason := UiKit.label("", 20, UiKit.MUTED)
+	var reason := UiKit.label("", 20, Color(0.36, 0.24, 0.12))
 	reason.name = "Reason"
 	reason.position = Vector2(0, 82)
 	reason.size = Vector2(880, 30)
 	reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(reason)
 
-	var stats := UiKit.label("", 22, UiKit.CREAM)
+	var stats := UiKit.label("", 22, Color(0.20, 0.13, 0.07))
 	stats.name = "Stats"
 	stats.position = Vector2(80, 132)
 	stats.size = Vector2(720, 280)
@@ -804,7 +806,7 @@ func _build_settlement() -> void:
 	_record_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(_record_label)
 
-	var hint := UiKit.label(tr("花光金羽毛点亮科技树，下一局会立刻更爽。"), 18, UiKit.MUTED)
+	var hint := UiKit.label(tr("花光金羽毛点亮科技树，下一局会立刻更爽。"), 18, Color(0.36, 0.24, 0.12))
 	hint.position = Vector2(0, 502)
 	hint.size = Vector2(880, 28)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

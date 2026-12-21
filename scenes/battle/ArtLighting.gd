@@ -15,7 +15,7 @@ const PRESETS := {
 		"ambient": Color(1.0, 1.0, 1.0),
 		"bg_tint": Color(1.0, 1.0, 1.0),
 		# 新底图已经带柔和阳光，加法光斑只留极淡一层，避免角色/墙面过曝
-		"glow_alpha": 0.22,
+		"glow_alpha": 0.10,
 	},
 	"dusk": {
 		"key_color": Color(1.0, 0.69, 0.4),
@@ -100,9 +100,9 @@ func _additive_material() -> CanvasItemMaterial:
 func _build_glows() -> void:
 	var tex := _radial_texture(256)
 	var configs := [
-		{"name": "GlowFar", "pos": Vector2(1580, 210), "scale": 6.4, "color": Color(1.0, 0.95, 0.8, 0.10)},
-		{"name": "GlowMid", "pos": Vector2(280, 540), "scale": 3.1, "color": Color(1.0, 0.84, 0.52, 0.16)},
-		{"name": "GlowNear", "pos": Vector2(650, 520), "scale": 1.9, "color": Color(1.0, 0.9, 0.62, 0.20)},
+		{"name": "GlowFar", "pos": Vector2(1580, 210), "scale": 6.4, "color": Color(1.0, 0.95, 0.8, 0.07)},
+		{"name": "GlowMid", "pos": Vector2(280, 540), "scale": 3.1, "color": Color(1.0, 0.84, 0.52, 0.14)},
+		{"name": "GlowNear", "pos": Vector2(650, 520), "scale": 1.9, "color": Color(1.0, 0.9, 0.62, 0.16)},
 	]
 	for i in configs.size():
 		var cfg: Dictionary = configs[i]

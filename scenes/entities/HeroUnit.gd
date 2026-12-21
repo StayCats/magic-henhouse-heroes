@@ -3,7 +3,12 @@ extends Area2D
 # 破壳后自动向右冲锋、索敌、攻击；支持 3 合 1 升星
 # 索敌 / 分离走物理空间查询（CombatQuery），本体是 Area2D 以便被 intersect_shape_into 命中
 
-const FLASH_SHADER: Shader = preload("res://assets/shaders/flash_white.gdshader")
+const FLASH_SHADER: Shader = preload("res://assets/shaders/character_toon.gdshader")
+# 128 画布脚底基线在 119，居中贴图相对中心的偏移量
+const SPRITE_BASELINE := 55.0
+# 英雄屏高目标 17~19%（1920×1080）：基础缩放 1.68，升星再加 0.10
+const BASE_SCALE := 1.68
+const STAR_SCALE_STEP := 0.02
 
 # 索敌半径：覆盖全场（旧逻辑是对全部敌人取最近，这里取一个足够大的上限）
 const FIND_RADIUS := 2200.0
@@ -47,6 +52,7 @@ var _atk_speed_bonus: float = 0.0
 var _power_mult: float = 1.0
 var _sprite: AnimatedSprite2D
 var _last_draw_scale: float = -1.0
+var _moving: bool = false
 # 范围检测：每个英雄持有一份可复用的查询器，稳态零分配
 var _query := CombatQuery.new(256)
 var _space: PhysicsDirectSpaceState2D
@@ -81,13 +87,11 @@ func setup(unit_data: UnitData, unit_star: int, mods: Dictionary, battle_ref: Va
 
 
 func _ready() -> void:
-	_flash_material = ShaderMaterial.new()
-	_flash_material.shader = FLASH_SHADER
-	_flash_material.set_shader_parameter("flash_amount", 0.0)
+	_flash_material = ArtLibrary.make_character_material()
 
 	_sprite = AnimatedSprite2D.new()
-	# 128 画布，脚底在 120；偏移后脚底正好落在节点 y（地面基线）
-	_sprite.offset = Vector2(6, -56)
+	# 128 画布，脚底在 119；偏移由 _update_sprite_pose 按缩放动态保持脚底落在节点 y
+	_sprite.offset = Vector2(6, -SPRITE_BASELINE)
 	_sprite.light_mask = 1
 	# 闪白材质必须直接挂在子 Sprite 上：CanvasItem.material 不向子节点传播
 	_sprite.material = _flash_material
@@ -123,6 +127,7 @@ func _play_action(action: String) -> void:
 
 
 func _on_anim_finished() -> void:
+	# 先回 idle，下一帧由 _update_locomotion_anim 根据是否移动切 walk
 	if _sprite != null and _sprite.animation != "idle":
 		_sprite.play("idle")
 
@@ -209,8 +214,10 @@ func _process(delta: float) -> void:
 	var target := _find_enemy()
 	if target == null:
 		# 场上清空时继续向右推进，压到刷怪线附近待命
-		if global_position.x < 1520.0:
+		_moving = global_position.x < 1520.0
+		if _moving:
 			global_position.x += move_speed * delta
+		_update_locomotion_anim()
 		return
 
 	var offset: Vector2 = target.global_position - global_position
@@ -221,9 +228,26 @@ func _process(delta: float) -> void:
 		global_position += direction.normalized() * move_speed * delta
 		global_position.x = clampf(global_position.x, 796.0, 1580.0)
 		global_position.y = clampf(global_position.y, 250.0, 820.0)
+		_moving = true
 	elif _attack_cd <= 0.0:
+		_moving = false
 		_attack_cd = attack_interval
 		_perform_attack(target)
+	else:
+		_moving = false
+	_update_locomotion_anim()
+
+
+# 行走 / 待机由移动状态驱动；攻击、受击、死亡动画播放期间不打断
+func _update_locomotion_anim() -> void:
+	if _sprite == null or _sprite.sprite_frames == null:
+		return
+	var playing := _sprite.animation
+	if playing == "attack" or playing == "hurt" or playing == "death":
+		return
+	var want := "walk" if (_moving and battle != null) else "idle"
+	if playing != want and _sprite.sprite_frames.has_animation(want):
+		_sprite.play(want)
 
 
 func _find_enemy() -> Node2D:
@@ -332,6 +356,10 @@ func _die() -> void:
 	_dead = true
 	EventBus.hero_died.emit(self)
 	if battle != null:
+		# 死亡补帧作为一次性 VFX 播放，实体对象池照常立即回收，不影响战斗时序
+		battle.spawn_death_anim(global_position, "hero", data.kind, "normal",
+			_sprite.scale.x if _sprite != null else BASE_SCALE,
+			_sprite.offset if _sprite != null else Vector2(6, -SPRITE_BASELINE))
 		battle.spawn_splash(global_position, 46.0, Color(0.85, 0.85, 0.95, 0.7))
 		if battle.juice != null:
 			battle.juice.play("hero_death", global_position)
@@ -344,13 +372,17 @@ func _die() -> void:
 func _update_sprite_pose() -> void:
 	if _sprite == null:
 		return
-	var size_scale := 1.24 + 0.18 * float(star - 1)
-	var s := size_scale * ArtLibrary.depth_scale(global_position.y)
+	var size_scale := BASE_SCALE + STAR_SCALE_STEP * float(star - 1)
+	# 屏高目标 17~19%：不再乘纵深系数，避免后排英雄变小破坏占比（纵深只影响阴影）
+	var s := size_scale
 	var bob := sin(_time * 8.0) * 2.2
 	var lean := -0.12 + _swing * 0.35
 	_sprite.position = Vector2(0, bob)
 	_sprite.rotation = lean * 0.35
 	_sprite.scale = Vector2(s, s)
+	# 脚底锚点：AnimatedSprite2D.offset 与贴图同处纹理坐标系，基线 119（相对中心 +55），
+	# 因此 offset 恒为 -55 时，无论缩放多少脚底都落在节点 y 上
+	_sprite.offset = Vector2(6, -SPRITE_BASELINE)
 	if absf(s - _last_draw_scale) > 0.02:
 		_last_draw_scale = s
 		queue_redraw()

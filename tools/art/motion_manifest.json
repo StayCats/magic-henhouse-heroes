@@ -1,0 +1,49 @@
+{
+  "version": "epic-pass-1",
+  "note": "派生帧清单：以现有切图管线的 idle/happy/alert 帧为源，按动作参数生成 walk / happy / alert / death 帧。所有帧与源帧同画布、同脚底基线，可直接替换 SpriteFrames 帧。",
+  "canvas": {
+    "hero": 128,
+    "enemy": 128,
+    "boss": 256,
+    "hen": 256
+  },
+  "baseline": {
+    "hero": 119,
+    "enemy": 119,
+    "boss": 240,
+    "hen": 240
+  },
+  "motion": [
+    {"group": "hero", "id": "knight", "action": "walk", "source": "anim/heroes/hero_knight_idle_0.png", "frames": 3},
+    {"group": "hero", "id": "knight", "action": "death", "source": "anim/heroes/hero_knight_idle_0.png", "frames": 2},
+    {"group": "hero", "id": "archer", "action": "walk", "source": "anim/heroes/hero_archer_idle_0.png", "frames": 3},
+    {"group": "hero", "id": "archer", "action": "death", "source": "anim/heroes/hero_archer_idle_0.png", "frames": 2},
+    {"group": "hero", "id": "mage", "action": "walk", "source": "anim/heroes/hero_mage_idle_0.png", "frames": 3},
+    {"group": "hero", "id": "mage", "action": "death", "source": "anim/heroes/hero_mage_idle_0.png", "frames": 2},
+
+    {"group": "hen", "id": "normal", "action": "happy", "source": "anim/hens/hen_normal_happy_0.png", "frames": 2, "start": 1},
+    {"group": "hen", "id": "normal", "action": "alert", "source": "anim/hens/hen_normal_alert_0.png", "frames": 1, "start": 1},
+    {"group": "hen", "id": "normal", "action": "death", "source": "anim/hens/hen_normal_idle_0.png", "frames": 1},
+    {"group": "hen", "id": "fire", "action": "happy", "source": "anim/hens/hen_fire_happy_0.png", "frames": 2, "start": 1},
+    {"group": "hen", "id": "fire", "action": "alert", "source": "anim/hens/hen_fire_alert_0.png", "frames": 1, "start": 1},
+    {"group": "hen", "id": "fire", "action": "death", "source": "anim/hens/hen_fire_idle_0.png", "frames": 1},
+    {"group": "hen", "id": "gold", "action": "happy", "source": "anim/hens/hen_gold_happy_0.png", "frames": 2, "start": 1},
+    {"group": "hen", "id": "gold", "action": "alert", "source": "anim/hens/hen_gold_alert_0.png", "frames": 1, "start": 1},
+    {"group": "hen", "id": "gold", "action": "death", "source": "anim/hens/hen_gold_idle_0.png", "frames": 1},
+
+    {"group": "enemy", "id": "skeleton", "action": "walk", "source": "anim/enemies/enemy_skeleton_idle_0.png", "frames": 3},
+    {"group": "enemy", "id": "skeleton", "action": "death", "source": "anim/enemies/enemy_skeleton_idle_0.png", "frames": 2},
+    {"group": "enemy", "id": "goblin", "action": "walk", "source": "anim/enemies/enemy_goblin_idle_0.png", "frames": 3},
+    {"group": "enemy", "id": "goblin", "action": "death", "source": "anim/enemies/enemy_goblin_idle_0.png", "frames": 2},
+    {"group": "enemy", "id": "runner", "action": "walk", "source": "anim/enemies/enemy_runner_idle_0.png", "frames": 3},
+    {"group": "enemy", "id": "runner", "action": "death", "source": "anim/enemies/enemy_runner_idle_0.png", "frames": 2},
+
+    {"group": "boss", "id": "goblin_king", "action": "death", "source": "anim/enemies/boss_goblin_king_idle_0.png", "frames": 3}
+  ],
+  "output": {
+    "hero": "assets/art/anim/heroes/hero_<id>_<action>_<n>.png",
+    "hen": "assets/art/anim/hens/hen_<id>_<action>_<n>.png",
+    "enemy": "assets/art/anim/enemies/enemy_<id>_<action>_<n>.png",
+    "boss": "assets/art/anim/enemies/boss_<id>_<action>_<n>.png"
+  }
+}

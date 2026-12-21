@@ -1,0 +1,240 @@
+{
+  "thresholds": {
+    "overexposed_luma": 0.98,
+    "overexposed_target": 0.004,
+    "p95_target": [
+      0.8,
+      0.86
+    ],
+    "static_target": 0.4,
+    "static_diff_ratio": 0.01
+  },
+  "results": {
+    "before": {
+      "dir": "/tmp/audit/before",
+      "frames": [
+        {
+          "file": "battle.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.008636670524691359,
+          "p95_luminance": 0.8708399534225464,
+          "mean_luminance": 0.4811837375164032
+        },
+        {
+          "file": "battle_anim_0.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.009146412037037036,
+          "p95_luminance": 0.8710956573486328,
+          "mean_luminance": 0.4812853932380676
+        },
+        {
+          "file": "battle_anim_1.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.009167631172839506,
+          "p95_luminance": 0.8711586594581604,
+          "mean_luminance": 0.48106086254119873
+        },
+        {
+          "file": "battle_anim_2.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.007782118055555555,
+          "p95_luminance": 0.8668753504753113,
+          "mean_luminance": 0.47983604669570923
+        },
+        {
+          "file": "battle_anim_3.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.008421103395061729,
+          "p95_luminance": 0.8670627474784851,
+          "mean_luminance": 0.47987911105155945
+        },
+        {
+          "file": "battle_start.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0045944251543209875,
+          "p95_luminance": 0.8525262475013733,
+          "mean_luminance": 0.4755650758743286
+        },
+        {
+          "file": "battle_walk.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.005,
+          "p95_luminance": 0.8610345125198364,
+          "mean_luminance": 0.4802192449569702
+        },
+        {
+          "file": "boss.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.00818479938271605,
+          "p95_luminance": 0.8683184385299683,
+          "mean_luminance": 0.4710809290409088
+        },
+        {
+          "file": "boss_warning.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.009244791666666667,
+          "p95_luminance": 0.8679921627044678,
+          "mean_luminance": 0.4740881323814392
+        },
+        {
+          "file": "settlement.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.256113737821579,
+          "mean_luminance": 0.1428026705980301
+        },
+        {
+          "file": "tech.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.9121952652931213,
+          "mean_luminance": 0.4571731984615326
+        }
+      ],
+      "primary": {
+        "frames": 5,
+        "overexposed_ratio": 0.0071321373456790125,
+        "p95_luminance": 0.8641422629356384,
+        "mean_luminance": 0.47642742395401
+      },
+      "ui_aggregate": {
+        "frames": 2,
+        "overexposed_ratio": 0.0,
+        "p95_luminance": 0.5841545015573502,
+        "mean_luminance": 0.29998793452978134
+      },
+      "static_frame_ratio": 0.0,
+      "frame_pairs": 3,
+      "verdict": {
+        "overexposed_ok": false,
+        "p95_ok": false,
+        "static_ok": true,
+        "pass": false
+      }
+    },
+    "after": {
+      "dir": "/tmp/audit/after",
+      "frames": [
+        {
+          "file": "battle.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.8496156930923462,
+          "mean_luminance": 0.4708247780799866
+        },
+        {
+          "file": "battle_anim_0.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.847193717956543,
+          "mean_luminance": 0.4702090620994568
+        },
+        {
+          "file": "battle_anim_1.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.8467239141464233,
+          "mean_luminance": 0.46949177980422974
+        },
+        {
+          "file": "battle_anim_2.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.8489037752151489,
+          "mean_luminance": 0.46994248032569885
+        },
+        {
+          "file": "battle_anim_3.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.848977267742157,
+          "mean_luminance": 0.46989747881889343
+        },
+        {
+          "file": "battle_start.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.8361208438873291,
+          "mean_luminance": 0.4765556752681732
+        },
+        {
+          "file": "battle_walk.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.8429309725761414,
+          "mean_luminance": 0.4747195839881897
+        },
+        {
+          "file": "boss.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.845027506351471,
+          "mean_luminance": 0.45378467440605164
+        },
+        {
+          "file": "boss_warning.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.847792387008667,
+          "mean_luminance": 0.4671657383441925
+        },
+        {
+          "file": "settlement.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.798890233039856,
+          "mean_luminance": 0.27672871947288513
+        },
+        {
+          "file": "tech.png",
+          "width": 1920,
+          "height": 1080,
+          "overexposed_ratio": 0.0,
+          "p95_luminance": 0.9138832092285156,
+          "mean_luminance": 0.475236713886261
+        }
+      ],
+      "primary": {
+        "frames": 5,
+        "overexposed_ratio": 0.0,
+        "p95_luminance": 0.8442974805831909,
+        "mean_luminance": 0.46861009001731874
+      },
+      "ui_aggregate": {
+        "frames": 2,
+        "overexposed_ratio": 0.0,
+        "p95_luminance": 0.8563867211341858,
+        "mean_luminance": 0.37598271667957306
+      },
+      "static_frame_ratio": 0.0,
+      "frame_pairs": 3,
+      "verdict": {
+        "overexposed_ok": true,
+        "p95_ok": true,
+        "static_ok": true,
+        "pass": true
+      }
+    }
+  }
+}
