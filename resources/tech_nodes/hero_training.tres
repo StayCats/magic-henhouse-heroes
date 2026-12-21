@@ -11,5 +11,5 @@ base_cost = 20
 prerequisite_ids = Array[String](["root_hen"])
 stat_key = "hero_power_mult"
 value_per_level = 0.25
-grid_pos = Vector2(300, 0)
+grid_pos = Vector2(220, 130)
 branch = "d_legion"

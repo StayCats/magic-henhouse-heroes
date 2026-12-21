@@ -13,5 +13,5 @@ cost_multiplier = 1.8
 prerequisite_ids = Array[String](["alchemy_pot"])
 stat_key = "magnet_level"
 value_per_level = 1.0
-grid_pos = Vector2(0, 1080)
+grid_pos = Vector2(-880, 520)
 branch = "c_alchemy"

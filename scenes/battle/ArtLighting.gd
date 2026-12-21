@@ -7,15 +7,15 @@ extends Node2D
 const PRESETS := {
 	"daylight": {
 		"key_color": Color(1.0, 0.95, 0.81),
-		"key_energy": 0.18,
+		"key_energy": 0.10,
 		"fill_color": Color(0.81, 0.9, 1.0),
-		"fill_energy": 0.10,
+		"fill_energy": 0.06,
 		"rim_color": Color(1.0, 0.85, 0.54),
-		"rim_energy": 0.10,
+		"rim_energy": 0.06,
 		"ambient": Color(1.0, 1.0, 1.0),
 		"bg_tint": Color(1.0, 1.0, 1.0),
-		# 新底图自带暖阳光，加法光斑只保留很淡的一层，避免过曝
-		"glow_alpha": 0.48,
+		# 新底图已经带柔和阳光，加法光斑只留极淡一层，避免角色/墙面过曝
+		"glow_alpha": 0.22,
 	},
 	"dusk": {
 		"key_color": Color(1.0, 0.69, 0.4),

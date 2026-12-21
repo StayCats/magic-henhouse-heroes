@@ -34,6 +34,8 @@ const EGG_SLOTS: Array[Vector2] = [
 
 const NEST_LINE_X := 600.0
 const SPAWN_X := 1800.0
+# 底图透视下的 6 条纵深地面线：越靠下越近，脚底统一落在这些 y 上
+const ENEMY_LANES: Array[float] = [340.0, 425.0, 510.0, 595.0, 680.0, 765.0]
 const BATTLE_SCENE_PATH := "res://scenes/battle/BattleScene.tscn"
 const TECH_TREE_SCENE_PATH := "res://scenes/tech_tree/TechTreeScene.tscn"
 
@@ -493,7 +495,8 @@ func _spawn_enemy(tier: String = "normal") -> void:
 		kind = "goblin"
 
 	var enemy: Variant = _pool_enemy.acquire()
-	enemy.position = Vector2(SPAWN_X + randf_range(0.0, 110.0), randf_range(310.0, 800.0))
+	var lane_y: float = ENEMY_LANES[randi() % ENEMY_LANES.size()] + randf_range(-10.0, 10.0)
+	enemy.position = Vector2(SPAWN_X + randf_range(0.0, 110.0), lane_y)
 	enemy.setup(kind, 1.0 + elapsed / 42.0, 1.0 + elapsed / 70.0, self, tier,
 		_enemy_speed_mult(), _enemy_hp_mult())
 	enemy.set_meta("spawn_wave", wave)

@@ -753,11 +753,11 @@ func _build_settlement() -> void:
 	add_child(_settlement)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.03, 0.06, 0.78)
+	dim.color = Color(0.035, 0.022, 0.012, 0.72)
 	dim.size = Vector2(1920, 1080)
 	_settlement.add_child(dim)
 
-	var card := UiKit.panel(Color(0.15, 0.11, 0.07, 0.99), UiKit.GOLD, 18)
+	var card := UiKit.panel(Color(0.18, 0.13, 0.085, 0.99), UiKit.GOLD, 18)
 	card.position = Vector2(520, 220)
 	card.size = Vector2(880, 620)
 	_settlement.add_child(card)
