@@ -46,24 +46,40 @@ func _draw() -> void:
 	_draw_labels()
 
 
-# 底图已画好草窝，这里只补「未扩建」状态遮罩与文字
+# 底图已画好草窝，这里只在窝前立一块「未扩建」小木牌，不再用木板盖住鸡窝本体
 func _draw_nests() -> void:
 	for i in NEST_POSITIONS.size():
 		if i < hen_count:
 			continue
 		var pos: Vector2 = NEST_POSITIONS[i]
-		var board := Rect2(pos.x - 100.0, pos.y - 28.0, 200.0, 158.0)
-		# 半透明木板遮罩：直接盖住烘焙好的草窝箱，避免木板与箱体错位
-		var bands := 3
-		var band_h := board.size.y / float(bands)
-		for b in bands:
-			var band := Rect2(board.position.x, board.position.y + band_h * float(b), board.size.x, band_h - 3.0)
-			draw_rect(band, Color(0.36, 0.24, 0.13, 0.58) if b % 2 == 0 else Color(0.29, 0.19, 0.1, 0.58))
-			draw_line(Vector2(band.position.x, band.position.y), Vector2(band.end.x, band.position.y),
-				Color(0.19, 0.12, 0.06, 0.5), 2.0)
-		draw_rect(board, Color(0.2, 0.12, 0.06, 0.62), false, 3.0)
-		draw_string(UiKit.FONT, pos + Vector2(-46, 52), tr("未扩建"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
-			Color(1.0, 0.95, 0.84, 0.92))
+		# 窝内轻微压暗，表示还没启用；不遮挡草窝与木箱轮廓
+		draw_set_transform(Vector2(pos.x, pos.y + 16.0), 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, 86.0, Color(0.12, 0.08, 0.04, 0.20))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+		# 立在鸡窝前的告示牌：两根短支柱 + 横向木板
+		var sign_rect := Rect2(pos.x - 80.0, pos.y + 14.0, 160.0, 44.0)
+		draw_line(Vector2(sign_rect.position.x + 18.0, sign_rect.position.y + 16.0),
+			Vector2(sign_rect.position.x + 12.0, sign_rect.position.y + 52.0),
+			Color(0.24, 0.15, 0.08, 0.9), 7.0)
+		draw_line(Vector2(sign_rect.end.x - 18.0, sign_rect.position.y + 16.0),
+			Vector2(sign_rect.end.x - 12.0, sign_rect.position.y + 52.0),
+			Color(0.24, 0.15, 0.08, 0.9), 7.0)
+		draw_rect(sign_rect, Color(0.43, 0.28, 0.15, 0.97), true)
+		for band in 3:
+			var y := sign_rect.position.y + 11.0 + float(band) * 13.0
+			draw_line(Vector2(sign_rect.position.x + 6.0, y), Vector2(sign_rect.end.x - 6.0, y),
+				Color(0.33, 0.21, 0.11, 0.55), 2.0)
+		draw_rect(sign_rect, Color(0.16, 0.09, 0.04, 0.95), false, 3.0)
+		# 铆钉
+		for corner in [Vector2(sign_rect.position.x + 9.0, sign_rect.position.y + 9.0),
+				Vector2(sign_rect.end.x - 9.0, sign_rect.position.y + 9.0),
+				Vector2(sign_rect.position.x + 9.0, sign_rect.end.y - 9.0),
+				Vector2(sign_rect.end.x - 9.0, sign_rect.end.y - 9.0)]:
+			draw_circle(corner, 3.2, Color(0.85, 0.65, 0.36, 0.95))
+			draw_circle(corner + Vector2(-0.6, -0.6), 1.2, Color(1.0, 0.91, 0.66, 0.9))
+		draw_string(UiKit.FONT, Vector2(sign_rect.position.x + 32.0, sign_rect.position.y + 30.0),
+			tr("未扩建"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.95, 0.84, 0.96))
 
 
 func _draw_hatch_zone() -> void:
@@ -102,7 +118,7 @@ func _draw_dashed_rect(rect: Rect2, color: Color, width: float, dash: float) -> 
 
 
 func _draw_labels() -> void:
-	draw_string(UiKit.FONT, Vector2(84, 336), tr("鸡舍"), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, INK_ON_WOOD)
+	draw_string(UiKit.FONT, Vector2(150, 246), tr("鸡舍"), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, INK_ON_WOOD)
 	draw_string(UiKit.FONT, Vector2(532, 250), tr("孵化区 · 点击蛋砸开"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
 		INK_ON_DIRT)
 	draw_string(UiKit.FONT, Vector2(1090, 250), tr("战场 · 英雄自动冲锋"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20,

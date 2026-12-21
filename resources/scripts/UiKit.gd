@@ -4,6 +4,12 @@ extends RefCounted
 
 const FONT: Font = preload("res://assets/ui/fonts/NotoSansSC-Regular.otf")
 
+# K5 材质化 UI：木纹 / 羊皮纸 / 倒计时木牌 / 结算木卡（9-slice）
+const TEX_PANEL_WOOD: Texture2D = preload("res://assets/art/ui/ui_panel_wood.png")
+const TEX_PANEL_PARCHMENT: Texture2D = preload("res://assets/art/ui/ui_panel_parchment.png")
+const TEX_PLAQUE: Texture2D = preload("res://assets/art/ui/ui_plaque_timer.png")
+const TEX_CARD: Texture2D = preload("res://assets/art/ui/ui_card_settlement.png")
+
 const CREAM := Color(0.961, 0.933, 0.859)
 const GOLD := Color(0.969, 0.784, 0.361)
 const GOLD_DIM := Color(0.706, 0.565, 0.271)
@@ -40,6 +46,48 @@ static func panel(bg: Color = PANEL_BG, border: Color = PANEL_BORDER, radius: in
 	var p := Panel.new()
 	p.add_theme_stylebox_override("panel", style(bg, border, radius))
 	return p
+
+
+# 9-slice 贴图底板：margin 为贴图边距，content 为内容内缩
+static func textured_style(texture: Texture2D, margin: float, content: float = 0.0,
+		modulate: Color = Color.WHITE) -> StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = texture
+	box.texture_margin_left = margin
+	box.texture_margin_top = margin
+	box.texture_margin_right = margin
+	box.texture_margin_bottom = margin
+	box.content_margin_left = content
+	box.content_margin_top = content
+	box.content_margin_right = content
+	box.content_margin_bottom = content
+	box.modulate_color = modulate
+	return box
+
+
+static func textured_panel(texture: Texture2D, margin: float, content: float = 0.0,
+		modulate: Color = Color.WHITE) -> Panel:
+	var p := Panel.new()
+	p.add_theme_stylebox_override("panel", textured_style(texture, margin, content, modulate))
+	return p
+
+
+static func wood_panel(modulate: Color = Color.WHITE) -> Panel:
+	return textured_panel(TEX_PANEL_WOOD, 28.0, 10.0, modulate)
+
+
+static func parchment_panel() -> Panel:
+	return textured_panel(TEX_PANEL_PARCHMENT, 28.0, 12.0)
+
+
+# 倒计时木牌：吊环 + 凹槽，内容内缩更多，数字不会贴边
+static func plaque_panel() -> Panel:
+	return textured_panel(TEX_PLAQUE, 30.0, 6.0)
+
+
+# 结算木卡：木框 + 羊皮纸内衬，内容内缩到纸面内
+static func card_panel() -> Panel:
+	return textured_panel(TEX_CARD, 38.0, 34.0)
 
 
 static func label(text: String, font_size: int = 20, color: Color = CREAM) -> Label:

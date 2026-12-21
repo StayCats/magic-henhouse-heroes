@@ -19,10 +19,16 @@ var squash: float = 0.0
 var _time: float = 0.0
 var _nameplate: Label
 var _anim: AnimatedSprite2D
+var _celebrate: float = 0.0
+var _alert_scan: float = 0.35
+var _alerted: bool = false
 
-# 母鸡贴图：256 画布，脚底约在 +113；0.86 缩放后脚底仍约 +54，落在鸡窝草垫中心
+# 母鸡贴图：256 画布，脚底基线 240（相对中心 +112）；放大到 0.92 后仍把脚底固定在草垫
+const SPRITE_BASELINE := 112.0
 const SPRITE_OFFSET := Vector2(6, -50)
-const SPRITE_SCALE := 0.86
+const SPRITE_SCALE := 0.84
+# 脚底落在鸡窝草垫中心所需的向下位移
+const FOOT_ANCHOR_Y := 48.0
 
 
 func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:
@@ -41,7 +47,8 @@ func _ready() -> void:
 	_nameplate = UiKit.label(tr(data.display_name) if data != null else "", 18, Color(1.0, 0.94, 0.82))
 	_nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nameplate.size = Vector2(190, 26)
-	_nameplate.position = Vector2(-95, -210)
+	# 名牌与饱腹条放在鸡窝下沿，既不会被顶部 HUD 压住，也不会和上一窝的鸡混淆
+	_nameplate.position = Vector2(-95, 84)
 	add_child(_nameplate)
 
 	_anim = _make_anim()
@@ -74,7 +81,11 @@ func _play_action(action: String) -> void:
 
 
 func _on_anim_finished() -> void:
-	if _anim != null and _anim.animation != "idle":
+	if _anim == null or _anim.animation == "idle":
+		return
+	if _alerted and _anim.sprite_frames != null and _anim.sprite_frames.has_animation("alert"):
+		_anim.play("alert")
+	else:
 		_anim.play("idle")
 
 
@@ -85,8 +96,13 @@ func _process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta * 3.0)
 	squash = maxf(0.0, squash - delta * 4.5)
 	lay_cooldown -= delta
+	_celebrate = maxf(0.0, _celebrate - delta)
+	_tick_alert(delta)
 
 	_update_sprite_pose()
+	# 下蛋 / 投喂后的开心小跳：只替换 idle，不打断 lay / peck
+	if _celebrate > 0.0 and not _alerted and _anim != null and _anim.animation == "idle":
+		_play_action("happy")
 
 	if charge_timer > 0.0:
 		charge_timer -= delta
@@ -105,8 +121,30 @@ func _process(delta: float) -> void:
 			rage_charge = 0.0
 
 	if _nameplate != null:
-		_nameplate.position = Vector2(-95, -210 + sin(_time * 2.0) * 1.5)
+		_nameplate.position = Vector2(-95, 84 + sin(_time * 2.0) * 1.5)
 	queue_redraw()
+
+
+# 警觉：敌人推进到鸡舍附近时切 alert；远离后回到 idle
+func _tick_alert(delta: float) -> void:
+	_alert_scan -= delta
+	if _alert_scan > 0.0:
+		return
+	_alert_scan = 0.4
+	var threatened := false
+	if battle != null:
+		for enemy in battle.get_enemies():
+			if not is_instance_valid(enemy) or not enemy.is_alive():
+				continue
+			if enemy.global_position.x < 1080.0:
+				threatened = true
+				break
+	if threatened != _alerted:
+		_alerted = threatened
+		if _anim == null or _anim.sprite_frames == null:
+			return
+		if _anim.animation == "idle" or _anim.animation == "alert":
+			_anim.play("alert" if threatened else "idle")
 
 
 func _update_sprite_pose() -> void:
@@ -117,6 +155,8 @@ func _update_sprite_pose() -> void:
 	var stretch := Vector2(1.0 + squash * 0.08, 1.0 - squash * 0.06 + flash * 0.03)
 	_anim.position = Vector2(0, bob)
 	_anim.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE) * depth * stretch
+	# 脚底锚点：offset 与贴图同坐标系，先按缩放补偿，再让脚底落在草垫中心
+	_anim.offset = Vector2(SPRITE_OFFSET.x, FOOT_ANCHOR_Y / maxf(0.01, _anim.scale.y) - SPRITE_BASELINE)
 
 
 func lay_interval() -> float:
@@ -143,6 +183,7 @@ func feed_material(material_id: String) -> bool:
 	AudioManager.play_feed()
 	flash = 1.0
 	squash = 1.0
+	_celebrate = 1.4
 	_play_action("peck")
 	_after_feed()
 	queue_redraw()
@@ -172,6 +213,7 @@ func feed_special(feed: Dictionary) -> void:
 			charge_rage(0.5)
 	flash = 1.0
 	squash = 1.0
+	_celebrate = 1.6
 	_play_action("peck")
 	AudioManager.play_feed()
 	EventBus.hen_fed.emit(self, String(feed.get("name", tr("饲料"))))
@@ -219,6 +261,7 @@ func _lay_egg(giant: bool) -> void:
 		satiety = maxf(0.0, satiety - data.lay_satiety)
 	var spec := _build_spec(giant)
 	squash = 1.0
+	_celebrate = 1.8
 	_play_action("lay")
 	AudioManager.play_lay()
 	if battle != null:
@@ -272,9 +315,9 @@ func _draw() -> void:
 	var bob := sin(_time * 2.2) * 2.5
 
 	# 接地阴影：脚底固定在草垫中心，避免母鸡看起来悬在窝上方
-	var depth := _anim.scale.x / SPRITE_SCALE if _anim != null else 1.0
-	draw_set_transform(Vector2(0, 54.0 * depth), 0.0, Vector2(1.0, 0.26))
-	draw_circle(Vector2.ZERO, 72.0 * depth, Color(0.06, 0.04, 0.03, 0.26))
+	var depth := (_anim.scale.x / SPRITE_SCALE) if _anim != null else 1.0
+	draw_set_transform(Vector2(0, FOOT_ANCHOR_Y), 0.0, Vector2(1.0, 0.26))
+	draw_circle(Vector2.ZERO, 78.0 * depth, Color(0.06, 0.04, 0.03, 0.26))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# 饱腹度条：达到下一颗蛋需求时变金色
@@ -282,16 +325,16 @@ func _draw() -> void:
 	var need := maxf(1.0, data.lay_satiety)
 	var ratio := satiety / need
 	var fill := Color(0.969, 0.784, 0.361) if satiety >= need else Color(0.878, 0.706, 0.353)
-	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -172, bar_w, 14), ratio, fill)
+	UiKit.draw_bar(self, Rect2(-bar_w * 0.5, 60, bar_w, 14), ratio, fill)
 
 	# 饱腹度数字
-	draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -180), "%d / %d" % [int(satiety), int(need)],
+	draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, 58), "%d / %d" % [int(satiety), int(need)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.9))
 
 	# 狂暴槽（辣椒丸充能进度）
 	if rage_charge > 0.0 and rage_timer <= 0.0:
-		UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -154, bar_w, 8), rage_charge, Color(1.0, 0.44, 0.18))
-		draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -132), tr("狂暴槽 %d%%") % int(round(rage_charge * 100.0)),
+		UiKit.draw_bar(self, Rect2(-bar_w * 0.5, 118, bar_w, 8), rage_charge, Color(1.0, 0.44, 0.18))
+		draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, 140), tr("狂暴槽 %d%%") % int(round(rage_charge * 100.0)),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.72, 0.4, 0.95))
 
 	# 狂暴光环 + 金羽特效
@@ -305,12 +348,12 @@ func _draw() -> void:
 		var charge_ratio := 1.0 - charge_timer / 2.0
 		draw_arc(Vector2(0, bob), 100, -PI * 0.5, -PI * 0.5 + TAU * charge_ratio, 48,
 			Color(0.86, 0.66, 1.0, 0.95), 6.0)
-		draw_string(UiKit.FONT, Vector2(-42, -196), tr("蓄力巨蛋"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+		draw_string(UiKit.FONT, Vector2(-42, 52), tr("蓄力巨蛋"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
 			Color(0.9, 0.78, 1.0, 0.95))
 
 	# 饥饿提示
 	if is_hungry() and fmod(_time, 1.6) < 0.8:
-		draw_string(UiKit.FONT, Vector2(-58, -196), tr("饿了…喂我"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+		draw_string(UiKit.FONT, Vector2(-58, 52), tr("饿了…喂我"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 			Color(1.0, 0.85, 0.55, 0.9))
 
 

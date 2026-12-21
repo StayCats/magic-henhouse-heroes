@@ -23,6 +23,19 @@ const HEN_ANIM_FRAMES: Dictionary = {
 		"hurt": [
 			preload("res://assets/art/anim/hens/hen_normal_hurt_0.png"),
 		],
+		# K4 补帧：开心 / 警觉 / 倒地（母鸡不做死亡移除，death 用于受击瘫软表现）
+		"happy": [
+			preload("res://assets/art/anim/hens/hen_normal_happy_0.png"),
+			preload("res://assets/art/anim/hens/hen_normal_happy_1.png"),
+			preload("res://assets/art/anim/hens/hen_normal_happy_2.png"),
+		],
+		"alert": [
+			preload("res://assets/art/anim/hens/hen_normal_alert_0.png"),
+			preload("res://assets/art/anim/hens/hen_normal_alert_1.png"),
+		],
+		"death": [
+			preload("res://assets/art/anim/hens/hen_normal_death_0.png"),
+		],
 	},
 	"fire_hen": {
 		"idle": [
@@ -40,6 +53,18 @@ const HEN_ANIM_FRAMES: Dictionary = {
 		],
 		"hurt": [
 			preload("res://assets/art/anim/hens/hen_fire_hurt_0.png"),
+		],
+		"happy": [
+			preload("res://assets/art/anim/hens/hen_fire_happy_0.png"),
+			preload("res://assets/art/anim/hens/hen_fire_happy_1.png"),
+			preload("res://assets/art/anim/hens/hen_fire_happy_2.png"),
+		],
+		"alert": [
+			preload("res://assets/art/anim/hens/hen_fire_alert_0.png"),
+			preload("res://assets/art/anim/hens/hen_fire_alert_1.png"),
+		],
+		"death": [
+			preload("res://assets/art/anim/hens/hen_fire_death_0.png"),
 		],
 	},
 	"gold_hen": {
@@ -59,60 +84,126 @@ const HEN_ANIM_FRAMES: Dictionary = {
 		"hurt": [
 			preload("res://assets/art/anim/hens/hen_gold_hurt_0.png"),
 		],
+		"happy": [
+			preload("res://assets/art/anim/hens/hen_gold_happy_0.png"),
+			preload("res://assets/art/anim/hens/hen_gold_happy_1.png"),
+			preload("res://assets/art/anim/hens/hen_gold_happy_2.png"),
+		],
+		"alert": [
+			preload("res://assets/art/anim/hens/hen_gold_alert_0.png"),
+			preload("res://assets/art/anim/hens/hen_gold_alert_1.png"),
+		],
+		"death": [
+			preload("res://assets/art/anim/hens/hen_gold_death_0.png"),
+		],
 	},
 }
 
 const HERO_ANIM_FRAMES: Dictionary = {
 	"knight": {
 		"idle": [preload("res://assets/art/anim/heroes/hero_knight_idle_0.png")],
+		"walk": [
+			preload("res://assets/art/anim/heroes/hero_knight_walk_0.png"),
+			preload("res://assets/art/anim/heroes/hero_knight_walk_1.png"),
+			preload("res://assets/art/anim/heroes/hero_knight_walk_2.png"),
+		],
 		"attack": [
 			preload("res://assets/art/anim/heroes/hero_knight_attack_0.png"),
 			preload("res://assets/art/anim/heroes/hero_knight_attack_1.png"),
 		],
 		"hurt": [preload("res://assets/art/anim/heroes/hero_knight_hurt_0.png")],
+		"death": [
+			preload("res://assets/art/anim/heroes/hero_knight_death_0.png"),
+			preload("res://assets/art/anim/heroes/hero_knight_death_1.png"),
+		],
 	},
 	"archer": {
 		"idle": [preload("res://assets/art/anim/heroes/hero_archer_idle_0.png")],
+		"walk": [
+			preload("res://assets/art/anim/heroes/hero_archer_walk_0.png"),
+			preload("res://assets/art/anim/heroes/hero_archer_walk_1.png"),
+			preload("res://assets/art/anim/heroes/hero_archer_walk_2.png"),
+		],
 		"attack": [
 			preload("res://assets/art/anim/heroes/hero_archer_attack_0.png"),
 			preload("res://assets/art/anim/heroes/hero_archer_attack_1.png"),
 		],
 		"hurt": [preload("res://assets/art/anim/heroes/hero_archer_hurt_0.png")],
+		"death": [
+			preload("res://assets/art/anim/heroes/hero_archer_death_0.png"),
+			preload("res://assets/art/anim/heroes/hero_archer_death_1.png"),
+		],
 	},
 	"mage": {
 		"idle": [preload("res://assets/art/anim/heroes/hero_mage_idle_0.png")],
+		"walk": [
+			preload("res://assets/art/anim/heroes/hero_mage_walk_0.png"),
+			preload("res://assets/art/anim/heroes/hero_mage_walk_1.png"),
+			preload("res://assets/art/anim/heroes/hero_mage_walk_2.png"),
+		],
 		"attack": [
 			preload("res://assets/art/anim/heroes/hero_mage_attack_0.png"),
 			preload("res://assets/art/anim/heroes/hero_mage_attack_1.png"),
 		],
 		"hurt": [preload("res://assets/art/anim/heroes/hero_mage_hurt_0.png")],
+		"death": [
+			preload("res://assets/art/anim/heroes/hero_mage_death_0.png"),
+			preload("res://assets/art/anim/heroes/hero_mage_death_1.png"),
+		],
 	},
 }
 
 const ENEMY_ANIM_FRAMES: Dictionary = {
 	"skeleton": {
 		"idle": [preload("res://assets/art/anim/enemies/enemy_skeleton_idle_0.png")],
+		"walk": [
+			preload("res://assets/art/anim/enemies/enemy_skeleton_walk_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_skeleton_walk_1.png"),
+			preload("res://assets/art/anim/enemies/enemy_skeleton_walk_2.png"),
+		],
 		"attack": [
 			preload("res://assets/art/anim/enemies/enemy_skeleton_attack_0.png"),
 			preload("res://assets/art/anim/enemies/enemy_skeleton_attack_1.png"),
 		],
 		"hurt": [preload("res://assets/art/anim/enemies/enemy_skeleton_hurt_0.png")],
+		"death": [
+			preload("res://assets/art/anim/enemies/enemy_skeleton_death_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_skeleton_death_1.png"),
+		],
 	},
 	"goblin": {
 		"idle": [preload("res://assets/art/anim/enemies/enemy_goblin_idle_0.png")],
+		"walk": [
+			preload("res://assets/art/anim/enemies/enemy_goblin_walk_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_goblin_walk_1.png"),
+			preload("res://assets/art/anim/enemies/enemy_goblin_walk_2.png"),
+		],
 		"attack": [
 			preload("res://assets/art/anim/enemies/enemy_goblin_attack_0.png"),
 			preload("res://assets/art/anim/enemies/enemy_goblin_attack_1.png"),
 		],
 		"hurt": [preload("res://assets/art/anim/enemies/enemy_goblin_hurt_0.png")],
+		"death": [
+			preload("res://assets/art/anim/enemies/enemy_goblin_death_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_goblin_death_1.png"),
+		],
 	},
 	"runner": {
 		"idle": [preload("res://assets/art/anim/enemies/enemy_runner_idle_0.png")],
+		"walk": [
+			preload("res://assets/art/anim/enemies/enemy_runner_walk_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_runner_walk_1.png"),
+			preload("res://assets/art/anim/enemies/enemy_runner_walk_2.png"),
+		],
 		"attack": [
 			preload("res://assets/art/anim/enemies/enemy_runner_attack_0.png"),
 			preload("res://assets/art/anim/enemies/enemy_runner_attack_1.png"),
 		],
 		"hurt": [preload("res://assets/art/anim/enemies/enemy_runner_hurt_0.png")],
+		"death": [
+			preload("res://assets/art/anim/enemies/enemy_runner_death_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_runner_death_1.png"),
+		],
 	},
 }
 
@@ -129,6 +220,11 @@ const BOSS_ANIM_FRAMES: Dictionary = {
 	"hurt": [preload("res://assets/art/anim/enemies/boss_goblin_king_hurt_0.png")],
 	"roar": [preload("res://assets/art/anim/enemies/boss_goblin_king_roar_0.png")],
 	"cast": [preload("res://assets/art/anim/enemies/boss_goblin_king_cast_0.png")],
+	"death": [
+		preload("res://assets/art/anim/enemies/boss_goblin_king_death_0.png"),
+		preload("res://assets/art/anim/enemies/boss_goblin_king_death_1.png"),
+		preload("res://assets/art/anim/enemies/boss_goblin_king_death_2.png"),
+	],
 }
 
 const EGG_TEXTURES: Dictionary = {
@@ -203,13 +299,40 @@ const UI_ICONS: Dictionary = {
 
 const PANEL_TEXTURE: Texture2D = preload("res://assets/art/ui/ui_panel_dark.png")
 
+# K4：角色统一使用五阶材质（暗部 / 基础色 / 亮部 / 高光 / 边缘光）
+const CHARACTER_SHADER: Shader = preload("res://assets/shaders/character_toon.gdshader")
+
+
+static func make_character_material() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = CHARACTER_SHADER
+	material.set_shader_parameter("flash_amount", 0.0)
+	return material
+
+
+# 死亡补帧：返回对应单位的完整 SpriteFrames，由调用方播放 "death"
+static func death_frames(group: String, ident: String, tier: String = "normal") -> SpriteFrames:
+	match group:
+		"hero":
+			return hero_frames(ident)
+		"hen":
+			return hen_frames(ident)
+		_:
+			return enemy_frames(ident, tier)
+
 
 # 动画播放参数：loop 的动画写进 LOOPING，速度按角色类型分表
 const LOOPING_ANIMS: Dictionary = {"idle": true, "walk": true}
-const HEN_ANIM_SPEED: Dictionary = {"idle": 4.0, "lay": 7.0, "peck": 9.0, "hurt": 6.0}
-const HERO_ANIM_SPEED: Dictionary = {"idle": 4.0, "attack": 10.0, "hurt": 8.0}
+const HEN_ANIM_SPEED: Dictionary = {
+	"idle": 4.0, "lay": 7.0, "peck": 9.0, "hurt": 6.0,
+	"happy": 7.0, "alert": 8.0, "death": 6.0,
+}
+const HERO_ANIM_SPEED: Dictionary = {
+	"idle": 4.0, "walk": 8.0, "attack": 10.0, "hurt": 8.0, "death": 6.0,
+}
 const ENEMY_ANIM_SPEED: Dictionary = {
-	"idle": 4.0, "walk": 5.0, "attack": 8.0, "hurt": 7.0, "roar": 5.0, "cast": 6.0,
+	"idle": 4.0, "walk": 7.0, "attack": 8.0, "hurt": 7.0, "roar": 5.0, "cast": 6.0,
+	"death": 6.0,
 }
 
 # SpriteFrames 按角色 id 缓存，所有同类单位共享同一份动画资源

@@ -12,7 +12,7 @@ const BRANCH_COLORS := {
 	"d_legion": Color(0.6, 0.85, 0.55),
 }
 # 与 TechTreeScene.LAYOUT_Y_SCALE 保持一致
-const LAYOUT_Y_SCALE := 0.69
+const LAYOUT_Y_SCALE := 0.46
 
 var data: TechNodeData
 var _panel: Panel

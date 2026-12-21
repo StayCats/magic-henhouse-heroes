@@ -1,0 +1,29 @@
+{
+  "assets/art/courtyard/courtyard_bg_1920x1080.png": {
+    "params": {
+      "lift": 1.02,
+      "knee": 0.78,
+      "ceiling": 0.95,
+      "saturation": 1.02
+    },
+    "mean_before": 0.48165202140808105
+  },
+  "assets/art/ui/tech_parchment_1920x1080.png": {
+    "params": {
+      "lift": 1.02,
+      "knee": 0.78,
+      "ceiling": 0.95,
+      "saturation": 1.02
+    },
+    "mean_before": 0.5760403275489807
+  },
+  "assets/art/keyart/keyart_1920x1080.png": {
+    "params": {
+      "lift": 1.02,
+      "knee": 0.78,
+      "ceiling": 0.95,
+      "saturation": 1.02
+    },
+    "mean_before": 0.6075091361999512
+  }
+}

@@ -15,8 +15,12 @@ const BRANCH_LABELS := {
 	"d_legion": "D 骑士军团",
 }
 
-# 节点数据是放射状坐标；纵向压扁到 0.69，让 19 个节点在 16:9 内完整可读
-const LAYOUT_Y_SCALE := 0.69
+# 节点数据是放射状坐标；纵向压扁到 0.46，让 19 个节点在 16:9 内完整可读且不被裁切
+const LAYOUT_Y_SCALE := 0.46
+# 节点可摆放安全区：避开顶栏、统计行、详情面板与页脚
+const SAFE_RECT := Rect2(150, 150, 1620, 730)
+# 节点卡片半尺寸（含呼吸余量），用于计算内容包围盒
+const NODE_HALF := Vector2(96, 86)
 
 const BRANCH_COLORS := {
 	"a_hammer": Color(0.96, 0.55, 0.35),
@@ -52,7 +56,8 @@ func _ready() -> void:
 	_build_detail_panel()
 	_build_toast()
 	_refresh()
-	_focus_root()
+	_fit_all(false)
+	show_toast(tr("拖动查看分支，滚轮缩放；右下角可适应全屏"))
 	EventBus.currency_changed.connect(func(_amount: int) -> void: _refresh())
 	EventBus.tech_purchased.connect(func(_id: String, _level: int) -> void: _refresh())
 
@@ -104,7 +109,7 @@ func _build_canvas() -> void:
 
 
 func _build_header() -> void:
-	var bar := UiKit.panel(Color(0.30, 0.20, 0.11, 0.98), Color(0.86, 0.65, 0.36), 14)
+	var bar := UiKit.wood_panel()
 	bar.position = Vector2(24, 14)
 	bar.size = Vector2(1872, 82)
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -143,14 +148,14 @@ func _build_header() -> void:
 	next.pressed.connect(start_next_run)
 	bar.add_child(next)
 
-	_stats_label = UiKit.label("", 17, Color(0.78, 0.74, 0.66))
-	_stats_label.position = Vector2(40, 106)
-	_stats_label.size = Vector2(1400, 26)
-	add_child(_stats_label)
+	_stats_label = UiKit.label("", 17, Color(0.82, 0.78, 0.7))
+	_stats_label.position = Vector2(520, 50)
+	_stats_label.size = Vector2(1480, 26)
+	bar.add_child(_stats_label)
 
 
 func _build_footer() -> void:
-	var bar := UiKit.panel(Color(0.28, 0.185, 0.105, 0.97), Color(0.72, 0.52, 0.28), 14)
+	var bar := UiKit.wood_panel()
 	bar.position = Vector2(24, 988)
 	bar.size = Vector2(1872, 74)
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -232,6 +237,7 @@ func _gui_input(event: InputEvent) -> void:
 		_last_mouse = event.position
 		if _dragging:
 			_canvas.position += event.relative
+			_clamp_canvas()
 		else:
 			_update_hover(event.position)
 
@@ -310,17 +316,11 @@ func _apply_zoom(factor: float, pivot: Vector2) -> void:
 		return
 	_canvas.position = pivot + (_canvas.position - pivot) * (_zoom / old_zoom)
 	_canvas.scale = Vector2(_zoom, _zoom)
+	_clamp_canvas()
 
 
-func _focus_root() -> void:
-	# 参考图是贴近根节点的徽章树：默认放大到 0.9，外圈分支靠拖动查看
-	_zoom = 0.84
-	_canvas.scale = Vector2(_zoom, _zoom)
-	_canvas.position = Vector2(960, 540)
-	show_toast(tr("拖动查看分支，滚轮缩放；右下角可适应全屏"))
-
-
-func _fit_all() -> void:
+# 所有节点的世界包围盒（不含缩放）
+func _content_bounds() -> Rect2:
 	var min_p := Vector2(INF, INF)
 	var max_p := Vector2(-INF, -INF)
 	for node_id in MetaProgress.node_order:
@@ -328,17 +328,47 @@ func _fit_all() -> void:
 		if data == null:
 			continue
 		var p := _layout_pos(data.grid_pos)
-		min_p.x = minf(min_p.x, p.x - 112.0)
-		min_p.y = minf(min_p.y, p.y - 100.0)
-		max_p.x = maxf(max_p.x, p.x + 112.0)
-		max_p.y = maxf(max_p.y, p.y + 100.0)
-	var span := max_p - min_p
-	var avail := Vector2(1760.0, 780.0)
-	var fit_zoom := minf(avail.x / maxf(1.0, span.x), avail.y / maxf(1.0, span.y))
-	_zoom = clampf(fit_zoom, 0.22, 1.25)
+		var half := NODE_HALF * (1.28 if data.branch == "root" else 1.0)
+		min_p = min_p.min(p - half)
+		max_p = max_p.max(p + half)
+	if min_p.x == INF:
+		return Rect2(Vector2.ZERO, Vector2.ZERO)
+	return Rect2(min_p, max_p - min_p)
+
+
+# 平移 / 缩放后把整棵树约束在安全区内，避免边缘节点被页头页脚裁切
+func _clamp_canvas() -> void:
+	var bounds := _content_bounds()
+	if bounds.size == Vector2.ZERO:
+		return
+	var min_p := _canvas.position + bounds.position * _zoom
+	var max_p := _canvas.position + bounds.end * _zoom
+	var pos := _canvas.position
+	if max_p.x - min_p.x <= SAFE_RECT.size.x:
+		pos.x += SAFE_RECT.position.x + (SAFE_RECT.size.x - (max_p.x - min_p.x)) * 0.5 - min_p.x
+	else:
+		pos.x += clampf(SAFE_RECT.position.x - min_p.x, SAFE_RECT.end.x - max_p.x, 0.0)
+	if max_p.y - min_p.y <= SAFE_RECT.size.y:
+		pos.y += SAFE_RECT.position.y + (SAFE_RECT.size.y - (max_p.y - min_p.y)) * 0.5 - min_p.y
+	else:
+		pos.y += clampf(SAFE_RECT.position.y - min_p.y, SAFE_RECT.end.y - max_p.y, 0.0)
+	_canvas.position = pos
+
+
+func _focus_root() -> void:
+	_fit_all(false)
+
+
+func _fit_all(announce: bool = true) -> void:
+	var bounds := _content_bounds()
+	var span := Vector2(maxf(1.0, bounds.size.x), maxf(1.0, bounds.size.y))
+	var fit_zoom := minf(SAFE_RECT.size.x / span.x, SAFE_RECT.size.y / span.y)
+	_zoom = clampf(fit_zoom, 0.28, 1.05)
 	_canvas.scale = Vector2(_zoom, _zoom)
-	_canvas.position = Vector2(960, 540) - (min_p + max_p) * 0.5 * _zoom
-	show_toast(tr("已适应屏幕，可滚轮放大查看节点"))
+	_canvas.position = Vector2.ZERO
+	_clamp_canvas()
+	if announce:
+		show_toast(tr("已适应屏幕，可滚轮放大查看节点"))
 
 
 func _focus_start() -> void:
