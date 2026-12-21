@@ -115,33 +115,33 @@ func _build_header() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(bar)
 
-	var title := UiKit.label("科技树", 34, UiKit.GOLD)
+	var title := UiKit.label(tr("科技树"), 34, UiKit.GOLD)
 	title.position = Vector2(24, 8)
 	title.size = Vector2(220, 44)
 	bar.add_child(title)
 
-	var subtitle := UiKit.label("金羽毛花光，下一局立刻更爽", 17, UiKit.MUTED)
+	var subtitle := UiKit.label(tr("金羽毛花光，下一局立刻更爽"), 17, UiKit.MUTED)
 	subtitle.position = Vector2(24, 52)
 	subtitle.size = Vector2(460, 24)
 	bar.add_child(subtitle)
 
-	_feathers_label = UiKit.label("金羽毛 0", 30, UiKit.GOLD)
+	_feathers_label = UiKit.label(tr("金羽毛 0"), 30, UiKit.GOLD)
 	_feathers_label.position = Vector2(1030, 14)
 	_feathers_label.size = Vector2(300, 42)
 	bar.add_child(_feathers_label)
 
-	_owned_label = UiKit.label("已点亮 0/0", 17, UiKit.MUTED)
+	_owned_label = UiKit.label(tr("已点亮 0/0"), 17, UiKit.MUTED)
 	_owned_label.position = Vector2(1030, 54)
 	_owned_label.size = Vector2(300, 22)
 	bar.add_child(_owned_label)
 
-	var reset := UiKit.button("重置存档", 15)
+	var reset := UiKit.button(tr("重置存档"), 15)
 	reset.position = Vector2(1560, 18)
 	reset.size = Vector2(130, 46)
 	reset.pressed.connect(_on_reset_pressed)
 	bar.add_child(reset)
 
-	var next := UiKit.button("开下一局 →", 20)
+	var next := UiKit.button(tr("开下一局 →"), 20)
 	next.position = Vector2(1706, 16)
 	next.size = Vector2(150, 50)
 	next.add_theme_color_override("font_color", Color(1.0, 0.94, 0.72))
@@ -161,7 +161,7 @@ func _build_footer() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(bar)
 
-	var hint := UiKit.label("拖动空白处平移 · 滚轮缩放 · 点击节点购买（前置节点点亮后才能解锁后续）", 17, UiKit.MUTED)
+	var hint := UiKit.label(tr("拖动空白处平移 · 滚轮缩放 · 点击节点购买（前置节点点亮后才能解锁后续）"), 17, UiKit.MUTED)
 	hint.position = Vector2(20, 12)
 	hint.size = Vector2(760, 24)
 	bar.add_child(hint)
@@ -174,7 +174,7 @@ func _build_footer() -> void:
 		dot.position = Vector2(legend_x, legend_y + 6)
 		dot.size = Vector2(12, 12)
 		bar.add_child(dot)
-		var label := UiKit.label(String(BRANCH_LABELS[branch]), 15, Color(0.8, 0.77, 0.7))
+		var label := UiKit.label(tr(String(BRANCH_LABELS[branch])), 15, Color(0.8, 0.77, 0.7))
 		label.position = Vector2(legend_x + 18, legend_y)
 		label.size = Vector2(160, 22)
 		bar.add_child(label)
@@ -186,7 +186,7 @@ func _build_footer() -> void:
 	zoom_out.pressed.connect(func() -> void: _apply_zoom(0.85, Vector2(960, 560)))
 	bar.add_child(zoom_out)
 
-	var fit := UiKit.button("适应屏幕", 15)
+	var fit := UiKit.button(tr("适应屏幕"), 15)
 	fit.position = Vector2(1660, 18)
 	fit.size = Vector2(110, 38)
 	fit.pressed.connect(_fit_all)
@@ -259,22 +259,22 @@ func _update_hover(screen_pos: Vector2) -> void:
 		if is_instance_valid(button):
 			button.set_hover(String(id) == node_id)
 	if node_id == "":
-		_detail_title.text = "鼠标移动到节点上查看详情"
-		_detail_desc.text = "点击节点花费金羽毛点亮；点亮前置节点后才会解锁后续节点。"
+		_detail_title.text = tr("鼠标移动到节点上查看详情")
+		_detail_desc.text = tr("点击节点花费金羽毛点亮；点亮前置节点后才会解锁后续节点。")
 		_detail_cost.text = ""
 		return
 	var data: TechNodeData = MetaProgress.get_node_data(node_id)
 	if data == null:
 		return
-	_detail_title.text = data.title
-	_detail_desc.text = data.description
+	_detail_title.text = tr(data.title)
+	_detail_desc.text = tr(data.description)
 	var level := MetaProgress.get_level(node_id)
 	if data.base_cost <= 0:
-		_detail_cost.text = "起始节点"
+		_detail_cost.text = tr("起始节点")
 	elif level >= data.max_level:
-		_detail_cost.text = "已满级 Lv%d" % level
+		_detail_cost.text = tr("已满级 Lv%d") % level
 	else:
-		_detail_cost.text = "Lv %d/%d · %d 金羽毛" % [level, data.max_level, MetaProgress.cost_for(node_id)]
+		_detail_cost.text = tr("Lv %d/%d · %d 金羽毛") % [level, data.max_level, MetaProgress.cost_for(node_id)]
 	_detail_cost.add_theme_color_override("font_color",
 		UiKit.GOLD if MetaProgress.can_purchase(node_id) else UiKit.MUTED)
 
@@ -286,7 +286,7 @@ func _build_detail_panel() -> void:
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(panel)
 
-	_detail_title = UiKit.label("鼠标移动到节点上查看详情", 20, UiKit.GOLD)
+	_detail_title = UiKit.label(tr("鼠标移动到节点上查看详情"), 20, UiKit.GOLD)
 	_detail_title.position = Vector2(18, 8)
 	_detail_title.size = Vector2(320, 28)
 	panel.add_child(_detail_title)
@@ -297,7 +297,7 @@ func _build_detail_panel() -> void:
 	_detail_cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	panel.add_child(_detail_cost)
 
-	_detail_desc = UiKit.label("点击节点花费金羽毛点亮；点亮前置节点后才会解锁后续节点。", 16, Color(0.82, 0.79, 0.72))
+	_detail_desc = UiKit.label(tr("点击节点花费金羽毛点亮；点亮前置节点后才会解锁后续节点。"), 16, Color(0.82, 0.79, 0.72))
 	_detail_desc.position = Vector2(18, 40)
 	_detail_desc.size = Vector2(1140, 26)
 	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -330,7 +330,7 @@ func _fit_all() -> void:
 	_zoom = clampf(fit_zoom, 0.22, 1.25)
 	_canvas.scale = Vector2(_zoom, _zoom)
 	_canvas.position = Vector2(960, 566) - (min_p + max_p) * 0.5 * _zoom
-	show_toast("已适应屏幕，可滚轮放大查看节点")
+	show_toast(tr("已适应屏幕，可滚轮放大查看节点"))
 
 
 func _focus_start() -> void:
@@ -350,24 +350,24 @@ func _focus_start() -> void:
 
 
 func _refresh() -> void:
-	_feathers_label.text = "金羽毛 %d" % MetaProgress.gold_feathers
+	_feathers_label.text = tr("金羽毛 %d") % MetaProgress.gold_feathers
 	var owned := 0
 	var total := 0
 	for node_id in MetaProgress.node_order:
 		total += 1
 		if MetaProgress.get_level(node_id) > 0:
 			owned += 1
-	_owned_label.text = "已点亮 %d / %d 个节点" % [owned, total]
+	_owned_label.text = tr("已点亮 %d / %d 个节点") % [owned, total]
 
 	var hammer := int(MetaProgress.get_stat("hammer_damage"))
 	var duration := int(MetaProgress.get_battle_duration())
 	var hens := 1 + int(MetaProgress.get_stat("extra_nests"))
-	var craft := "合成默认解锁"
+	var craft := tr("合成默认解锁")
 	if MetaProgress.get_stat("merge_output_bonus") > 0.0:
-		craft = "合成默认解锁 · 高效锅每 3 次 +1 份"
+		craft = tr("合成默认解锁 · 高效锅每 3 次 +1 份")
 	var auto_hammer := MetaProgress.get_stat("auto_hammer_interval")
-	var auto_text := "自动锤 无" if auto_hammer <= 0.0 else "自动锤 %.1fs" % auto_hammer
-	_stats_label.text = "砸蛋伤害 %d · 单局 %d 秒 · 母鸡 %d 只 · %s · %s · 累计击杀 %d" % [
+	var auto_text := tr("自动锤 无") if auto_hammer <= 0.0 else tr("自动锤 %.1fs") % auto_hammer
+	_stats_label.text = tr("砸蛋伤害 %d · 单局 %d 秒 · 母鸡 %d 只 · %s · %s · 累计击杀 %d") % [
 		hammer, duration, hens, craft, auto_text, MetaProgress.total_kills,
 	]
 
@@ -407,19 +407,19 @@ func try_purchase(node_id: String) -> bool:
 		return false
 	if MetaProgress.purchase(node_id):
 		AudioManager.play_tech()
-		show_toast("已点亮：%s（Lv %d）" % [data.title, MetaProgress.get_level(node_id)])
+		show_toast(tr("已点亮：%s（Lv %d）") % [tr(data.title), MetaProgress.get_level(node_id)])
 		_refresh()
 		_hover_id = ""
 		_update_hover(_last_mouse)
 		return true
 
 	if MetaProgress.is_maxed(node_id):
-		show_toast("「%s」已经满级了" % data.title)
+		show_toast(tr("「%s」已经满级了") % tr(data.title))
 	elif not MetaProgress.is_unlocked(node_id):
-		show_toast("「%s」需要先点亮前置节点" % data.title)
+		show_toast(tr("「%s」需要先点亮前置节点") % tr(data.title))
 	else:
 		var missing := MetaProgress.cost_for(node_id) - MetaProgress.gold_feathers
-		show_toast("金羽毛不足，还差 %d" % missing)
+		show_toast(tr("金羽毛不足，还差 %d") % missing)
 	AudioManager.play_error()
 	return false
 
@@ -451,5 +451,5 @@ func show_toast(message: String) -> void:
 func _on_reset_pressed() -> void:
 	MetaProgress.reset_progress()
 	_refresh()
-	show_toast("存档已重置：科技树与金羽毛清空")
+	show_toast(tr("存档已重置：科技树与金羽毛清空"))
 	AudioManager.play_error()

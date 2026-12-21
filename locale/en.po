@@ -1,0 +1,563 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: magic-henhouse-heroes\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "高效合成锅：本次多产出 %d 份%s"
+msgstr "Efficient Pot: +%d extra %s this time"
+
+msgid "鸡舍"
+msgstr "Henhouse"
+
+msgid "3 / 3 耐久"
+msgstr "3 / 3 durability"
+
+msgid "第 1 波"
+msgstr "Wave 1"
+
+msgid "金羽毛 +0"
+msgstr "Gold feathers +0"
+
+msgid "击杀 0"
+msgstr "Kills 0"
+
+msgid "倍速 %s"
+msgstr "Speed %s"
+
+msgid "撤退结算"
+msgstr "Retreat"
+
+msgid "第 5 波 · 巨型哥布林王即将来袭"
+msgstr "Wave 5 · Giant Goblin King incoming"
+
+msgid "哥布林王 · 第 5 波首领"
+msgstr "Goblin King · Wave 5 boss"
+
+msgid "第 5 波 BOSS 击破！"
+msgstr "Wave 5 BOSS down!"
+
+msgid "第 5 波 · 巨型哥布林王即将来袭  %.1f"
+msgstr "Wave 5 · Giant Goblin King incoming  %.1f"
+
+msgid "材料槽"
+msgstr "Materials"
+
+msgid "合成槽（2 合 1）"
+msgstr "Craft slots (2 in 1)"
+
+msgid "空"
+msgstr "Empty"
+
+msgid "放入 2 份材料"
+msgstr "Add 2 materials"
+
+msgid "合成"
+msgstr "Craft"
+
+msgid "清空"
+msgstr "Clear"
+
+msgid "魔法饲料（拖到左侧母鸡身上投喂）"
+msgstr "Magic feed (drag onto a hen at left)"
+
+msgid "配方表"
+msgstr "Recipes"
+
+msgid "自动合成：关"
+msgstr "Auto-craft: off"
+
+msgid "① 点击孵化区的蛋砸开　② 把材料 / 饲料拖到左侧母鸡身上投喂　③ 底部合成槽 2 合 1 合成魔法饲料"
+msgstr "1) Click eggs in the hatch zone　2) Drag materials / feed onto a hen at left　3) Craft 2 into 1 magic feed below"
+
+msgid "魔法饲料配方表（2 合 1）"
+msgstr "Magic feed recipes (2 in 1)"
+
+msgid "关闭"
+msgstr "Close"
+
+msgid "锁定自动合成"
+msgstr "Lock auto"
+
+msgid "需要科技「一键自动合成」"
+msgstr "Needs the Auto-craft tech"
+
+msgid "已锁定自动合成配方：%s"
+msgstr "Auto-craft recipe locked: %s"
+
+msgid "饲"
+msgstr "F"
+
+msgid "→ %s\n每 3 次多产 1 份"
+msgstr "→ %s\n+1 every 3 crafts"
+
+msgid "→ %s"
+msgstr "→ %s"
+
+msgid "放入 2 份材料\n（点击材料自动填入）"
+msgstr "Add 2 materials\n(click materials to fill)"
+
+msgid "没有匹配的配方"
+msgstr "No matching recipe"
+
+msgid "自动合成：开"
+msgstr "Auto-craft: on"
+
+msgid "锁定配方：%s"
+msgstr "Locked recipe: %s"
+
+msgid "无"
+msgstr "None"
+
+msgid "金羽毛 +%d"
+msgstr "Gold feathers +%d"
+
+msgid "第 %d 波 · 剩余 %d 秒"
+msgstr "Wave %d · %d s left"
+
+msgid "第 %d 波 · BOSS 战"
+msgstr "Wave %d · BOSS fight"
+
+msgid "击杀 %d"
+msgstr "Kills %d"
+
+msgid "%d / %d 耐久"
+msgstr "%d / %d durability"
+
+msgid "本局结算"
+msgstr "Run summary"
+
+msgid "花光金羽毛点亮科技树，下一局会立刻更爽。"
+msgstr "Spend your gold feathers on the tech tree to power up the next run."
+
+msgid "前往科技树 →"
+msgstr "Open tech tree →"
+
+msgid "再来一局"
+msgstr "Play again"
+
+msgid "时间到 · 本局结束"
+msgstr "Time's up · run over"
+
+msgid "鸡舍被攻破！守不住啦"
+msgstr "The henhouse was breached!"
+
+msgid "主动撤退，见好就收"
+msgstr "Retreated while ahead"
+
+msgid "哥布林王已被击破！ · "
+msgstr "Goblin King defeated! · "
+
+msgid "、"
+msgstr ", "
+
+msgid "清波 ×%d +%d"
+msgstr "Wave clears ×%d +%d"
+
+msgid "5 波全清 +%d"
+msgstr "All 5 waves +%d"
+
+msgid "Boss 参与 +%d"
+msgstr "Boss damage +%d"
+
+msgid "\n守波奖励：%s"
+msgstr "\nDefense bonus: %s"
+
+msgid "击杀怪物 %d 只　·　本局掉落 %d 金羽毛\n剩余材料转化 %d 金羽毛%s\n\n本局合计获得 %d 金羽毛\n剩余材料：%s\n\n累计 %d 金羽毛 · 共 %d 局"
+msgstr "Monsters killed %d　·　Feathers from kills %d\nLeftover materials → %d feathers%s\n\nRun total %d gold feathers\nLeftover: %s\n\nLifetime %d gold feathers · %d runs"
+
+msgid "音效：关"
+msgstr "Sound: off"
+
+msgid "音效：开"
+msgstr "Sound: on"
+
+msgid "第 %d 波清空 +%d 金羽毛"
+msgstr "Wave %d cleared +%d gold feathers"
+
+msgid "第 5 波：巨型哥布林王即将来袭！"
+msgstr "Wave 5: the Giant Goblin King is coming!"
+
+msgid "哥布林王降临！守住鸡舍！"
+msgstr "The Goblin King descends! Hold the henhouse!"
+
+msgid "蛋槽满了：先砸开几个蛋再说"
+msgstr "Egg tray is full — smash a few eggs first"
+
+msgid "幸运+1星"
+msgstr "Lucky +1 star"
+
+msgid "哥布林王冲破了防线！"
+msgstr "The Goblin King broke through!"
+
+msgid "鸡舍 -1 耐久"
+msgstr "Henhouse -1 durability"
+
+msgid "怪物冲进鸡舍！耐久 %d / %d"
+msgstr "Monster broke in! Durability %d / %d"
+
+msgid "+%d 金羽毛"
+msgstr "+%d gold feathers"
+
+msgid "第 5 波 BOSS 击破！鸡舍守住了！"
+msgstr "Wave 5 BOSS down! Henhouse secured!"
+
+msgid "BOSS 击破！"
+msgstr "BOSS DOWN!"
+
+msgid "三合一升星！英雄提升到 %d 星"
+msgstr "Triple merge! Hero raised to %d star"
+
+msgid "要把材料拖到左侧母鸡身上才能投喂"
+msgstr "Drag materials onto a hen on the left to feed"
+
+msgid "没有%s了"
+msgstr "Out of %s"
+
+msgid "要把饲料拖到左侧母鸡身上才能投喂"
+msgstr "Drag feed onto a hen on the left to feed"
+
+msgid "5 波全清 +%d 金羽毛"
+msgstr "All 5 waves cleared +%d gold feathers"
+
+msgid "未扩建"
+msgstr "Not built"
+
+msgid "孵化区 · 点击蛋砸开"
+msgstr "Hatch zone · click eggs to smash"
+
+msgid "战场 · 英雄自动冲锋"
+msgstr "Battlefield · heroes charge on their own"
+
+msgid "防线"
+msgstr "Defense line"
+
+msgid "双黄"
+msgstr "Double"
+
+msgid "巨无霸"
+msgstr "Giant"
+
+msgid "饲料"
+msgstr "feed"
+
+msgid "%s 吃下了 %s"
+msgstr "%s ate %s"
+
+msgid "%s 狂暴槽充能 +%d%%（当前 %d%%）"
+msgstr "%s rage +%d%% (now %d%%)"
+
+msgid "%s 进入狂暴！6 秒连环下蛋"
+msgstr "%s is enraged! 6 s egg barrage"
+
+msgid "狂暴槽 %d%%"
+msgstr "Rage %d%%"
+
+msgid "蓄力巨蛋"
+msgstr "Charging giant egg"
+
+msgid "饿了…喂我"
+msgstr "Hungry… feed me"
+
+msgid "起始节点"
+msgstr "Starting node"
+
+msgid "已满级"
+msgstr "Maxed"
+
+msgid "需点亮前置节点"
+msgstr "Needs prerequisite"
+
+msgid "%d 金羽毛 · 可点亮"
+msgstr "%d feathers · available"
+
+msgid "%d 金羽毛 · 不足"
+msgstr "%d feathers · short"
+
+msgid "科技树"
+msgstr "Tech Tree"
+
+msgid "金羽毛花光，下一局立刻更爽"
+msgstr "Spend it all now, feel it next run"
+
+msgid "金羽毛 0"
+msgstr "Gold feathers 0"
+
+msgid "已点亮 0/0"
+msgstr "Unlocked 0/0"
+
+msgid "重置存档"
+msgstr "Reset save"
+
+msgid "开下一局 →"
+msgstr "Next run →"
+
+msgid "拖动空白处平移 · 滚轮缩放 · 点击节点购买（前置节点点亮后才能解锁后续）"
+msgstr "Drag empty space to pan · scroll to zoom · click a node to buy (prerequisites first)"
+
+msgid "适应屏幕"
+msgstr "Fit screen"
+
+msgid "鼠标移动到节点上查看详情"
+msgstr "Hover a node for details"
+
+msgid "点击节点花费金羽毛点亮；点亮前置节点后才会解锁后续节点。"
+msgstr "Click a node to spend gold feathers; later nodes unlock after their prerequisites."
+
+msgid "已满级 Lv%d"
+msgstr "Maxed Lv%d"
+
+msgid "Lv %d/%d · %d 金羽毛"
+msgstr "Lv %d/%d · %d feathers"
+
+msgid "已适应屏幕，可滚轮放大查看节点"
+msgstr "Fitted to screen — scroll to zoom in"
+
+msgid "金羽毛 %d"
+msgstr "Gold feathers %d"
+
+msgid "已点亮 %d / %d 个节点"
+msgstr "Unlocked %d / %d nodes"
+
+msgid "合成默认解锁"
+msgstr "Crafting unlocked"
+
+msgid "合成默认解锁 · 高效锅每 3 次 +1 份"
+msgstr "Crafting unlocked · Pot +1 every 3 crafts"
+
+msgid "自动锤 无"
+msgstr "Auto-hammer: none"
+
+msgid "自动锤 %.1fs"
+msgstr "Auto-hammer %.1fs"
+
+msgid "砸蛋伤害 %d · 单局 %d 秒 · 母鸡 %d 只 · %s · %s · 累计击杀 %d"
+msgstr "Hammer dmg %d · Run %d s · Hens %d · %s · %s · Total kills %d"
+
+msgid "已点亮：%s（Lv %d）"
+msgstr "Unlocked: %s (Lv %d)"
+
+msgid "「%s」已经满级了"
+msgstr "“%s” is already maxed"
+
+msgid "「%s」需要先点亮前置节点"
+msgstr "“%s” needs its prerequisite first"
+
+msgid "金羽毛不足，还差 %d"
+msgstr "Not enough gold feathers, %d short"
+
+msgid "存档已重置：科技树与金羽毛清空"
+msgstr "Save reset: tech tree and feathers cleared"
+
+msgid "高效合成锅"
+msgstr "Efficient Pot"
+
+msgid "每 3 次合成多出 1 份饲料（3 次产出 4 份）"
+msgstr "Every 3 crafts yields 1 extra feed (4 from 3)"
+
+msgid "一键自动合成"
+msgstr "Auto-craft"
+
+msgid "锁定常用配方自动合成，不累手"
+msgstr "Lock a favorite recipe and craft automatically"
+
+msgid "自动敲蛋小木锤"
+msgstr "Auto Hammer"
+
+msgid "每 1.5 秒自动敲击一颗蛋 1 下，解放双手"
+msgstr "Hits a random egg once every 1.5 s, hands free"
+
+msgid "自动磁铁"
+msgstr "Auto Magnet"
+
+msgid "Lv1：拾取飞行 0.4 秒 → 0.15 秒，空掉落位 50% 补成谷粒；Lv2：瞬时拾取，空掉落位 100% 补成谷粒"
+msgstr "Lv1: pickup flight 0.4 s → 0.15 s, 50% of empty drops become grain; Lv2: instant pickup, 100% become grain"
+
+msgid "解锁元素掉落"
+msgstr "Element Drops"
+
+msgid "怪物开始掉落赤焰晶 / 雷光尘 / 秘银屑"
+msgstr "Monsters now drop Ember Crystal / Spark Dust / Mithril Scraps"
+
+msgid "扩建 2 号鸡窝"
+msgstr "Second Nest"
+
+msgid "解锁第二只母鸡（普通土鸡）"
+msgstr "Unlock a second hen (Plain Hen)"
+
+msgid "进化：烈焰火鸡"
+msgstr "Evolve: Flame Turkey"
+
+msgid "解锁烈焰火鸡：下蛋更快，火系蛋池"
+msgstr "Unlock the Flame Turkey: faster laying, fire egg pool"
+
+msgid "进化：黄金王冠鸡"
+msgstr "Evolve: Golden Crown Hen"
+
+msgid "解锁黄金王冠鸡：金蛋率大幅提升"
+msgstr "Unlock the Golden Crown Hen: much higher gold egg rate"
+
+msgid "黄金掠夺"
+msgstr "Gold Plunder"
+
+msgid "击杀金羽毛 ×1.25 / ×1.55 / ×1.90（只作用于击杀收益，不含材料折算）"
+msgstr "Kill feathers ×1.25 / ×1.55 / ×1.90 (kill rewards only, not material conversion)"
+
+msgid "铁锤加固"
+msgstr "Reinforced Hammer"
+
+msgid "每次砸蛋伤害 +1（1 → 2）"
+msgstr "Egg damage +1 (1 → 2)"
+
+msgid "重击秒破"
+msgstr "One-Hit Cracks"
+
+msgid "砸蛋伤害 +1（2 → 3，普通白蛋一锤秒破）"
+msgstr "Egg damage +1 (2 → 3, white eggs crack in one hit)"
+
+msgid "震荡波"
+msgstr "Shockwave"
+
+msgid "砸蛋时震裂 100px 内的其他蛋，各造成 1 点伤害"
+msgstr "Each hammer hit deals 1 damage to eggs within 100 px"
+
+msgid "丰收掉落"
+msgstr "Bumper Harvest"
+
+msgid "基础谷粒掉率 +50%"
+msgstr "Base grain drop chance +50%"
+
+msgid "英雄训练"
+msgstr "Hero Training"
+
+msgid "全英雄攻击 / 血量 +25%"
+msgstr "All heroes +25% attack / HP"
+
+msgid "续航沙漏"
+msgstr "Hourglass"
+
+msgid "单局时间 60 秒 → 90 秒"
+msgstr "Run length 60 s → 90 s"
+
+msgid "幸运最后一击"
+msgstr "Lucky Last Hit"
+
+msgid "破壳时 20% 概率让破壳英雄额外提升 1 星"
+msgstr "20% chance for a hatched hero to gain +1 star"
+
+msgid "原地 3 合 1 升星"
+msgstr "Merge 3 in 1"
+
+msgid "3 个同类型同星英雄自动融合升星，变大变强"
+msgstr "3 same-type same-star heroes auto-merge into a bigger one"
+
+msgid "营养鸡窝"
+msgstr "Nutritious Nest"
+
+msgid "母鸡下蛋速度 +30%"
+msgstr "Hens lay 30% faster"
+
+msgid "狂暴下蛋机制"
+msgstr "Rage Laying"
+
+msgid "吃满 50 饲料触发 6 秒机关枪吐蛋"
+msgstr "Fill 50 feed to trigger 6 s of rapid-fire eggs"
+
+msgid "启程：第一只土鸡"
+msgstr "Start: First Plain Hen"
+
+msgid "喂谷粒 → 下蛋 → 砸 3 下破壳 → 英雄冲锋。整棵科技树从这里生长。"
+msgstr "Feed grain → lay egg → 3 hits to hatch → hero charges. The whole tree grows from here."
+
+msgid "饱满金玉米"
+msgstr "Golden Corn"
+
+msgid "直接 +30 饱腹度，下颗蛋品质提升 1 档（白→金）"
+msgstr "+30 satiety, next egg is 1 tier better (white → gold)"
+
+msgid "重甲铁饲料"
+msgstr "Iron Ration"
+
+msgid "下颗蛋必出高血量前排骑士，破壳自带护盾"
+msgstr "Next egg hatches a tanky knight with a shield"
+
+msgid "爆辣火饲料"
+msgstr "Blazing Feed"
+
+msgid "下颗蛋必出范围溅射火法，适合应对怪海波次"
+msgstr "Next egg hatches a splash mage, great against swarms"
+
+msgid "双黄变异豆"
+msgstr "Twin Yolk Bean"
+
+msgid "下颗蛋必为双黄蛋：一次孵出 2 个英雄，自带攻速加成"
+msgstr "Next egg is a twin yolk: 2 heroes with bonus attack speed"
+
+msgid "巨无霸蛋粮"
+msgstr "Giant Egg Feed"
+
+msgid "母鸡憋 2 秒下出超级巨蛋：需砸 8 下，直接出 2 星大英雄"
+msgstr "Hen charges 2 s for a giant egg: 8 hits, hatches a 2-star hero"
+
+msgid "狂暴辣椒丸"
+msgstr "Rage Pepper Pill"
+
+msgid "立刻给该鸡充能 50% 狂暴槽，充满后触发 6 秒连环下蛋"
+msgstr "Instantly charge that hen's rage bar by 50%; full bar triggers 6 s of rapid eggs"
+
+msgid "普通土鸡"
+msgstr "Plain Hen"
+
+msgid "最普通的土鸡，吃 2 口谷粒就能下一颗白蛋"
+msgstr "The plainest hen — two bites of grain and an egg is ready"
+
+msgid "烈焰火鸡"
+msgstr "Flame Turkey"
+
+msgid "火系蛋池：更容易下出带火焰溅射的蛋"
+msgstr "Fire egg pool: more eggs with flame splash"
+
+msgid "黄金王冠鸡"
+msgstr "Golden Crown Hen"
+
+msgid "金蛋率大幅提升，稳定产出高星英雄"
+msgstr "Much higher gold egg rate for steady high-star heroes"
+
+msgid "黄金谷粒"
+msgstr "Golden Grain"
+
+msgid "谷"
+msgstr "G"
+
+msgid "最基础口粮，+10 饱腹度，产普通兵蛋"
+msgstr "Basic ration: +10 satiety, lays plain hero eggs"
+
+msgid "赤焰晶"
+msgstr "Ember Crystal"
+
+msgid "焰"
+msgstr "E"
+
+msgid "+8 饱腹度，下颗蛋附带火焰灼烧（范围火法）"
+msgstr "+8 satiety, next egg carries flame splash (area mage)"
+
+msgid "雷光尘"
+msgstr "Spark Dust"
+
+msgid "雷"
+msgstr "S"
+
+msgid "+8 饱腹度，下颗蛋附带攻速提升"
+msgstr "+8 satiety, next egg boosts attack speed"
+
+msgid "秘银屑"
+msgstr "Mithril Scraps"
+
+msgid "铁"
+msgstr "I"
+
+msgid "+8 饱腹度，下颗蛋血量翻倍（重装前排）"
+msgstr "+8 satiety, next egg doubles HP (frontline tank)"

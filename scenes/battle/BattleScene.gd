@@ -107,6 +107,9 @@ var _lighting: Node2D
 var _foreground: Node2D
 var _camera_time: float = 0.0
 var _egg_slot_used: Array[bool] = []
+# 蛋槽满时排队待落的蛋（spec + 出壳起点），空出槽位后补位
+var _pending_eggs: Array[Dictionary] = []
+var _egg_full_notice_cd: float = 0.0
 var _spawn_timer: float = 2.2
 var _auto_hammer_timer: float = 0.0
 var _merge_timer: float = 1.0
@@ -163,6 +166,8 @@ func _ready() -> void:
 	battle_active = true
 	_hud.bind(self)
 	_hud._refresh_currency()
+	GameSettings.changed.connect(_on_settings_changed)
+	_apply_speed()
 	EventBus.battle_started.emit()
 
 	if OS.get_cmdline_user_args().has("--autoplay"):
@@ -267,6 +272,7 @@ func _process(delta: float) -> void:
 		return
 	elapsed += delta
 	time_left = maxf(0.0, time_left - delta)
+	_egg_full_notice_cd = maxf(0.0, _egg_full_notice_cd - delta)
 
 	_update_wave()
 	_tick_boss_warning(delta)
@@ -278,7 +284,24 @@ func _process(delta: float) -> void:
 	_update_camera(delta)
 
 	if time_left <= 0.0:
-		end_battle("时间到")
+		end_battle("time_up")
+
+
+# 倍速只作用于战斗过程：结算 / 科技树一律 1x，避免流程被加速
+func _apply_speed() -> void:
+	if not battle_active:
+		Engine.time_scale = 1.0
+		return
+	var speed := GameSettings.speed_multiplier()
+	if _hitstop_active:
+		# 顿帧中改倍速：同步顿帧基准，恢复时用新倍速
+		_hitstop_base_scale = speed
+		return
+	Engine.time_scale = speed
+
+
+func _on_settings_changed() -> void:
+	_apply_speed()
 
 
 # 微视差：镜头呼吸 ±3px + 鼠标偏移 ±8px；震动按 0.35 / 1.0 / 1.6 分层
@@ -326,7 +349,7 @@ func _close_window() -> void:
 	cleared = cleared or enemies.size() <= WINDOW_ALIVE_FALLBACK
 	if cleared and wave_clears < WAVE_CLEAR_CAP:
 		wave_clears += 1
-		EventBus.toast_requested.emit("第 %d 波清空 +%d 金羽毛" % [wave_clears, WAVE_CLEAR_BONUS])
+		EventBus.toast_requested.emit(tr("第 %d 波清空 +%d 金羽毛") % [wave_clears, WAVE_CLEAR_BONUS])
 	_win_spawned = 0
 	_win_cleared = 0
 
@@ -335,7 +358,7 @@ func _begin_boss_warning() -> void:
 	_boss_pending = true
 	_boss_warning_timer = BOSS_WARNING_TIME
 	EventBus.boss_warning_started.emit(BOSS_WARNING_TIME)
-	EventBus.toast_requested.emit("第 5 波：巨型哥布林王即将来袭！")
+	EventBus.toast_requested.emit(tr("第 5 波：巨型哥布林王即将来袭！"))
 	AudioManager.play_error()
 
 
@@ -365,7 +388,7 @@ func _spawn_boss() -> void:
 	boss = enemy
 	boss_max_hp_seen = float(enemy.max_hp)
 	EventBus.boss_spawned.emit(enemy)
-	EventBus.toast_requested.emit("哥布林王降临！守住鸡舍！")
+	EventBus.toast_requested.emit(tr("哥布林王降临！守住鸡舍！"))
 	EventBus.screen_shake_requested.emit(12.0)
 	spawn_splash(enemy.global_position, 150.0, Color(1.0, 0.38, 0.26, 0.9), true)
 
@@ -483,10 +506,22 @@ func _spawn_enemy(tier: String = "normal") -> void:
 # --- 蛋 ---
 
 func lay_egg(hen: Variant, spec: Dictionary) -> void:
+	var origin: Vector2 = hen.position + Vector2(34, 18)
 	var slot := _find_free_egg_slot()
+	if slot < 0:
+		# 12 格全满：先排队，等砸开蛋空出槽位再落下，避免两颗蛋叠在同一格
+		if _pending_eggs.size() >= EGG_SLOTS.size():
+			_pending_eggs.pop_front()
+		_pending_eggs.append({"spec": spec, "origin": origin})
+		_notice_egg_slots_full()
+		return
+	_place_egg(spec, slot, origin)
+
+
+func _place_egg(spec: Dictionary, slot: int, origin: Vector2) -> void:
 	var egg: Variant = _pool_egg.acquire()
 	egg.battle = self
-	egg.position = hen.position + Vector2(34, 18)
+	egg.position = origin
 	egg.setup(spec, slot)
 	egg.roll_to(_slot_position(slot), 0.45)
 	eggs.append(egg)
@@ -494,12 +529,29 @@ func lay_egg(hen: Variant, spec: Dictionary) -> void:
 	EventBus.egg_laid.emit(egg)
 
 
+# 没有空槽时返回 -1（旧实现返回 eggs.size() % 12，会拿到已占用槽位）
 func _find_free_egg_slot() -> int:
 	for i in _egg_slot_used.size():
 		if not _egg_slot_used[i]:
 			return i
-	# 12 个槽位全满：允许叠放在第一格附近
-	return eggs.size() % EGG_SLOTS.size()
+	return -1
+
+
+# 空出槽位后把排队的蛋补位落下
+func _flush_pending_eggs() -> void:
+	while not _pending_eggs.is_empty():
+		var slot := _find_free_egg_slot()
+		if slot < 0:
+			return
+		var pending: Dictionary = _pending_eggs.pop_front()
+		_place_egg(pending["spec"], slot, pending["origin"])
+
+
+func _notice_egg_slots_full() -> void:
+	if _egg_full_notice_cd > 0.0:
+		return
+	_egg_full_notice_cd = 6.0
+	EventBus.toast_requested.emit(tr("蛋槽满了：先砸开几个蛋再说"))
 
 
 func _slot_position(slot: int) -> Vector2:
@@ -517,6 +569,7 @@ func _refresh_egg_slots() -> void:
 			if idx >= 0 and idx < _egg_slot_used.size():
 				_egg_slot_used[idx] = true
 	eggs = kept
+	_flush_pending_eggs()
 
 
 func _on_egg_hatched(spec: Dictionary) -> void:
@@ -539,7 +592,7 @@ func _spawn_heroes_from_egg(spec: Dictionary, spawn_pos: Vector2) -> void:
 	var star := clampi(int(spec.get("star", 1)), 1, 3)
 	if randf() < MetaProgress.get_stat("lucky_gold_chance") and star < 3:
 		star += 1
-		spawn_floating_text(spawn_pos + Vector2(0, -70), "幸运+1星", Color(1.0, 0.9, 0.5), 20)
+		spawn_floating_text(spawn_pos + Vector2(0, -70), tr("幸运+1星"), Color(1.0, 0.9, 0.5), 20)
 
 	var count := 2 if bool(spec.get("double_yolk", false)) else 1
 	for i in count:
@@ -673,19 +726,19 @@ func on_enemy_breached(enemy: Variant) -> void:
 	_win_cleared += 1
 	if enemy == boss:
 		boss = null
-		EventBus.toast_requested.emit("哥布林王冲破了防线！")
+		EventBus.toast_requested.emit(tr("哥布林王冲破了防线！"))
 	nest_hp = maxi(0, nest_hp - 1)
 	EventBus.nest_damaged.emit(float(nest_hp), float(nest_hp_max))
 	EventBus.screen_shake_requested.emit(10.0)
 	spawn_splash(Vector2(NEST_LINE_X, breach_y), 110.0, Color(1.0, 0.42, 0.32, 0.9), true)
 	spawn_floating_text(Vector2(NEST_LINE_X + 90.0, breach_y - 70.0),
-		"鸡舍 -1 耐久", Color(1.0, 0.48, 0.38), 28)
+		tr("鸡舍 -1 耐久"), Color(1.0, 0.48, 0.38), 28)
 	AudioManager.play_error()
 	if nest_hp <= 0:
 		# 归零当帧结算，本局收益全额保留
-		end_battle("鸡舍被攻破")
+		end_battle("nest_broken")
 	else:
-		EventBus.toast_requested.emit("怪物冲进鸡舍！耐久 %d / %d" % [nest_hp, nest_hp_max])
+		EventBus.toast_requested.emit(tr("怪物冲进鸡舍！耐久 %d / %d") % [nest_hp, nest_hp_max])
 
 
 func on_hero_died(hero: Variant) -> void:
@@ -702,7 +755,7 @@ func on_enemy_died(enemy: Variant, kind: String, position: Vector2) -> void:
 	run_feathers += base * MetaProgress.get_feather_multiplier()
 	EventBus.screen_shake_requested.emit(1.6 if tier == "normal" else 3.2)
 	if tier != "normal":
-		spawn_floating_text(position + Vector2(0, -60), "+%d 金羽毛" % roundi(base * MetaProgress.get_feather_multiplier()),
+		spawn_floating_text(position + Vector2(0, -60), tr("+%d 金羽毛") % roundi(base * MetaProgress.get_feather_multiplier()),
 			Color(1.0, 0.88, 0.45), 24)
 	_spawn_loot(kind, position)
 	# 第 5 波 Boss 击破：过关反馈 + 烟花
@@ -716,14 +769,14 @@ func _on_boss_defeated(position: Vector2) -> void:
 	boss_defeated = true
 	boss_kill_time = elapsed
 	EventBus.boss_defeated.emit()
-	EventBus.toast_requested.emit("第 5 波 BOSS 击破！鸡舍守住了！")
+	EventBus.toast_requested.emit(tr("第 5 波 BOSS 击破！鸡舍守住了！"))
 	_hud.flash_screen(Color(1.0, 0.86, 0.4, 0.5))
 	# 过关烟花：多圈金色波纹错落炸开
 	for i in 6:
 		var offset := Vector2(randf_range(-220.0, 220.0), randf_range(-120.0, 80.0))
 		spawn_splash(position + offset, 130.0 + float(i) * 26.0,
 			Color(1.0, 0.82, 0.35, 0.95), i % 2 == 0)
-	spawn_floating_text(position + Vector2(0, -120), "BOSS 击破！", Color(1.0, 0.9, 0.5), 44)
+	spawn_floating_text(position + Vector2(0, -120), tr("BOSS 击破！"), Color(1.0, 0.9, 0.5), 44)
 	AudioManager.play_merge()
 	EventBus.screen_shake_requested.emit(14.0)
 
@@ -813,7 +866,7 @@ func _update_merging(delta: float) -> void:
 		EventBus.screen_shake_requested.emit(6.0)
 		AudioManager.play_merge()
 		EventBus.hero_merged.emit(keeper)
-		EventBus.toast_requested.emit("三合一升星！英雄提升到 %d 星" % keeper.star)
+		EventBus.toast_requested.emit(tr("三合一升星！英雄提升到 %d 星") % keeper.star)
 		return
 
 
@@ -835,10 +888,10 @@ func hen_at(world_pos: Vector2):
 func drop_material_on_hen(material_id: String, world_pos: Vector2) -> bool:
 	var hen: Variant = hen_at(world_pos)
 	if hen == null:
-		EventBus.toast_requested.emit("要把材料拖到左侧母鸡身上才能投喂")
+		EventBus.toast_requested.emit(tr("要把材料拖到左侧母鸡身上才能投喂"))
 		return false
 	if InventoryManager.get_material(material_id) <= 0:
-		EventBus.toast_requested.emit("没有%s了" % InventoryManager.material_name(material_id))
+		EventBus.toast_requested.emit(tr("没有%s了") % InventoryManager.material_name(material_id))
 		return false
 	return hen.feed_material(material_id)
 
@@ -846,7 +899,7 @@ func drop_material_on_hen(material_id: String, world_pos: Vector2) -> bool:
 func drop_feed_on_hen(feed_index: int, world_pos: Vector2) -> bool:
 	var hen: Variant = hen_at(world_pos)
 	if hen == null:
-		EventBus.toast_requested.emit("要把饲料拖到左侧母鸡身上才能投喂")
+		EventBus.toast_requested.emit(tr("要把饲料拖到左侧母鸡身上才能投喂"))
 		return false
 	var feed := InventoryManager.take_feed(feed_index)
 	if feed.is_empty():
@@ -972,6 +1025,8 @@ func end_battle(reason: String) -> void:
 	_battle_over = true
 	battle_active = false
 	_release_hitstop()
+	# 结算面板固定 1x 播放，倍速只在战斗内生效
+	Engine.time_scale = 1.0
 	_boss_pending = false
 	_boss_warning_timer = 0.0
 	var boss_hp_left := 0.0
@@ -1004,7 +1059,7 @@ func end_battle(reason: String) -> void:
 	var wave_bonus := mini(wave_clears, WAVE_CLEAR_CAP) * WAVE_CLEAR_BONUS
 	var all_clear_bonus := ALL_CLEAR_BONUS if all_clear else 0
 	if all_clear:
-		EventBus.toast_requested.emit("5 波全清 +%d 金羽毛" % ALL_CLEAR_BONUS)
+		EventBus.toast_requested.emit(tr("5 波全清 +%d 金羽毛") % ALL_CLEAR_BONUS)
 	var boss_participation := 0
 	if boss_defeated:
 		boss_participation = BOSS_PARTICIPATION_MAX
@@ -1091,3 +1146,7 @@ func restart_battle() -> void:
 
 func _exit_tree() -> void:
 	_release_hitstop()
+	# 离场（进科技树 / 重开）恢复 1x，倍速不泄漏到下一场景
+	Engine.time_scale = 1.0
+	if GameSettings.changed.is_connected(_on_settings_changed):
+		GameSettings.changed.disconnect(_on_settings_changed)

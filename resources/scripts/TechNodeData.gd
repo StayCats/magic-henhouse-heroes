@@ -12,6 +12,9 @@ extends Resource
 @export var prerequisite_ids: Array[String] = []
 @export var stat_key: String = ""
 @export var value_per_level: float = 0.0
+# 非线性节点用「逐级累计值」表（如黄金掠夺 Lv1/2/3 = ×1.25 / ×1.55 / ×1.90）；
+# 非空时该节点的效果走这张表，stat_key 留空，避免引用不存在的 stat
+@export var level_values: Array[float] = []
 @export var grid_pos: Vector2 = Vector2.ZERO
 # 所属分支（a_hammer / b_henhouse / c_alchemy / d_legion / root），仅用于 UI 配色
 @export var branch: String = ""

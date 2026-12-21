@@ -36,13 +36,13 @@ func setup(hen_data: HenData, battle_ref: Variant, index: int) -> void:
 	satiety = data.lay_satiety * 0.5
 	lay_cooldown = 0.6
 	if _nameplate != null:
-		_nameplate.text = data.display_name
+		_nameplate.text = tr(data.display_name)
 	_refresh_sprite_textures()
 	queue_redraw()
 
 
 func _ready() -> void:
-	_nameplate = UiKit.label(data.display_name if data != null else "", 18, Color(1.0, 0.94, 0.82))
+	_nameplate = UiKit.label(tr(data.display_name) if data != null else "", 18, Color(1.0, 0.94, 0.82))
 	_nameplate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_nameplate.size = Vector2(190, 26)
 	_nameplate.position = Vector2(-95, -210)
@@ -171,8 +171,8 @@ func feed_special(feed: Dictionary) -> void:
 	flash = 1.0
 	squash = 1.0
 	AudioManager.play_feed()
-	EventBus.hen_fed.emit(self, String(feed.get("name", "饲料")))
-	EventBus.toast_requested.emit("%s 吃下了 %s" % [data.display_name, String(feed.get("name", "饲料"))])
+	EventBus.hen_fed.emit(self, String(feed.get("name", tr("饲料"))))
+	EventBus.toast_requested.emit(tr("%s 吃下了 %s") % [tr(data.display_name), String(feed.get("name", tr("饲料")))])
 	_after_feed()
 	queue_redraw()
 
@@ -192,8 +192,8 @@ func charge_rage(amount: float) -> void:
 		if _trigger_rage(6.0):
 			rage_charge = 0.0
 	else:
-		EventBus.toast_requested.emit("%s 狂暴槽充能 +%d%%（当前 %d%%）" % [
-			data.display_name, int(round(amount * 100.0)), int(round(rage_charge * 100.0)),
+		EventBus.toast_requested.emit(tr("%s 狂暴槽充能 +%d%%（当前 %d%%）") % [
+			tr(data.display_name), int(round(amount * 100.0)), int(round(rage_charge * 100.0)),
 		])
 
 
@@ -203,7 +203,7 @@ func _trigger_rage(duration: float = 6.0) -> bool:
 	rage_timer = duration
 	satiety = 0.0
 	AudioManager.play_merge()
-	EventBus.toast_requested.emit("%s 进入狂暴！6 秒连环下蛋" % data.display_name)
+	EventBus.toast_requested.emit(tr("%s 进入狂暴！6 秒连环下蛋") % tr(data.display_name))
 	return true
 
 
@@ -281,7 +281,7 @@ func _draw() -> void:
 	# 狂暴槽（辣椒丸充能进度）
 	if rage_charge > 0.0 and rage_timer <= 0.0:
 		UiKit.draw_bar(self, Rect2(-bar_w * 0.5, -154, bar_w, 8), rage_charge, Color(1.0, 0.44, 0.18))
-		draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -132), "狂暴槽 %d%%" % int(round(rage_charge * 100.0)),
+		draw_string(UiKit.FONT, Vector2(-bar_w * 0.5, -132), tr("狂暴槽 %d%%") % int(round(rage_charge * 100.0)),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1.0, 0.72, 0.4, 0.95))
 
 	# 狂暴光环 + 金羽特效
@@ -295,12 +295,12 @@ func _draw() -> void:
 		var charge_ratio := 1.0 - charge_timer / 2.0
 		draw_arc(Vector2(0, bob), 100, -PI * 0.5, -PI * 0.5 + TAU * charge_ratio, 48,
 			Color(0.86, 0.66, 1.0, 0.95), 6.0)
-		draw_string(UiKit.FONT, Vector2(-42, -196), "蓄力巨蛋", HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
+		draw_string(UiKit.FONT, Vector2(-42, -196), tr("蓄力巨蛋"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
 			Color(0.9, 0.78, 1.0, 0.95))
 
 	# 饥饿提示
 	if is_hungry() and fmod(_time, 1.6) < 0.8:
-		draw_string(UiKit.FONT, Vector2(-58, -196), "饿了…喂我", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+		draw_string(UiKit.FONT, Vector2(-58, -196), tr("饿了…喂我"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 			Color(1.0, 0.85, 0.55, 0.9))
 
 

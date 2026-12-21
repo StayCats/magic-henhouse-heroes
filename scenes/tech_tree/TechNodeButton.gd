@@ -30,7 +30,7 @@ func setup(node_data: TechNodeData) -> void:
 	size = Vector2(212, 108)
 	custom_minimum_size = size
 	position = node_data.grid_pos - size * 0.5
-	tooltip_text = "%s\n%s" % [node_data.title, node_data.description]
+	tooltip_text = "%s\n%s" % [tr(node_data.title), tr(node_data.description)]
 
 
 func _ready() -> void:
@@ -59,7 +59,7 @@ func _ready() -> void:
 	_frame.position = Vector2(9, 13)
 	add_child(_frame)
 
-	_title = UiKit.label(data.title, 18, UiKit.CREAM)
+	_title = UiKit.label(tr(data.title), 18, UiKit.CREAM)
 	_title.position = Vector2(64, 8)
 	_title.size = Vector2(size.x - 74, 44)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -136,15 +136,15 @@ func refresh() -> void:
 		UiKit.MUTED if _state == "locked" else accent.lightened(0.3))
 
 	if data.base_cost <= 0:
-		_cost.text = "起始节点"
+		_cost.text = tr("起始节点")
 	elif maxed:
-		_cost.text = "已满级"
+		_cost.text = tr("已满级")
 	elif not unlocked:
-		_cost.text = "需点亮前置节点"
+		_cost.text = tr("需点亮前置节点")
 	elif affordable:
-		_cost.text = "%d 金羽毛 · 可点亮" % MetaProgress.cost_for(data.node_id)
+		_cost.text = tr("%d 金羽毛 · 可点亮") % MetaProgress.cost_for(data.node_id)
 	else:
-		_cost.text = "%d 金羽毛 · 不足" % MetaProgress.cost_for(data.node_id)
+		_cost.text = tr("%d 金羽毛 · 不足") % MetaProgress.cost_for(data.node_id)
 	_cost.add_theme_color_override("font_color",
 		UiKit.GOLD if affordable else Color(0.62, 0.59, 0.62))
 
