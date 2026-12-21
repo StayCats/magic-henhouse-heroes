@@ -39,6 +39,10 @@ scenes/tech_tree/          TechTreeScene / TechNodeButton
 scenes/vfx/                溅射波 / 锤击 / 漂浮伤害数字
 assets/ui/                 中文字体与主题（main_theme.tres）
 tools/                     开发工具：smoke_test / locale_check / autopilot / gen_resources / stress_bench
+docs/                      文档索引（README.md）与按主题分层的记录
+docs/balance/              平衡定稿报告 / 最终验收表 / 版本演进 / v1.7 逐局明细
+docs/art/                  矢量占位资产包说明 / 美术提示词工单（v1.0）
+docs/perf/                 Day 11 压测报告（原始采样在 perf/day11/）
 ```
 
 ## 玩法闭环

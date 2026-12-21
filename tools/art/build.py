@@ -5,7 +5,7 @@
     python3 tools/art/build.py            # 生成 SVG 并导出 PNG
     python3 tools/art/build.py --svg-only # 只生成 SVG
 
-依赖：Node（@resvg/resvg-js），见 tools/art/README.md 与 ART_PACK.md。
+依赖：Node（@resvg/resvg-js），见 docs/art/v2_ART_PACK.md。
 """
 
 import argparse

@@ -1,5 +1,5 @@
 extends Node2D
-# 庭院底图：ART_PACK 高调白天底图 + 动态状态层（扩建状态 / 孵化区虚线 / 中文标签）
+# 庭院底图：docs/art/v2_ART_PACK.md 高调白天底图 + 动态状态层（扩建状态 / 孵化区虚线 / 中文标签）
 # 静态天空、草地、木台、围栏落影已烘焙进 courtyard_bg_1920x1080.png
 
 const NEST_POSITIONS: Array[Vector2] = [

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 用 resvg 把 SVG 批量栅格化为 PNG（透明背景，尺寸严格等于画布）。
-// 依赖：npm i @resvg/resvg-js（工具链在仓库外安装，见 ART_PACK.md）。
+// 依赖：npm i @resvg/resvg-js（工具链在仓库外安装，见 docs/art/v2_ART_PACK.md）。
 
 const fs = require('fs');
 const path = require('path');

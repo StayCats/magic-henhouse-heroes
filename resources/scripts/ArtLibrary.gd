@@ -1,6 +1,6 @@
 class_name ArtLibrary
 extends RefCounted
-# 矢量占位资产库：把「业务 id」映射到 ART_PACK.md 第 3 节约定的贴图
+# 矢量占位资产库：把「业务 id」映射到 docs/art/v2_ART_PACK.md 第 3 节约定的贴图
 # 贴图缺失时返回 null，调用方可回退到 _draw 占位绘制
 
 const COURTYARD: Texture2D = preload("res://assets/art/courtyard/courtyard_bg_1920x1080.png")
