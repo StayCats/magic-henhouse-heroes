@@ -5,19 +5,130 @@ extends RefCounted
 
 const COURTYARD: Texture2D = preload("res://assets/art/courtyard/courtyard_bg_1920x1080.png")
 
-const HEN_FRAMES: Dictionary = {
-	"normal_hen": [
-		preload("res://assets/art/hens/hen_normal_a.png"),
-		preload("res://assets/art/hens/hen_normal_b.png"),
+const HEN_ANIM_FRAMES: Dictionary = {
+	"normal_hen": {
+		"idle": [
+			preload("res://assets/art/anim/hens/hen_normal_idle_0.png"),
+			preload("res://assets/art/anim/hens/hen_normal_idle_1.png"),
+		],
+		"lay": [
+			preload("res://assets/art/anim/hens/hen_normal_lay_0.png"),
+			preload("res://assets/art/anim/hens/hen_normal_lay_1.png"),
+		],
+		"peck": [
+			preload("res://assets/art/anim/hens/hen_normal_peck_0.png"),
+			preload("res://assets/art/anim/hens/hen_normal_peck_1.png"),
+			preload("res://assets/art/anim/hens/hen_normal_peck_2.png"),
+		],
+		"hurt": [
+			preload("res://assets/art/anim/hens/hen_normal_hurt_0.png"),
+		],
+	},
+	"fire_hen": {
+		"idle": [
+			preload("res://assets/art/anim/hens/hen_fire_idle_0.png"),
+			preload("res://assets/art/anim/hens/hen_fire_idle_1.png"),
+		],
+		"lay": [
+			preload("res://assets/art/anim/hens/hen_fire_lay_0.png"),
+			preload("res://assets/art/anim/hens/hen_fire_lay_1.png"),
+		],
+		"peck": [
+			preload("res://assets/art/anim/hens/hen_fire_peck_0.png"),
+			preload("res://assets/art/anim/hens/hen_fire_peck_1.png"),
+			preload("res://assets/art/anim/hens/hen_fire_peck_2.png"),
+		],
+		"hurt": [
+			preload("res://assets/art/anim/hens/hen_fire_hurt_0.png"),
+		],
+	},
+	"gold_hen": {
+		"idle": [
+			preload("res://assets/art/anim/hens/hen_gold_idle_0.png"),
+			preload("res://assets/art/anim/hens/hen_gold_idle_1.png"),
+		],
+		"lay": [
+			preload("res://assets/art/anim/hens/hen_gold_lay_0.png"),
+			preload("res://assets/art/anim/hens/hen_gold_lay_1.png"),
+		],
+		"peck": [
+			preload("res://assets/art/anim/hens/hen_gold_peck_0.png"),
+			preload("res://assets/art/anim/hens/hen_gold_peck_1.png"),
+			preload("res://assets/art/anim/hens/hen_gold_peck_2.png"),
+		],
+		"hurt": [
+			preload("res://assets/art/anim/hens/hen_gold_hurt_0.png"),
+		],
+	},
+}
+
+const HERO_ANIM_FRAMES: Dictionary = {
+	"knight": {
+		"idle": [preload("res://assets/art/anim/heroes/hero_knight_idle_0.png")],
+		"attack": [
+			preload("res://assets/art/anim/heroes/hero_knight_attack_0.png"),
+			preload("res://assets/art/anim/heroes/hero_knight_attack_1.png"),
+		],
+		"hurt": [preload("res://assets/art/anim/heroes/hero_knight_hurt_0.png")],
+	},
+	"archer": {
+		"idle": [preload("res://assets/art/anim/heroes/hero_archer_idle_0.png")],
+		"attack": [
+			preload("res://assets/art/anim/heroes/hero_archer_attack_0.png"),
+			preload("res://assets/art/anim/heroes/hero_archer_attack_1.png"),
+		],
+		"hurt": [preload("res://assets/art/anim/heroes/hero_archer_hurt_0.png")],
+	},
+	"mage": {
+		"idle": [preload("res://assets/art/anim/heroes/hero_mage_idle_0.png")],
+		"attack": [
+			preload("res://assets/art/anim/heroes/hero_mage_attack_0.png"),
+			preload("res://assets/art/anim/heroes/hero_mage_attack_1.png"),
+		],
+		"hurt": [preload("res://assets/art/anim/heroes/hero_mage_hurt_0.png")],
+	},
+}
+
+const ENEMY_ANIM_FRAMES: Dictionary = {
+	"skeleton": {
+		"idle": [preload("res://assets/art/anim/enemies/enemy_skeleton_idle_0.png")],
+		"attack": [
+			preload("res://assets/art/anim/enemies/enemy_skeleton_attack_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_skeleton_attack_1.png"),
+		],
+		"hurt": [preload("res://assets/art/anim/enemies/enemy_skeleton_hurt_0.png")],
+	},
+	"goblin": {
+		"idle": [preload("res://assets/art/anim/enemies/enemy_goblin_idle_0.png")],
+		"attack": [
+			preload("res://assets/art/anim/enemies/enemy_goblin_attack_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_goblin_attack_1.png"),
+		],
+		"hurt": [preload("res://assets/art/anim/enemies/enemy_goblin_hurt_0.png")],
+	},
+	"runner": {
+		"idle": [preload("res://assets/art/anim/enemies/enemy_runner_idle_0.png")],
+		"attack": [
+			preload("res://assets/art/anim/enemies/enemy_runner_attack_0.png"),
+			preload("res://assets/art/anim/enemies/enemy_runner_attack_1.png"),
+		],
+		"hurt": [preload("res://assets/art/anim/enemies/enemy_runner_hurt_0.png")],
+	},
+}
+
+const BOSS_ANIM_FRAMES: Dictionary = {
+	"idle": [preload("res://assets/art/anim/enemies/boss_goblin_king_idle_0.png")],
+	"walk": [
+		preload("res://assets/art/anim/enemies/boss_goblin_king_walk_0.png"),
+		preload("res://assets/art/anim/enemies/boss_goblin_king_walk_1.png"),
 	],
-	"fire_hen": [
-		preload("res://assets/art/hens/hen_fire_a.png"),
-		preload("res://assets/art/hens/hen_fire_b.png"),
+	"attack": [
+		preload("res://assets/art/anim/enemies/boss_goblin_king_attack_0.png"),
+		preload("res://assets/art/anim/enemies/boss_goblin_king_attack_1.png"),
 	],
-	"gold_hen": [
-		preload("res://assets/art/hens/hen_gold_a.png"),
-		preload("res://assets/art/hens/hen_gold_b.png"),
-	],
+	"hurt": [preload("res://assets/art/anim/enemies/boss_goblin_king_hurt_0.png")],
+	"roar": [preload("res://assets/art/anim/enemies/boss_goblin_king_roar_0.png")],
+	"cast": [preload("res://assets/art/anim/enemies/boss_goblin_king_cast_0.png")],
 }
 
 const EGG_TEXTURES: Dictionary = {
@@ -32,20 +143,6 @@ const CRACK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/art/eggs/egg_crack_2.png"),
 	preload("res://assets/art/eggs/egg_crack_3.png"),
 ]
-
-const HERO_TEXTURES: Dictionary = {
-	"knight": preload("res://assets/art/heroes/hero_knight.png"),
-	"archer": preload("res://assets/art/heroes/hero_archer.png"),
-	"mage": preload("res://assets/art/heroes/hero_mage.png"),
-}
-
-const ENEMY_TEXTURES: Dictionary = {
-	"skeleton": preload("res://assets/art/enemies/enemy_skeleton.png"),
-	"goblin": preload("res://assets/art/enemies/enemy_goblin.png"),
-	"runner": preload("res://assets/art/enemies/enemy_runner.png"),
-}
-
-const BOSS_TEXTURE: Texture2D = preload("res://assets/art/enemies/boss_bone_lord.png")
 
 const DROP_TEXTURES: Dictionary = {
 	"grain": preload("res://assets/art/drops/drop_grain.png"),
@@ -107,11 +204,53 @@ const UI_ICONS: Dictionary = {
 const PANEL_TEXTURE: Texture2D = preload("res://assets/art/ui/ui_panel_dark.png")
 
 
-static func hen_frame(hen_id: String, frame: int) -> Texture2D:
-	var frames: Array = HEN_FRAMES.get(hen_id, [])
-	if frames.is_empty():
-		return null
-	return frames[clampi(frame, 0, frames.size() - 1)]
+# 动画播放参数：loop 的动画写进 LOOPING，速度按角色类型分表
+const LOOPING_ANIMS: Dictionary = {"idle": true, "walk": true}
+const HEN_ANIM_SPEED: Dictionary = {"idle": 4.0, "lay": 7.0, "peck": 9.0, "hurt": 6.0}
+const HERO_ANIM_SPEED: Dictionary = {"idle": 4.0, "attack": 10.0, "hurt": 8.0}
+const ENEMY_ANIM_SPEED: Dictionary = {
+	"idle": 4.0, "walk": 5.0, "attack": 8.0, "hurt": 7.0, "roar": 5.0, "cast": 6.0,
+}
+
+# SpriteFrames 按角色 id 缓存，所有同类单位共享同一份动画资源
+static var _frames_cache: Dictionary = {}
+
+
+static func _build_sprite_frames(anims: Dictionary, speed_table: Dictionary) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	for anim_key in anims:
+		var anim_name := String(anim_key)
+		frames.add_animation(anim_name)
+		frames.set_animation_loop(anim_name, bool(LOOPING_ANIMS.get(anim_name, false)))
+		frames.set_animation_speed(anim_name, float(speed_table.get(anim_name, 6.0)))
+		for texture in anims[anim_key]:
+			frames.add_frame(anim_name, texture)
+	return frames
+
+
+static func hen_frames(hen_id: String) -> SpriteFrames:
+	var key := "hen:%s" % hen_id
+	if not _frames_cache.has(key):
+		var anims: Dictionary = HEN_ANIM_FRAMES.get(hen_id, HEN_ANIM_FRAMES["normal_hen"])
+		_frames_cache[key] = _build_sprite_frames(anims, HEN_ANIM_SPEED)
+	return _frames_cache[key]
+
+
+static func hero_frames(kind: String) -> SpriteFrames:
+	var key := "hero:%s" % kind
+	if not _frames_cache.has(key):
+		var anims: Dictionary = HERO_ANIM_FRAMES.get(kind, HERO_ANIM_FRAMES["knight"])
+		_frames_cache[key] = _build_sprite_frames(anims, HERO_ANIM_SPEED)
+	return _frames_cache[key]
+
+
+static func enemy_frames(kind: String, tier: String) -> SpriteFrames:
+	var key := "boss" if tier == "boss" else "enemy:%s" % kind
+	if not _frames_cache.has(key):
+		var anims: Dictionary = BOSS_ANIM_FRAMES if tier == "boss" else ENEMY_ANIM_FRAMES.get(kind, ENEMY_ANIM_FRAMES["skeleton"])
+		_frames_cache[key] = _build_sprite_frames(anims, ENEMY_ANIM_SPEED)
+	return _frames_cache[key]
 
 
 # 蛋形态映射：quality 0 白 / 1 金 / 2 彩虹；巨蛋专用体型
@@ -129,16 +268,6 @@ static func egg_texture(quality: int, giant: bool) -> Texture2D:
 
 static func crack_texture(stage: int) -> Texture2D:
 	return CRACK_TEXTURES[clampi(stage - 1, 0, CRACK_TEXTURES.size() - 1)]
-
-
-static func hero_texture(kind: String) -> Texture2D:
-	return HERO_TEXTURES.get(kind, HERO_TEXTURES["knight"])
-
-
-static func enemy_texture(kind: String, tier: String) -> Texture2D:
-	if tier == "boss":
-		return BOSS_TEXTURE
-	return ENEMY_TEXTURES.get(kind, ENEMY_TEXTURES["skeleton"])
 
 
 static func drop_texture(material_id: String) -> Texture2D:

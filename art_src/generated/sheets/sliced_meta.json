@@ -1,0 +1,880 @@
+{
+  "hens_core_v2": [
+    {
+      "name": "hen_normal_idle_0",
+      "file": "assets/art/anim/hens/hen_normal_idle_0.png",
+      "cell": [
+        0,
+        0
+      ],
+      "source_rect": [
+        0,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_normal_idle_1",
+      "file": "assets/art/anim/hens/hen_normal_idle_1.png",
+      "cell": [
+        1,
+        0
+      ],
+      "source_rect": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_normal_lay_0",
+      "file": "assets/art/anim/hens/hen_normal_lay_0.png",
+      "cell": [
+        2,
+        0
+      ],
+      "source_rect": [
+        1024,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_normal_lay_1",
+      "file": "assets/art/anim/hens/hen_normal_lay_1.png",
+      "cell": [
+        3,
+        0
+      ],
+      "source_rect": [
+        1536,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_normal_hurt_0",
+      "file": "assets/art/anim/hens/hen_normal_hurt_0.png",
+      "cell": [
+        4,
+        0
+      ],
+      "source_rect": [
+        2048,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_idle_0",
+      "file": "assets/art/anim/hens/hen_fire_idle_0.png",
+      "cell": [
+        0,
+        1
+      ],
+      "source_rect": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_idle_1",
+      "file": "assets/art/anim/hens/hen_fire_idle_1.png",
+      "cell": [
+        1,
+        1
+      ],
+      "source_rect": [
+        512,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_lay_0",
+      "file": "assets/art/anim/hens/hen_fire_lay_0.png",
+      "cell": [
+        2,
+        1
+      ],
+      "source_rect": [
+        1024,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_lay_1",
+      "file": "assets/art/anim/hens/hen_fire_lay_1.png",
+      "cell": [
+        3,
+        1
+      ],
+      "source_rect": [
+        1536,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_hurt_0",
+      "file": "assets/art/anim/hens/hen_fire_hurt_0.png",
+      "cell": [
+        4,
+        1
+      ],
+      "source_rect": [
+        2048,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_idle_0",
+      "file": "assets/art/anim/hens/hen_gold_idle_0.png",
+      "cell": [
+        0,
+        2
+      ],
+      "source_rect": [
+        0,
+        1024,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_idle_1",
+      "file": "assets/art/anim/hens/hen_gold_idle_1.png",
+      "cell": [
+        1,
+        2
+      ],
+      "source_rect": [
+        512,
+        1024,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_lay_0",
+      "file": "assets/art/anim/hens/hen_gold_lay_0.png",
+      "cell": [
+        2,
+        2
+      ],
+      "source_rect": [
+        1024,
+        1024,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_lay_1",
+      "file": "assets/art/anim/hens/hen_gold_lay_1.png",
+      "cell": [
+        3,
+        2
+      ],
+      "source_rect": [
+        1536,
+        1024,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_hurt_0",
+      "file": "assets/art/anim/hens/hen_gold_hurt_0.png",
+      "cell": [
+        4,
+        2
+      ],
+      "source_rect": [
+        2048,
+        1024,
+        512,
+        512
+      ]
+    }
+  ],
+  "hens_peck_v2": [
+    {
+      "name": "hen_normal_peck_0",
+      "file": "assets/art/anim/hens/hen_normal_peck_0.png",
+      "cell": [
+        0,
+        0
+      ],
+      "source_rect": [
+        0,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_normal_peck_1",
+      "file": "assets/art/anim/hens/hen_normal_peck_1.png",
+      "cell": [
+        1,
+        0
+      ],
+      "source_rect": [
+        512,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_normal_peck_2",
+      "file": "assets/art/anim/hens/hen_normal_peck_2.png",
+      "cell": [
+        2,
+        0
+      ],
+      "source_rect": [
+        1024,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_normal_happy_0",
+      "file": "assets/art/anim/hens/hen_normal_happy_0.png",
+      "cell": [
+        3,
+        0
+      ],
+      "source_rect": [
+        1536,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_normal_alert_0",
+      "file": "assets/art/anim/hens/hen_normal_alert_0.png",
+      "cell": [
+        4,
+        0
+      ],
+      "source_rect": [
+        2048,
+        0,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_peck_0",
+      "file": "assets/art/anim/hens/hen_fire_peck_0.png",
+      "cell": [
+        0,
+        1
+      ],
+      "source_rect": [
+        0,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_peck_1",
+      "file": "assets/art/anim/hens/hen_fire_peck_1.png",
+      "cell": [
+        1,
+        1
+      ],
+      "source_rect": [
+        512,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_peck_2",
+      "file": "assets/art/anim/hens/hen_fire_peck_2.png",
+      "cell": [
+        2,
+        1
+      ],
+      "source_rect": [
+        1024,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_happy_0",
+      "file": "assets/art/anim/hens/hen_fire_happy_0.png",
+      "cell": [
+        3,
+        1
+      ],
+      "source_rect": [
+        1536,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_fire_alert_0",
+      "file": "assets/art/anim/hens/hen_fire_alert_0.png",
+      "cell": [
+        4,
+        1
+      ],
+      "source_rect": [
+        2048,
+        512,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_peck_0",
+      "file": "assets/art/anim/hens/hen_gold_peck_0.png",
+      "cell": [
+        0,
+        2
+      ],
+      "source_rect": [
+        0,
+        1024,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_peck_1",
+      "file": "assets/art/anim/hens/hen_gold_peck_1.png",
+      "cell": [
+        1,
+        2
+      ],
+      "source_rect": [
+        512,
+        1024,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_peck_2",
+      "file": "assets/art/anim/hens/hen_gold_peck_2.png",
+      "cell": [
+        2,
+        2
+      ],
+      "source_rect": [
+        1024,
+        1024,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_happy_0",
+      "file": "assets/art/anim/hens/hen_gold_happy_0.png",
+      "cell": [
+        3,
+        2
+      ],
+      "source_rect": [
+        1536,
+        1024,
+        512,
+        512
+      ]
+    },
+    {
+      "name": "hen_gold_alert_0",
+      "file": "assets/art/anim/hens/hen_gold_alert_0.png",
+      "cell": [
+        4,
+        2
+      ],
+      "source_rect": [
+        2048,
+        1024,
+        512,
+        512
+      ]
+    }
+  ],
+  "heroes_actions_v2": [
+    {
+      "name": "hero_knight_idle_0",
+      "file": "assets/art/anim/heroes/hero_knight_idle_0.png",
+      "cell": [
+        0,
+        0
+      ],
+      "source_rect": [
+        0,
+        0,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_knight_attack_0",
+      "file": "assets/art/anim/heroes/hero_knight_attack_0.png",
+      "cell": [
+        1,
+        0
+      ],
+      "source_rect": [
+        640,
+        0,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_knight_attack_1",
+      "file": "assets/art/anim/heroes/hero_knight_attack_1.png",
+      "cell": [
+        2,
+        0
+      ],
+      "source_rect": [
+        1280,
+        0,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_knight_hurt_0",
+      "file": "assets/art/anim/heroes/hero_knight_hurt_0.png",
+      "cell": [
+        3,
+        0
+      ],
+      "source_rect": [
+        1920,
+        0,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_archer_idle_0",
+      "file": "assets/art/anim/heroes/hero_archer_idle_0.png",
+      "cell": [
+        0,
+        1
+      ],
+      "source_rect": [
+        0,
+        640,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_archer_attack_0",
+      "file": "assets/art/anim/heroes/hero_archer_attack_0.png",
+      "cell": [
+        1,
+        1
+      ],
+      "source_rect": [
+        640,
+        640,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_archer_attack_1",
+      "file": "assets/art/anim/heroes/hero_archer_attack_1.png",
+      "cell": [
+        2,
+        1
+      ],
+      "source_rect": [
+        1280,
+        640,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_archer_hurt_0",
+      "file": "assets/art/anim/heroes/hero_archer_hurt_0.png",
+      "cell": [
+        3,
+        1
+      ],
+      "source_rect": [
+        1920,
+        640,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_mage_idle_0",
+      "file": "assets/art/anim/heroes/hero_mage_idle_0.png",
+      "cell": [
+        0,
+        2
+      ],
+      "source_rect": [
+        0,
+        1280,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_mage_attack_0",
+      "file": "assets/art/anim/heroes/hero_mage_attack_0.png",
+      "cell": [
+        1,
+        2
+      ],
+      "source_rect": [
+        640,
+        1280,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_mage_attack_1",
+      "file": "assets/art/anim/heroes/hero_mage_attack_1.png",
+      "cell": [
+        2,
+        2
+      ],
+      "source_rect": [
+        1280,
+        1280,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "hero_mage_hurt_0",
+      "file": "assets/art/anim/heroes/hero_mage_hurt_0.png",
+      "cell": [
+        3,
+        2
+      ],
+      "source_rect": [
+        1920,
+        1280,
+        640,
+        640
+      ]
+    }
+  ],
+  "enemies_actions_v2": [
+    {
+      "name": "enemy_skeleton_idle_0",
+      "file": "assets/art/anim/enemies/enemy_skeleton_idle_0.png",
+      "cell": [
+        0,
+        0
+      ],
+      "source_rect": [
+        0,
+        0,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_skeleton_attack_0",
+      "file": "assets/art/anim/enemies/enemy_skeleton_attack_0.png",
+      "cell": [
+        1,
+        0
+      ],
+      "source_rect": [
+        640,
+        0,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_skeleton_attack_1",
+      "file": "assets/art/anim/enemies/enemy_skeleton_attack_1.png",
+      "cell": [
+        2,
+        0
+      ],
+      "source_rect": [
+        1280,
+        0,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_skeleton_hurt_0",
+      "file": "assets/art/anim/enemies/enemy_skeleton_hurt_0.png",
+      "cell": [
+        3,
+        0
+      ],
+      "source_rect": [
+        1920,
+        0,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_goblin_idle_0",
+      "file": "assets/art/anim/enemies/enemy_goblin_idle_0.png",
+      "cell": [
+        0,
+        1
+      ],
+      "source_rect": [
+        0,
+        640,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_goblin_attack_0",
+      "file": "assets/art/anim/enemies/enemy_goblin_attack_0.png",
+      "cell": [
+        1,
+        1
+      ],
+      "source_rect": [
+        640,
+        640,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_goblin_attack_1",
+      "file": "assets/art/anim/enemies/enemy_goblin_attack_1.png",
+      "cell": [
+        2,
+        1
+      ],
+      "source_rect": [
+        1280,
+        640,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_goblin_hurt_0",
+      "file": "assets/art/anim/enemies/enemy_goblin_hurt_0.png",
+      "cell": [
+        3,
+        1
+      ],
+      "source_rect": [
+        1920,
+        640,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_runner_idle_0",
+      "file": "assets/art/anim/enemies/enemy_runner_idle_0.png",
+      "cell": [
+        0,
+        2
+      ],
+      "source_rect": [
+        0,
+        1280,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_runner_attack_0",
+      "file": "assets/art/anim/enemies/enemy_runner_attack_0.png",
+      "cell": [
+        1,
+        2
+      ],
+      "source_rect": [
+        640,
+        1280,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_runner_attack_1",
+      "file": "assets/art/anim/enemies/enemy_runner_attack_1.png",
+      "cell": [
+        2,
+        2
+      ],
+      "source_rect": [
+        1280,
+        1280,
+        640,
+        640
+      ]
+    },
+    {
+      "name": "enemy_runner_hurt_0",
+      "file": "assets/art/anim/enemies/enemy_runner_hurt_0.png",
+      "cell": [
+        3,
+        2
+      ],
+      "source_rect": [
+        1920,
+        1280,
+        640,
+        640
+      ]
+    }
+  ],
+  "boss_goblin_king": [
+    {
+      "name": "boss_goblin_king_idle_0",
+      "file": "assets/art/anim/enemies/boss_goblin_king_idle_0.png",
+      "cell": [
+        0,
+        0
+      ],
+      "source_rect": [
+        0,
+        0,
+        720,
+        720
+      ]
+    },
+    {
+      "name": "boss_goblin_king_attack_0",
+      "file": "assets/art/anim/enemies/boss_goblin_king_attack_0.png",
+      "cell": [
+        1,
+        0
+      ],
+      "source_rect": [
+        720,
+        0,
+        720,
+        720
+      ]
+    },
+    {
+      "name": "boss_goblin_king_attack_1",
+      "file": "assets/art/anim/enemies/boss_goblin_king_attack_1.png",
+      "cell": [
+        2,
+        0
+      ],
+      "source_rect": [
+        1440,
+        0,
+        720,
+        720
+      ]
+    },
+    {
+      "name": "boss_goblin_king_roar_0",
+      "file": "assets/art/anim/enemies/boss_goblin_king_roar_0.png",
+      "cell": [
+        3,
+        0
+      ],
+      "source_rect": [
+        2160,
+        0,
+        720,
+        720
+      ]
+    },
+    {
+      "name": "boss_goblin_king_walk_0",
+      "file": "assets/art/anim/enemies/boss_goblin_king_walk_0.png",
+      "cell": [
+        0,
+        1
+      ],
+      "source_rect": [
+        0,
+        720,
+        720,
+        720
+      ]
+    },
+    {
+      "name": "boss_goblin_king_walk_1",
+      "file": "assets/art/anim/enemies/boss_goblin_king_walk_1.png",
+      "cell": [
+        1,
+        1
+      ],
+      "source_rect": [
+        720,
+        720,
+        720,
+        720
+      ]
+    },
+    {
+      "name": "boss_goblin_king_hurt_0",
+      "file": "assets/art/anim/enemies/boss_goblin_king_hurt_0.png",
+      "cell": [
+        2,
+        1
+      ],
+      "source_rect": [
+        1440,
+        720,
+        720,
+        720
+      ]
+    },
+    {
+      "name": "boss_goblin_king_cast_0",
+      "file": "assets/art/anim/enemies/boss_goblin_king_cast_0.png",
+      "cell": [
+        3,
+        1
+      ],
+      "source_rect": [
+        2160,
+        720,
+        720,
+        720
+      ]
+    }
+  ]
+}

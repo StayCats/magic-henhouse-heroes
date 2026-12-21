@@ -1,0 +1,168 @@
+{
+  "defaults": {
+    "key": [
+      255,
+      0,
+      255
+    ],
+    "key_low": 70,
+    "key_high": 150,
+    "baseline": 0.94,
+    "content_height": 0.95,
+    "content_width": 0.96,
+    "padding": 24,
+    "min_component_ratio": 0.03,
+    "component_margin": 36
+  },
+  "sheets": [
+    {
+      "id": "hens_core_v2",
+      "source": "hens_core_v2.jpg",
+      "cols": 5,
+      "rows": 3,
+      "size": 256,
+      "out": "assets/art/anim/hens",
+      "names": [
+        [
+          "hen_normal_idle_0",
+          "hen_normal_idle_1",
+          "hen_normal_lay_0",
+          "hen_normal_lay_1",
+          "hen_normal_hurt_0"
+        ],
+        [
+          "hen_fire_idle_0",
+          "hen_fire_idle_1",
+          "hen_fire_lay_0",
+          "hen_fire_lay_1",
+          "hen_fire_hurt_0"
+        ],
+        [
+          "hen_gold_idle_0",
+          "hen_gold_idle_1",
+          "hen_gold_lay_0",
+          "hen_gold_lay_1",
+          "hen_gold_hurt_0"
+        ]
+      ]
+    },
+    {
+      "id": "hens_peck_v2",
+      "source": "hens_peck_v2.jpg",
+      "cols": 5,
+      "rows": 3,
+      "size": 256,
+      "out": "assets/art/anim/hens",
+      "names": [
+        [
+          "hen_normal_peck_0",
+          "hen_normal_peck_1",
+          "hen_normal_peck_2",
+          "hen_normal_happy_0",
+          "hen_normal_alert_0"
+        ],
+        [
+          "hen_fire_peck_0",
+          "hen_fire_peck_1",
+          "hen_fire_peck_2",
+          "hen_fire_happy_0",
+          "hen_fire_alert_0"
+        ],
+        [
+          "hen_gold_peck_0",
+          "hen_gold_peck_1",
+          "hen_gold_peck_2",
+          "hen_gold_happy_0",
+          "hen_gold_alert_0"
+        ]
+      ]
+    },
+    {
+      "id": "heroes_actions_v2",
+      "source": "heroes_actions_v2.jpg",
+      "cols": 4,
+      "rows": 3,
+      "size": 128,
+      "baseline": 0.97,
+      "content_height": 1.0,
+      "content_width": 1.0,
+      "out": "assets/art/anim/heroes",
+      "names": [
+        [
+          "hero_knight_idle_0",
+          "hero_knight_attack_0",
+          "hero_knight_attack_1",
+          "hero_knight_hurt_0"
+        ],
+        [
+          "hero_archer_idle_0",
+          "hero_archer_attack_0",
+          "hero_archer_attack_1",
+          "hero_archer_hurt_0"
+        ],
+        [
+          "hero_mage_idle_0",
+          "hero_mage_attack_0",
+          "hero_mage_attack_1",
+          "hero_mage_hurt_0"
+        ]
+      ]
+    },
+    {
+      "id": "enemies_actions_v2",
+      "source": "enemies_actions_v2.jpg",
+      "cols": 4,
+      "rows": 3,
+      "size": 128,
+      "baseline": 0.97,
+      "content_height": 1.0,
+      "content_width": 1.0,
+      "out": "assets/art/anim/enemies",
+      "names": [
+        [
+          "enemy_skeleton_idle_0",
+          "enemy_skeleton_attack_0",
+          "enemy_skeleton_attack_1",
+          "enemy_skeleton_hurt_0"
+        ],
+        [
+          "enemy_goblin_idle_0",
+          "enemy_goblin_attack_0",
+          "enemy_goblin_attack_1",
+          "enemy_goblin_hurt_0"
+        ],
+        [
+          "enemy_runner_idle_0",
+          "enemy_runner_attack_0",
+          "enemy_runner_attack_1",
+          "enemy_runner_hurt_0"
+        ]
+      ]
+    },
+    {
+      "id": "boss_goblin_king",
+      "source": "boss_goblin_king.jpg",
+      "cols": 4,
+      "rows": 2,
+      "size": 256,
+      "baseline": 0.97,
+      "content_height": 1.0,
+      "content_width": 1.0,
+      "out": "assets/art/anim/enemies",
+      "names": [
+        [
+          "boss_goblin_king_idle_0",
+          "boss_goblin_king_attack_0",
+          "boss_goblin_king_attack_1",
+          "boss_goblin_king_roar_0"
+        ],
+        [
+          "boss_goblin_king_walk_0",
+          "boss_goblin_king_walk_1",
+          "boss_goblin_king_hurt_0",
+          "boss_goblin_king_cast_0"
+        ]
+      ]
+    }
+  ]
+}
